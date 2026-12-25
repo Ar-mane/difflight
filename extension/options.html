@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Difflight for GitLab</title>
+<style>
+  :root { color-scheme: light dark; --edge: light-dark(#d5d9df, #3a3f47); --soft: light-dark(#f6f7f9, #1d2025); --accent: light-dark(#1f5fbf, #7fb0ff); }
+  * { box-sizing: border-box; }
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; background: light-dark(#fff, #15171b); color: light-dark(#1f2328, #e4e7eb); }
+  h1 { font-size: 24px; margin: 0; }
+  h2 { font-size: 16px; margin: 32px 0 12px; }
+  p { margin: 0 0 12px; }
+  .hint { color: light-dark(#59636e, #a0a8b3); font-size: 14px; }
+  label { cursor: pointer; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  form, .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  select { flex: 1 1 200px; padding: 8px; font: inherit; border: 1px solid var(--edge); border-radius: 6px; background: var(--soft); color: inherit; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--edge); }
+  li span { flex: 1; overflow-wrap: anywhere; }
+  input[type=text] { flex: 1 1 280px; padding: 9px 12px; font: inherit; border: 1px solid var(--edge); border-radius: 6px; background: transparent; color: inherit; }
+  button { padding: 8px 14px; font: inherit; border: 1px solid var(--edge); border-radius: 6px; background: var(--soft); color: inherit; cursor: pointer; }
+  button.main { background: var(--accent); border-color: var(--accent); color: light-dark(#fff, #0d1b30); font-weight: 600; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .status:empty { display: none; }
+  #preview { position: sticky; top: 0; border: 1px solid var(--edge); border-radius: 8px; overflow: hidden; background: light-dark(#fff, #15171b); }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; font: 13px/1.7 ui-monospace, Consolas, monospace; }
+  td { padding: 1px 12px; overflow-wrap: anywhere; vertical-align: top; }
+  #presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 8px 32px; }
+  .grid label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; }
+  .checks label { justify-content: flex-start; }
+  input[type=color] { width: 48px; height: 30px; padding: 2px; border: 1px solid var(--edge); border-radius: 6px; background: transparent; cursor: pointer; }
+  input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--accent); flex: none; }
+  input[type=range] { width: 120px; accent-color: var(--accent); }
+</style>
+<style id="diff-style"></style>
+</head>
+<body>
+  <header><img src="icons/48.png" alt="" width="40" height="40"><h1>Difflight for GitLab</h1></header>
+  <p class="hint">Tout s'enregistre tout seul dans Chrome, et suit ton compte Google si la synchronisation est active.</p>
+
+  <h2><label for="url">1. Tes liens GitLab</label></h2>
+  <form id="site">
+    <input type="text" id="url" placeholder="Colle un lien de ton GitLab, même celui d'une merge request" autocomplete="off" spellcheck="false" required>
+    <button class="main">Ajouter</button>
+  </form>
+  <p class="status" id="site-status" role="status"></p>
+  <ul id="sites"></ul>
+
+  <h2><label for="profile">2. Profil de réglages</label></h2>
+  <div class="bar">
+    <select id="profile"></select>
+    <button type="button" id="export">Exporter</button>
+    <button type="button" id="import">Importer</button>
+    <button type="button" id="delete">Supprimer</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </div>
+  <form id="save-as">
+    <input type="text" id="name" aria-label="Nom du nouveau profil" placeholder="Nom du nouveau profil" maxlength="40" autocomplete="off" required>
+    <button>Enregistrer comme nouveau profil</button>
+  </form>
+  <p class="status" id="profile-status" role="status"></p>
+
+  <h2>Aperçu</h2>
+  <div id="preview"><table>
+    <tr><td data-change="removed">La liste des <span class="idiff deletion">experts</span> est triée.</td><td data-change="added">La liste des <span class="idiff addition">utilisateurs experts</span> est triée.</td></tr>
+    <tr><td>Une ligne sans changement.</td><td>Une ligne sans changement.</td></tr>
+    <tr><td data-change="removed">Suivre les étapes.</td><td data-change="added">Suivre les étapes. <span class="idiff addition">Puis vérifier chaque point.</span></td></tr>
+  </table></div>
+
+  <h2>3. Couleurs</h2>
+  <p class="hint">Pars d'une palette, puis change chaque couleur. Tes changements restent dans le profil choisi.</p>
+  <div id="presets"></div>
+
+  <div class="grid">
+    <label>Texte ajouté : fond <input type="color" name="addedBg"></label>
+    <label>Texte supprimé : fond <input type="color" name="removedBg"></label>
+    <label>Texte ajouté : écriture <input type="color" name="addedFg"></label>
+    <label>Texte supprimé : écriture <input type="color" name="removedFg"></label>
+    <label>Ligne ajoutée <input type="color" name="addedLine"></label>
+    <label>Ligne supprimée <input type="color" name="removedLine"></label>
+    <label>Ligne ajoutée : intensité <input type="range" name="addedLineOpacity" min="0" max="50"></label>
+    <label>Ligne supprimée : intensité <input type="range" name="removedLineOpacity" min="0" max="50"></label>
+  </div>
+
+  <h2>4. Options</h2>
+  <div class="grid checks">
+    <label><input type="checkbox" name="enabled"> Extension active</label>
+    <label><input type="checkbox" name="bold"> Mots modifiés en gras</label>
+    <label><input type="checkbox" name="underline"> Souligner les changements</label>
+    <label><input type="checkbox" name="markAdded"> Marquer les phrases et lignes ajoutées</label>
+    <label><input type="checkbox" name="markRemoved"> Marquer les phrases et lignes supprimées</label>
+    <label><input type="checkbox" name="markWholeFiles"> Marquer aussi les fichiers entièrement nouveaux ou supprimés</label>
+    <label><input type="checkbox" name="plainText"> Code d'une seule couleur dans les diffs</label>
+    <label>Taille du code <input type="range" name="zoom" min="80" max="160" step="5"></label>
+  </div>
+
+  <h2>Remettre à zéro</h2>
+  <button id="reset" type="button">Remettre ce profil par défaut</button>
+
+  <script src="shared.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
