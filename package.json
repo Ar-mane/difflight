@@ -10,15 +10,30 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "icons": "node scripts/update-icons.js",
-    "check": "pnpm lint && pnpm format:check && pnpm test"
+    "check": "pnpm lint && pnpm format:check && pnpm types && pnpm test && pnpm test:new",
+    "dev": "wxt",
+    "build": "wxt build",
+    "zip": "wxt zip",
+    "types": "wxt prepare && svelte-check --tsconfig ./tsconfig.json",
+    "test:new": "vitest run",
+    "postinstall": "wxt prepare"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@iconify-json/vscode-icons": "1.2.110",
+    "@wxt-dev/module-svelte": "2.0.5",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-svelte": "^3.24.1",
     "globals": "^17.15.1",
     "jsdom": "^29.1.1",
-    "prettier": "^3.10.3"
+    "prettier": "^3.10.3",
+    "prettier-plugin-svelte": "^4.2.0",
+    "svelte": "5.63.0",
+    "svelte-check": "^4.8.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "5.1.2",
+    "wxt": "0.21.5"
   }
 }

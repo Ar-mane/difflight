@@ -4,6 +4,8 @@ Difflight is a Chrome extension in plain JavaScript: no build step. Its only dep
 
 [JOURNAL.md](JOURNAL.md) tells what was done, what was decided and what comes next.
 
+> The code is moving to TypeScript, WXT and Svelte, in `src/`. Until that is done, this page describes `extension/`. `JOURNAL.md` says what is left.
+
 ## How it works
 
 1. The user adds a GitLab site in the pop-up and accepts Chrome's permission request.

@@ -4,13 +4,17 @@ What was done, in order, why, and where we stopped. Read "Where we are" first, a
 
 ## Where we are
 
-- **Branch**: `own-review-screen`, started from `refactor-and-popup`. Nothing is pushed, there is no remote yet, and nothing is merged into `main`.
-- **Committed**: up to step 16 below. The branch `refactor-and-popup` keeps the old review mode, which restyled GitLab's page.
+- **Branch**: `svelte-migration`, started from `own-review-screen`. Nothing is pushed, there is no remote yet, and nothing is merged into `main`.
+- **In progress**: the move to TypeScript, WXT and Svelte. The new code is in `src/`. The extension that works is still the plain JavaScript one in `extension/`, until the last step.
+- **Committed**: up to step 16 below, on `own-review-screen`. Step 17 is not committed yet. The branch `refactor-and-popup` keeps the old review mode, which restyled GitLab's page.
 - **Tests**: `pnpm check` runs everything, and all pass.
 
 ### Next
 
-1. Let the user decide whether the new screen replaces the old review mode.
+1. Finish the migration, without adding features on the way:
+   - connections: shared types, then `hosts/` and the diff logic, with their tests;
+   - screens: the review, then the pop-up, looking the same as now. The page script also has to colour GitLab's own diffs, as `content/` does;
+   - clean up: move `extension/icons`, remove `extension/` and the old tests, rewrite CONTRIBUTING and the install steps, and try both sites for real.
 2. On GitHub: comment, reply, resolve, approve and request changes. It needs a token that can write.
 3. What the old review mode had and the new one does not have yet: pending reviews, a button to suggest a change, bold and code buttons, emojis, attached files, editing a comment.
 4. Show the hidden lines around a change, images, and comments that are not on a line.
@@ -43,7 +47,8 @@ What was done, in order, why, and where we stopped. Read "Where we are" first, a
 - **`review/` and `hosts/` do not know each other**, so that adding a site does not change the screen.
 - **GitLab uses the session, GitHub uses a token.** GitHub's API does not accept the session. The token stays in the background, out of reach of the pages.
 - **One profile at a time, for all sites.** A profile is not tied to a site.
-- **Plain JavaScript, no build step**, small files with one job, and comments only when they are needed.
+- **TypeScript, WXT and Svelte**, chosen by the user for less code that is simple to read and maintain. This ends the rule of having no build step. Small files with one job, and comments only when they are needed.
+- **TypeScript stays on version 6** until typescript-eslint accepts 7.
 - **The look of a code editor**, small and flat. Comments are the exception: fully flat was tried and refused, so they are small cards.
 - **Strong colours with one meaning each**: blue for the current file and the next step, green for go or done, red for stop, amber for open threads and confirmations. One accent for everything was too quiet.
 - **The list of files is a tree with checkboxes**, reviewed files first.
@@ -143,3 +148,9 @@ Difflight for GitLab 3.1, as it was before this work.
 - New: side by side or unified, code colouring, changed words found one by one instead of one wide part, resolved threads folded and no longer counted, and ticks that go away when a file changes.
 - The review is only loaded when it is opened, so other pages stay light.
 - Tried for real: comments on added, removed and unchanged lines, a reply and resolving, in the private test project. Reading a pull request and commits on github.com.
+
+### 17. Migration, step 1: the tools
+
+- WXT builds the extension, Svelte draws the screens, Vitest runs the new tests. `pnpm build` writes `.output/chrome-mv3`, and `pnpm check` covers the old and the new code.
+- Moved to TypeScript: settings, sites, the address of a change, the background and the page script. The review is only a placeholder that proves that Svelte works in the shadow root.
+- The risky point was that WXT does not document sites that each user adds. Checked in a real Chrome, on gitlab.com and github.com: the script is registered only for the allowed sites, starts in tabs that are already open, and loads the review on demand. Only Chrome's own permission window was skipped, by giving access in advance.

@@ -1,0 +1,17 @@
+import type { ChangeAddress } from '../lib/change-address';
+
+export interface ReviewOptions {
+  address: ChangeAddress;
+  onLeave: () => void;
+}
+
+/** What review.js leaves for page.js: Chrome runs them in the same isolated world. */
+export interface ReviewApi {
+  open: (options: ReviewOptions) => void;
+  close: () => void;
+}
+
+declare global {
+  var difflightPage: boolean | undefined;
+  var difflightReview: ReviewApi | undefined;
+}
