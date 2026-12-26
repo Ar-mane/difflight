@@ -7,9 +7,12 @@ import { loadScripts } from './helpers/load-scripts.js';
 const SCRIPTS = [
   'shared/create-element.js',
   'shared/gitlab-selectors.js',
+  'review/quick-look.js',
   'review/review-files.js',
   'review/review-tree.js',
   'review/review-page-css.js',
+  'review/review-comment-css.js',
+  'review/comment-emojis.js',
   'review/review-panel-css.js',
   'review/tree-icon.js',
   'review/review-resizer.js',
@@ -68,7 +71,7 @@ test('shows one file, the title and what is left to review', () => {
   const { readAll, readCurrent, readShown } = startReview();
   assert.deepEqual(readAll('h1'), ['Add taxes (!12)']);
   assert.deepEqual(readAll('.progress strong'), ['0 of 3 reviewed']);
-  assert.deepEqual(readAll('.progress span'), ['7 lines to read']);
+  assert.deepEqual(readAll('.progress span'), ['3 to read · 7 lines']);
   assert.equal(readCurrent(), 'cart.js');
   assert.deepEqual(readShown(), ['0']);
 });
@@ -86,8 +89,8 @@ test('widens the list by dragging its edge, and remembers the width', () => {
 
   point('pointermove', 500);
   assert.equal(readWidth(), '320px');
-  point('pointerdown', 335);
-  point('pointermove', 515);
+  point('pointerdown', 320);
+  point('pointermove', 500);
   assert.equal(readWidth(), '500px');
   assert.equal(window.localStorage.getItem('difflight-files-width'), '500');
   point('pointermove', 5);
@@ -107,7 +110,7 @@ test('does not count the size of an image as lines', () => {
     { path: 'cart.js', added: '1,205' },
     { path: 'logo.png', added: '24.8 KiB' },
   ]);
-  assert.deepEqual(readAll('.progress span'), ['1205 lines to read']);
+  assert.deepEqual(readAll('.progress span'), ['2 to read · 1205 lines']);
 });
 
 test('starts with the file of a link to a line', () => {
@@ -186,6 +189,23 @@ test('unfolds a file that GitLab folded', () => {
   assert.equal(clicks, 1);
 });
 
+test('keeps the current file unfolded once it is reviewed, so that it can be commented', () => {
+  const { document, panel, press } = startReview([{ path: 'a.js', checkbox: CHECKBOX }]);
+  const article = document.querySelector('diff-file article');
+  const fold = () => article.setAttribute('data-collapsed', '');
+  document.querySelector('[data-viewed-checkbox]').addEventListener('change', fold);
+  document
+    .querySelector('[data-closed]')
+    .addEventListener('click', () => article.removeAttribute('data-collapsed'));
+  press('v');
+  assert.equal(article.hasAttribute('data-collapsed'), false);
+
+  panel().querySelector('.bar button').click();
+  fold();
+  document.querySelector('#difflight-review-button').click();
+  assert.equal(article.hasAttribute('data-collapsed'), false);
+});
+
 test('goes from thread to thread across files with N, and unfolds them', () => {
   const { document, press, readAll, readCurrent } = startReview([
     { path: 'a.js' },
@@ -205,6 +225,15 @@ test('goes from thread to thread across files with N, and unfolds them', () => {
   press('n');
   assert.equal(readCurrent(), 'b.js');
   assert.deepEqual(unfolded, [0, 1, 2, 0]);
+});
+
+test('does not count the box of a new comment as a thread', () => {
+  const { document, panel, update } = startReview([{ path: 'a.js' }]);
+  document
+    .querySelector('diff-file table')
+    .insertAdjacentHTML('beforeend', '<tr data-discussion-row><td><form></form></td></tr>');
+  update();
+  assert.equal(panel().querySelector('.threads'), null);
 });
 
 test('leaves the keys alone while the user writes a comment', () => {
@@ -330,4 +359,114 @@ test('folds a folder, and unfolds it for a search or to open its file', () => {
   filter.dispatchEvent(new window.Event('input'));
   press('j');
   assert.equal(readCurrent(), 'b.js');
+});
+
+const WHITESPACE_NOTICE = 'File changed. Contains only whitespace changes.';
+const QUICK_FILES = [
+  { path: 'pnpm-lock.yaml', added: 900 },
+  { path: 'src/a.js' },
+  { path: 'src/new/b.js', oldPath: 'src/b.js', added: 0, notice: 'File moved.' },
+  { path: 'src/c.js', notice: WHITESPACE_NOTICE },
+  { path: 'src/d.js' },
+];
+
+test('keeps the files that need no careful read in a folded group at the end', () => {
+  const { panel, readAll, readCurrent } = startReview(QUICK_FILES);
+  assert.equal(readCurrent(), 'a.js');
+  assert.deepEqual(readAll('.progress span'), ['2 to read · 2 lines']);
+  assert.deepEqual(readAll('.fold strong'), ['src', 'Quick look']);
+  assert.deepEqual(readAll('.open strong'), ['a.js', 'd.js']);
+  panel().querySelector('.quick-look .fold').click();
+  assert.deepEqual(readAll('.open strong'), ['a.js', 'd.js', 'pnpm-lock.yaml', 'b.js', 'c.js']);
+  assert.deepEqual(readAll('.open strong + span:not([class])'), [
+    'lock file',
+    'moved',
+    'whitespace',
+  ]);
+});
+
+test('ticks the whole quick look group at once', () => {
+  const { panel, readAll } = startReview(QUICK_FILES);
+  panel().querySelector('.quick-look .check').click();
+  assert.deepEqual(readAll('.progress strong'), ['3 of 5 reviewed']);
+  assert.deepEqual(readAll('.progress span'), ['2 to read · 2 lines']);
+});
+
+test('opens the quick files last with V', () => {
+  const { press, readAll, readCurrent } = startReview(QUICK_FILES);
+  press('v');
+  assert.equal(readCurrent(), 'd.js');
+  press('v');
+  assert.equal(readCurrent(), 'pnpm-lock.yaml');
+  assert.deepEqual(readAll('.progress span'), ['Only quick looks left.']);
+});
+
+test('keeps a careful read for files with a comment, or where indentation matters', () => {
+  const { readAll } = startReview([
+    { path: 'yarn.lock', threads: 1 },
+    { path: 'main.py', notice: WHITESPACE_NOTICE },
+    { path: 'moved.js', oldPath: 'old.js', added: 3 },
+    { path: 'src/lock.js' },
+  ]);
+  assert.deepEqual(readAll('.fold strong'), ['src']);
+});
+
+test('keeps a whitespace file in its group once GitLab shows its changes', () => {
+  const { document, panel, readAll, update } = startReview(QUICK_FILES);
+  document.querySelectorAll('.rd-no-preview-body')[1].remove();
+  update();
+  panel().querySelector('.quick-look .fold').click();
+  assert.ok(readAll('.open strong').indexOf('c.js') > 1);
+  assert.deepEqual(readAll('.quick-look .fold span:last-child'), ['0/3']);
+});
+
+test('knows the usual lock files, snapshots, generated and third-party code', () => {
+  const reasons = {
+    'lock file': ['go.sum', 'api/Cargo.lock', 'package-lock.json', '.terraform.lock.hcl'],
+    snapshot: ['a/__snapshots__/b.js.snap', 'e2e/cart.spec.js-snapshots/a.png'],
+    generated: ['app.min.js', 'api.pb.go', 'user_pb2.py', 'schema.generated.ts', 'x.g.dart'],
+    'third-party': ['vendor/github.com/a/b.go'],
+  };
+  for (const [reason, paths] of Object.entries(reasons)) {
+    for (const path of paths) {
+      const { panel, readAll } = startReview([{ path: 'a.js' }, { path }]);
+      panel().querySelector('.quick-look .fold').click();
+      assert.deepEqual(readAll('.open strong + span:not([class])'), [reason], path);
+    }
+  }
+});
+
+function openCommentBox() {
+  const page = startReview([{ path: 'a.js' }]);
+  page.document
+    .querySelector('diff-file table')
+    .insertAdjacentHTML(
+      'beforeend',
+      '<tr data-discussion-row><td><div data-note-form><textarea></textarea></div></td></tr>',
+    );
+  page.update();
+  const textarea = page.document.querySelector('textarea');
+  const pick = (emoji) =>
+    [...page.document.querySelectorAll('.difflight-emojis button')]
+      .find((button) => button.textContent === emoji)
+      .click();
+  return { ...page, textarea, pick };
+}
+
+test('adds an emoji where the user is writing, and tells GitLab about the text', () => {
+  const { document, pick, textarea } = openCommentBox();
+  const heard = [];
+  document.addEventListener('input', () => heard.push(textarea.value));
+  textarea.value = 'Nice idea';
+  textarea.setSelectionRange(4, 4);
+  pick('🎉');
+  pick('🚀');
+  assert.equal(textarea.value, 'Nice🎉🚀 idea');
+  assert.deepEqual(heard, ['Nice🎉 idea', 'Nice🎉🚀 idea']);
+});
+
+test('adds the emojis once to each comment box', () => {
+  const { document, update } = openCommentBox();
+  update();
+  assert.equal(document.querySelectorAll('.difflight-emojis').length, 1);
 });

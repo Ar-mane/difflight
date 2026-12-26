@@ -19,7 +19,7 @@ You can also paste a link to your GitLab in the **Sites** tab.
 
 ## Review mode
 
-In the changes of a merge request or a commit, click **Review mode**, at the bottom right of the page or in the pop-up. It keeps only the diff, one file at a time, with a tree of the files. Tick a file once you reviewed it, or a folder to tick everything in it. Drag the edge of the tree to widen it. Keys: `J` and `K` to change file, `V` to mark it as reviewed, `N` for the next comment thread. You can hide the button on the page in the **Options** tab.
+In the changes of a merge request or a commit, click **Review mode**, at the bottom right of the page or in the pop-up. It keeps only the diff, one file at a time, with a tree of the files. Tick a file once you reviewed it, or a folder to tick everything in it. Drag the edge of the tree to widen it. Files that rarely need a careful read, such as lock files or files that only moved, wait at the end in **Quick look**. Keys: `J` and `K` to change file, `V` to mark it as reviewed, `N` for the next comment thread. You can hide the button on the page in the **Options** tab.
 
 ## Limits
 

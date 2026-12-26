@@ -34,7 +34,13 @@ const GITLAB = {
   unfoldButton: '[data-collapsed] [data-click=toggleFile][data-closed]',
   addedLineCount: '.rd-stats-added',
   removedLineCount: '.rd-stats-removed',
-  thread: '[data-discussion-row]',
+  noPreview: '.rd-no-preview-body',
+  // Only GitLab in English: in other languages these files stay with the others
+  whitespaceNotice: 'only whitespace changes',
+  // The box of a new comment is in the same kind of row, but has no fold button yet
+  thread: '[data-discussion-row]:has([data-gutter-toggle])',
+  commentForm: '[data-note-form]',
+  commentText: 'textarea',
   foldThreadButton: '[data-gutter-toggle] button',
   folded: '[data-collapsed]',
 };

@@ -1,5 +1,8 @@
-/* global createElement, createTreeIcon, createResizer, REVIEW_PANEL_CSS */
+/* global createElement, createTreeIcon, createResizer, QUICK_LOOK_PATH, REVIEW_PANEL_CSS */
 /* exported createReviewPanel */
+
+const QUICK_LOOK_HINT =
+  'Lock files, snapshots, generated or third-party code, moved files and whitespace changes';
 
 const plural = (count, word) => `${count} ${word}${count > 1 ? 's' : ''}`;
 
@@ -38,6 +41,9 @@ function createFileItem(file, { currentId, isDark, actions }) {
     createTreeIcon({ kind: 'file', name: file.name, isDark }),
     createElement('strong', {}, file.name),
   );
+  if (file.quickReason) {
+    open.append(createElement('span', {}, file.quickReason));
+  }
   if (file.threadCount > 0) {
     open.append(
       createElement('span', { className: 'threads' }, plural(file.threadCount, 'thread')),
@@ -52,27 +58,42 @@ function createFileItem(file, { currentId, isDark, actions }) {
   return createElement('li', {}, row);
 }
 
+function createFolderIcon({ path, name }, options) {
+  return path === QUICK_LOOK_PATH
+    ? createElement('span', { className: 'icon' }, '⚡')
+    : createTreeIcon({ kind: 'folder', name, ...options });
+}
+
 function createFolderItem(folder, options) {
   const { foldedFolders, isDark, actions } = options;
   const { files, path } = folder;
   const isFolded = foldedFolders.has(path);
+  const isQuickLook = path === QUICK_LOOK_PATH;
   const reviewedCount = files.filter((file) => file.isReviewed).length;
   const fold = createElement(
     'button',
     {
       className: 'fold',
-      title: path,
+      title: isQuickLook ? QUICK_LOOK_HINT : path,
       ariaExpanded: String(!isFolded),
       onclick: () => actions.toggleFolder(path),
     },
-    createTreeIcon({ kind: 'folder', name: folder.name, isDark, isOpen: !isFolded }),
+    createFolderIcon(folder, { isDark, isOpen: !isFolded }),
     createElement('strong', {}, folder.name),
     createElement('span', {}, `${reviewedCount}/${files.length}`),
   );
   const item = createElement(
     'li',
     {},
-    createRow({ files, label: path, className: 'folder', actions }, fold),
+    createRow(
+      {
+        files,
+        label: isQuickLook ? folder.name : path,
+        className: isQuickLook ? 'folder quick-look' : 'folder',
+        actions,
+      },
+      fold,
+    ),
   );
   if (!isFolded) {
     item.append(createTree(folder, options));
@@ -141,8 +162,12 @@ function describeRemaining(files) {
   if (filesToReview.length === 0) {
     return 'All reviewed.';
   }
-  const lineCount = filesToReview.reduce((sum, file) => sum + file.added + file.removed, 0);
-  return `${plural(lineCount, 'line')} to read`;
+  const filesToRead = filesToReview.filter((file) => !file.quickReason);
+  if (filesToRead.length === 0) {
+    return 'Only quick looks left.';
+  }
+  const lineCount = filesToRead.reduce((sum, file) => sum + file.added + file.removed, 0);
+  return `${filesToRead.length} to read · ${plural(lineCount, 'line')}`;
 }
 
 // GitLab has its own dark mode, so the browser's preference is not enough

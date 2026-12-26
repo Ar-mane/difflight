@@ -22,6 +22,8 @@ GitLab colours the whole line and barely marks the words that changed. Difflight
 
 On the changes of a merge request, or on a commit, click **Review mode** at the bottom right of the page, or in the pop-up. GitLab's menus and headers disappear. What stays is the diff of one file, a title bar and a tree of the files. Tick a file once you reviewed it, or a folder to tick all its files. Drag the edge of the tree to widen it.
 
+The files that rarely need a careful read wait at the end, in **Quick look**, where one click ticks them all: lock files, snapshots, generated or third-party code, files that only moved, and whitespace changes. A file with a comment, or where indentation matters, such as Python or YAML, stays with the others.
+
 ![Review mode: the list of files on the left, the diff of one file on the right](store/images/review.png)
 
 | Key | Action |
@@ -30,7 +32,7 @@ On the changes of a merge request, or on a commit, click **Review mode** at the 
 | `V` | Mark the file as reviewed and open the next one |
 | `N` | Next comment thread |
 
-Comments, suggestions and pending reviews are GitLab's own, so they work as usual. In merge requests, a reviewed file is also "Viewed" in GitLab.
+To comment, hover a line and click the bubble next to its number. The box is GitLab's own, made smaller, with the everyday tools and a row of emojis. Suggested changes and pending reviews work as usual. In merge requests, a reviewed file is also "Viewed" in GitLab.
 
 ## Install from source
 
@@ -39,7 +41,7 @@ You need Chrome 123 or later. There is nothing to build.
 1. Download this repository and keep the folder: Chrome reads the extension from it.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the `extension` folder.
-4. Open your GitLab, click the Difflight icon, then **Activer** (Turn on), and accept Chrome's request.
+4. Open your GitLab, click the Difflight icon, then **Turn on**, and accept Chrome's request.
 
 You can also paste a link to your GitLab in the **Sites** tab of the pop-up.
 

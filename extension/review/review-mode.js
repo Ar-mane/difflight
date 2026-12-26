@@ -1,11 +1,12 @@
-/* global GITLAB, REVIEW_PAGE_CSS, createElement, createReviewPanel */
-/* global buildReviewTree, findReviewApp, readReviewFiles, setReviewed, findThreads */
+/* global GITLAB, REVIEW_PAGE_CSS, REVIEW_COMMENT_CSS, createElement, createReviewPanel */
+/* global addCommentEmojis */
+/* global buildReviewTree, QUICK_LOOK_PATH, findReviewApp, readReviewFiles, setReviewed, findThreads */
 /* exported updateReview, startReview */
 
 // Kept for the tab, so that a reload or the next commit stays in review mode
 const REVIEW_STORAGE_KEY = 'difflight-review';
 const REVIEW_BUTTON_ID = 'difflight-review-button';
-const BAR_PADDING = 14;
+const BAR_PADDING = 8;
 
 // Always in view, however far the user scrolled in the diff
 const REVIEW_BUTTON_STYLE = 'position: fixed; right: 40px; bottom: 32px; z-index: 250';
@@ -16,7 +17,7 @@ let currentFileId = null;
 let currentThread = null;
 let fileFilter = '';
 let shownState = '';
-const foldedFolders = new Set();
+const foldedFolders = new Set([QUICK_LOOK_PATH]);
 
 const isReviewWanted = () => sessionStorage.getItem(REVIEW_STORAGE_KEY) !== null;
 const isReviewing = () => document.documentElement.hasAttribute('data-difflight-review');
@@ -29,9 +30,7 @@ function showReviewFiles() {
     currentFileId,
     fileFilter,
     [...foldedFolders],
-    reviewFiles.map(({ id, isReviewed, added, removed, threadCount }) =>
-      [id, isReviewed, added, removed, threadCount].join(),
-    ),
+    reviewFiles.map((file) => ({ ...file, element: undefined })),
   ]);
   if (state !== shownState) {
     shownState = state;
@@ -51,7 +50,11 @@ function markCurrentFile() {
   }
 }
 
-function unfoldFoldersOf({ path }) {
+function unfoldFoldersOf({ path, quickReason }) {
+  if (quickReason) {
+    foldedFolders.delete(QUICK_LOOK_PATH);
+    return;
+  }
   for (const folder of foldedFolders) {
     if (path.startsWith(folder)) {
       foldedFolders.delete(folder);
@@ -66,12 +69,16 @@ function toggleFolder(path) {
   showReviewFiles();
 }
 
+// GitLab folds the files that are marked as viewed, but only unfolded lines can be commented
+function unfoldCurrentFile() {
+  findCurrentFile().element.querySelector(GITLAB.unfoldButton)?.click();
+}
+
 function openFile(id) {
   currentFileId = id;
   unfoldFoldersOf(findCurrentFile());
   markCurrentFile();
-  // GitLab folds the files that are marked as viewed
-  findCurrentFile().element.querySelector(GITLAB.unfoldButton)?.click();
+  unfoldCurrentFile();
   document.querySelector(GITLAB.reviewApp).scrollIntoView();
   showReviewFiles();
   reviewPanel.showCurrentItem();
@@ -86,16 +93,20 @@ function openNeighbour(step) {
   }
 }
 
+const findFileToReview = (files) =>
+  files.find((file) => !file.isReviewed && !file.quickReason) ??
+  files.find((file) => !file.isReviewed);
+
 function findNextFileToReview() {
   const index = reviewFiles.findIndex((file) => file.id === currentFileId);
-  const nextFirst = [...reviewFiles.slice(index + 1), ...reviewFiles.slice(0, index)];
-  return nextFirst.find((file) => !file.isReviewed);
+  return findFileToReview([...reviewFiles.slice(index + 1), ...reviewFiles.slice(0, index)]);
 }
 
 function readReviewedFilesAgain() {
   if (isReviewing()) {
     reviewFiles = readReviewFiles(document);
     showReviewFiles();
+    unfoldCurrentFile();
   }
 }
 
@@ -131,7 +142,7 @@ function openNextThread() {
   currentThread = next.thread;
   openFile(next.id);
   unfoldThread(currentThread);
-  currentThread.scrollIntoView({ block: 'center' });
+  currentThread.scrollIntoView({ block: 'start' });
 }
 
 function toggleFullScreen() {
@@ -163,7 +174,7 @@ function createPanel() {
       showReviewFiles();
     },
   });
-  document.head.append(createElement('style', {}, REVIEW_PAGE_CSS));
+  document.head.append(createElement('style', {}, REVIEW_PAGE_CSS + REVIEW_COMMENT_CSS));
   return panel;
 }
 
@@ -175,9 +186,7 @@ function hideReview() {
 function findFirstFile() {
   // A link to a line contains the start of the id of its file
   const isLinked = ({ id }) => window.location.hash.includes(id.slice(0, 9));
-  return (
-    reviewFiles.find(isLinked) ?? reviewFiles.find((file) => !file.isReviewed) ?? reviewFiles[0]
-  );
+  return reviewFiles.find(isLinked) ?? findFileToReview(reviewFiles) ?? reviewFiles[0];
 }
 
 function showReview(app) {
@@ -191,13 +200,15 @@ function showReview(app) {
     document.body.prepend(reviewPanel.host);
     document.documentElement.setAttribute('data-difflight-review', '');
   }
+  addCommentEmojis(app);
   const gitlabActions = document.querySelector(GITLAB.reviewActions);
   const reservedWidth = (gitlabActions?.offsetWidth ?? 0) + BAR_PADDING * 2;
   reviewPanel.showTitle(document.title.split(' · ')[0], reservedWidth);
   if (findCurrentFile()) {
-    // GitLab draws the files again when the view changes
+    // GitLab draws the files again when the view changes, and folds them late when the page loads
     markCurrentFile();
     showReviewFiles();
+    unfoldCurrentFile();
   } else {
     openFile(findFirstFile().id);
   }

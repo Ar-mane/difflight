@@ -1,4 +1,4 @@
-/* global GITLAB */
+/* global GITLAB, findQuickReason */
 /* exported findReviewApp, readReviewFiles, setReviewed, findThreads */
 
 const REVIEWED_STORAGE_KEY = 'difflight-reviewed';
@@ -31,7 +31,9 @@ function readLineCount(element, selector) {
 }
 
 function readReviewFile(element, rememberedKeys) {
-  const path = JSON.parse(element.dataset.fileData).new_path;
+  const fileData = JSON.parse(element.dataset.fileData);
+  const path = fileData.new_path;
+  const threadCount = findThreads(element).length;
   const nameStart = path.lastIndexOf('/') + 1;
   return {
     id: element.id,
@@ -41,7 +43,9 @@ function readReviewFile(element, rememberedKeys) {
     folder: path.slice(0, nameStart),
     added: readLineCount(element, GITLAB.addedLineCount),
     removed: readLineCount(element, GITLAB.removedLineCount),
-    threadCount: findThreads(element).length,
+    threadCount,
+    // Someone had something to say about it: it deserves a real look
+    quickReason: threadCount > 0 ? null : findQuickReason(element, fileData),
     isReviewed: findViewedCheckbox(element)?.checked ?? rememberedKeys.includes(reviewKey(element)),
   };
 }

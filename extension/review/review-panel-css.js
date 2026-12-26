@@ -2,20 +2,11 @@
 
 const REVIEW_PANEL_CSS = `
 :host {
-  --paper: light-dark(#f3f2ec, #101714);
-  --surface: light-dark(#ffffff, #18211d);
-  --ink: light-dark(#14211d, #e7eeea);
-  --muted: light-dark(#586761, #96a69e);
-  --edge: light-dark(#dbdad1, #2d3a34);
-  --control-edge: light-dark(#8b9691, #64746c);
-  --added: light-dark(#0a7048, #4fd6a0);
-  --removed: light-dark(#b3261e, #ff9d8f);
-  --marker: light-dark(#a5ecbd, #1d6a47);
   position: fixed;
   inset: 0;
-  background: light-dark(#ecebe4, #0b110f);
-  color: var(--ink);
-  font: 14px/1.4 'Segoe UI Variable Text', system-ui, sans-serif;
+  background: var(--difflight-surface);
+  color: var(--difflight-ink);
+  font: var(--difflight-text)/1.5 var(--difflight-font);
 }
 * {
   box-sizing: border-box;
@@ -29,6 +20,9 @@ ul {
 }
 button,
 input {
+  border: 0;
+  border-radius: var(--difflight-corner);
+  background: none;
   color: inherit;
   font: inherit;
 }
@@ -36,8 +30,11 @@ button {
   cursor: pointer;
 }
 :focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
+  outline: 1px solid var(--difflight-accent);
+  outline-offset: -1px;
+}
+kbd {
+  font: inherit;
 }
 
 .bar {
@@ -46,72 +43,56 @@ button {
   display: flex;
   align-items: center;
   gap: 4px;
-  height: 52px;
-  padding: 0 14px 0 10px;
+  height: var(--difflight-bar);
+  padding: 0 8px;
+  border-bottom: 1px solid var(--difflight-line);
+  background: var(--difflight-side);
 }
 .bar h1 {
   flex: 1;
   min-width: 0;
-  padding: 0 10px;
+  padding: 0 8px;
   overflow: hidden;
-  font-size: 14px;
+  font-size: var(--difflight-text);
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .bar button {
-  height: 32px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 500;
+  height: var(--difflight-control);
+  padding: 0 8px;
+  color: var(--difflight-muted);
   white-space: nowrap;
 }
 .bar button:hover {
-  background: light-dark(#dfded5, #1b2722);
-  color: var(--ink);
+  background: var(--difflight-hover);
+  color: var(--difflight-ink);
 }
-.bar .finish,
-.bar .finish:hover {
-  margin-left: 6px;
-  background: #0a7a4e;
-  color: #fff;
-  font-weight: 600;
+.bar .finish {
+  background: var(--difflight-accent);
+  color: var(--difflight-on-accent);
 }
 .bar .finish:hover {
-  background: #086841;
-}
-kbd {
-  font: 600 11px/1 ui-monospace, Consolas, monospace;
+  background: var(--difflight-accent-hover);
+  color: var(--difflight-on-accent);
 }
 .finish kbd {
-  margin-left: 9px;
-  padding: 3px 6px;
-  border-radius: 4px;
-  background: rgb(255 255 255 / 20%);
+  margin-left: 8px;
 }
 
 .files {
   position: fixed;
-  inset: 52px auto 10px 10px;
+  inset: var(--difflight-bar) auto 0 0;
   display: flex;
   flex-direction: column;
   width: min(var(--difflight-files-width), 60vw);
-  overflow: hidden;
-  border: 1px solid var(--edge);
-  border-radius: 14px;
-  background: var(--surface);
-  font-size: 13px;
+  border-right: 1px solid var(--difflight-line);
+  background: var(--difflight-side);
 }
 .resizer {
   position: fixed;
-  inset: 52px auto 10px calc(min(var(--difflight-files-width), 60vw) + 10px);
-  display: grid;
-  place-items: center;
-  width: 10px;
+  inset: var(--difflight-bar) auto 0 calc(min(var(--difflight-files-width), 60vw) - 4px);
+  width: 8px;
   outline: none;
   cursor: col-resize;
   touch-action: none;
@@ -119,120 +100,106 @@ kbd {
 }
 .resizer::before {
   content: '';
-  width: 3px;
-  height: 36px;
-  border-radius: 2px;
-  background: var(--edge);
-  transition:
-    height 0.15s,
-    background 0.15s;
+  position: absolute;
+  inset: 0 3px;
 }
 .resizer:hover::before,
 .resizer:active::before,
 .resizer:focus-visible::before {
-  height: 72px;
-  background: #0b8a58;
+  background: var(--difflight-accent);
 }
-/* A highlighter stroke that grows with the review */
+/* The line under it grows with the review */
 .progress {
   position: relative;
-  z-index: 0;
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: space-between;
-  height: 38px;
-  margin: 10px 10px 8px;
+  gap: 12px;
+  height: var(--difflight-bar);
   padding: 0 12px;
-  overflow: hidden;
-  border-radius: 8px;
-  background: var(--paper);
-  color: light-dark(#3f4d47, #c5d3cb);
-  font-size: 12px;
+  color: var(--difflight-muted);
 }
-.progress::before {
+.progress::before,
+.progress::after {
   content: '';
   position: absolute;
-  inset: 0 auto 0 -14px;
-  z-index: -1;
-  width: calc(var(--reviewed) + 6px + var(--reviewed) * 0.05);
-  background: var(--marker);
-  transform: skewX(-14deg);
-  transition: width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--difflight-line);
+}
+.progress::after {
+  right: auto;
+  width: var(--reviewed);
+  background: var(--difflight-accent);
+  transition: width 0.3s ease-out;
+}
+.progress > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .progress strong {
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 650;
+  flex: none;
+  color: var(--difflight-ink);
+  font-weight: 600;
 }
 @media (prefers-reduced-motion: reduce) {
-  .progress::before {
+  .progress::after {
     transition: none;
   }
 }
 .files input {
   flex: none;
-  height: 30px;
-  margin: 0 10px 8px;
-  padding: 0 10px;
-  border: 1px solid var(--edge);
-  border-radius: 7px;
-  background: var(--surface);
+  height: var(--difflight-control);
+  margin: 8px;
+  padding: 0 8px;
+  border: 1px solid var(--difflight-line);
+  background: var(--difflight-surface);
 }
 .files input::placeholder {
-  color: var(--muted);
+  color: var(--difflight-muted);
   opacity: 1;
 }
 
 .list {
   flex: 1;
   min-height: 0;
-  padding: 0 8px 12px;
-  overflow-y: auto;
-  scrollbar-color: var(--edge) transparent;
+  padding: 0 8px 8px;
+  overflow: hidden auto;
+  isolation: isolate;
+  scrollbar-color: var(--difflight-line) transparent;
   scrollbar-width: thin;
 }
 li {
   position: relative;
 }
 ul ul {
-  padding-left: 20px;
+  padding-left: 16px;
 }
-/* The line that goes down to the next item, and the curve that goes to this one */
-ul ul > li:not(:last-child)::before,
-ul ul > li::after {
+ul ul > li::before {
   content: '';
   position: absolute;
-  top: 0;
-  left: -11px;
-  border-left: 1px solid var(--edge);
-}
-ul ul > li:not(:last-child)::before {
-  bottom: 0;
-}
-ul ul > li::after {
-  width: 9px;
-  height: 14px;
-  border-bottom: 1px solid var(--edge);
-  border-bottom-left-radius: 7px;
+  inset: 0 auto 0 -8px;
+  border-left: 1px solid var(--difflight-line);
 }
 
 .row {
   position: relative;
   scroll-margin: 12px;
-  border-radius: 6px;
 }
-.row:hover {
-  background: var(--paper);
+/* The whole width of the list, however deep the file is */
+.row::before {
+  content: '';
+  position: absolute;
+  inset: 0 -8px 0 -100vw;
+  z-index: -1;
 }
-.row.current {
-  background: light-dark(#d9f5e2, #1c4231);
+.row:hover::before {
+  background: var(--difflight-hover);
 }
-.row button {
-  border: 0;
-  background: none;
-}
-.row :focus-visible {
-  outline-offset: -2px;
+.row.current::before {
+  background: var(--difflight-selected);
 }
 .open,
 .fold {
@@ -240,53 +207,54 @@ ul ul > li::after {
   align-items: center;
   gap: 6px;
   width: 100%;
-  min-height: 28px;
-  padding: 3px 8px 3px 27px;
-  color: var(--muted);
-  font-size: 11px;
+  height: var(--difflight-control);
+  padding: 0 4px 0 24px;
+  color: var(--difflight-muted);
+  font-size: var(--difflight-small);
   font-variant-numeric: tabular-nums;
   text-align: left;
+  white-space: nowrap;
 }
 .fold {
-  padding-left: 44px;
+  padding-left: 40px;
 }
 .row strong {
   flex: 1;
   min-width: 0;
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.35;
   overflow: hidden;
+  color: var(--difflight-ink);
+  font-size: var(--difflight-text);
+  font-weight: 400;
   text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.current strong {
-  font-weight: 600;
 }
 .reviewed strong {
-  color: var(--muted);
+  color: var(--difflight-muted);
 }
 .fold::before {
   content: '';
   position: absolute;
-  top: 11px;
-  left: 6px;
+  top: 9px;
+  left: 4px;
   width: 5px;
   height: 5px;
-  border: solid var(--control-edge);
-  border-width: 0 1.5px 1.5px 0;
+  border: solid var(--difflight-control-line);
+  border-width: 0 1px 1px 0;
   transform: rotate(-45deg);
 }
 .fold[aria-expanded='true']::before {
-  top: 10px;
+  top: 8px;
   transform: rotate(45deg);
 }
 
+.quick-look {
+  margin-top: 8px;
+}
 .icon {
   flex: none;
   width: 16px;
   height: 16px;
+  line-height: 16px;
+  text-align: center;
 }
 .check {
   position: absolute;
@@ -295,67 +263,65 @@ ul ul > li::after {
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 25px;
-  height: 28px;
+  width: 22px;
+  height: var(--difflight-control);
   padding: 0;
 }
 .folder .check {
-  left: 18px;
+  left: 16px;
 }
 .check::before {
   content: '';
   display: grid;
   place-items: center;
-  width: 14px;
-  height: 14px;
-  border: 1.5px solid var(--control-edge);
-  border-radius: 4px;
-  background: var(--surface);
-  color: #fff;
+  width: 13px;
+  height: 13px;
+  border: 1px solid var(--difflight-control-line);
+  border-radius: var(--difflight-corner);
+  background: var(--difflight-surface);
+  color: var(--difflight-on-accent);
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
 }
 .check:hover::before {
-  border-color: #0b8a58;
+  border-color: var(--difflight-accent);
 }
 .check[aria-checked='true']::before,
 .check[aria-checked='mixed']::before {
   content: '✓';
-  border-color: #0b8a58;
-  background: #0b8a58;
+  border-color: var(--difflight-accent);
+  background: var(--difflight-accent);
 }
 .check[aria-checked='mixed']::before {
   content: '–';
 }
 .added {
-  color: var(--added);
+  color: var(--difflight-added);
 }
 .removed {
-  color: var(--removed);
+  color: var(--difflight-removed);
 }
 .threads {
-  padding: 0 6px;
-  border-radius: 8px;
-  background: var(--edge);
-  color: var(--ink);
-  white-space: nowrap;
+  color: var(--difflight-accent);
 }
 .empty {
-  padding: 12px 6px;
-  color: var(--muted);
+  padding: 4px;
+  color: var(--difflight-muted);
 }
 .shortcuts {
   display: flex;
+  flex: none;
+  align-items: center;
   justify-content: space-between;
-  padding: 8px 14px;
-  border-top: 1px solid var(--edge);
-  color: var(--muted);
-  font-size: 11px;
+  height: var(--difflight-control);
+  padding: 0 12px;
+  border-top: 1px solid var(--difflight-line);
+  color: var(--difflight-muted);
+  font-size: var(--difflight-small);
+  white-space: nowrap;
 }
 .shortcuts kbd {
-  margin: 0 3px 0 0;
-  color: var(--ink);
-  font-size: 11px;
-  opacity: 1;
+  margin-right: 4px;
+  color: var(--difflight-ink);
 }`;

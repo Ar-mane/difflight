@@ -45,6 +45,7 @@ function createScripting(tabs, registeredScripts) {
       }
       registeredScripts.push(...structuredClone(scripts));
     },
+    insertCSS: async () => {},
     executeScript: async ({ target, files }) => {
       const tab = tabs.find(({ id }) => id === target.tabId);
       if (tab.isErrorPage) {

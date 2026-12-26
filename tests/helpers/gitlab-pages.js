@@ -23,14 +23,23 @@ export const older = {
     `<tr class="line_holder"><td class="line_content ${change}">${text}</td></tr>`,
 };
 
-const reviewFile = ({ path, added = 1, checkbox = '', threads = 0, isFolded = false }, index) => {
+const element = (tag, className, text) =>
+  text ? `<${tag} class="${className}">${text}</${tag}>` : '';
+
+const reviewFile = (file, index) => {
+  const { path, oldPath = path, added = 1, notice, checkbox = '', threads = 0, isFolded } = file;
   const id = `${index}`.repeat(9);
-  const data = JSON.stringify({ new_path: path }).replaceAll('"', '&quot;');
+  const data = JSON.stringify({
+    old_path: oldPath,
+    new_path: path,
+    viewer: notice ? 'no_preview' : 'text_inline',
+  }).replaceAll('"', '&quot;');
   const thread = '<tr data-discussion-row data-collapsed><td data-gutter-toggle><button></button>';
   return `<diff-file id="${id}-file" data-code-review-id="review-${id}" data-file-data="${data}">
     <article ${isFolded ? 'data-collapsed' : ''}>
       <button data-click="toggleFile" data-closed></button>
-      <span class="rd-stats-added">+${added}</span>
+      ${element('span', 'rd-stats-added', added && `+${added}`)}
+      ${element('div', 'rd-no-preview-body', notice)}
       ${checkbox}
       <table>${thread.repeat(threads)}</table>
     </article>

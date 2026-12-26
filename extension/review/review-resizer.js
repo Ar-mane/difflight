@@ -3,8 +3,6 @@
 
 const WIDTH_STORAGE_KEY = 'difflight-files-width';
 const FILES_WIDTH = { default: 320, min: 240, max: 900, step: 20 };
-// From the edge of the window to the middle of the resizer, without the list itself
-const RESIZER_OFFSET = 15;
 
 const readFilesWidth = () => Number(localStorage.getItem(WIDTH_STORAGE_KEY)) || FILES_WIDTH.default;
 
@@ -41,7 +39,7 @@ function createResizer() {
     onpointerdown: ({ pointerId }) => resizer.setPointerCapture(pointerId),
     onpointermove: ({ pointerId, clientX }) => {
       if (resizer.hasPointerCapture(pointerId)) {
-        saveFilesWidth(resizer, clientX - RESIZER_OFFSET);
+        saveFilesWidth(resizer, clientX);
       }
     },
     ondblclick: () => saveFilesWidth(resizer, FILES_WIDTH.default),

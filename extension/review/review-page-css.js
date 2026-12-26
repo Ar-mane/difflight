@@ -1,7 +1,6 @@
 /* exported REVIEW_PAGE_CSS */
 
 // GitLab's page during a review: only the diff stays, next to Difflight's list and title bar.
-// The sizes match those of review-panel-css.js.
 const REVIEW_PAGE_CSS = `
 html[data-difflight-review] {
   --header-height: 0px;
@@ -10,6 +9,7 @@ html[data-difflight-review] {
 
   .super-topbar,
   .super-sidebar-wrapper,
+  .ai-related-panels,
   .broadcast-wrapper,
   .panel-header,
   .top-bar-fixed,
@@ -32,10 +32,12 @@ html[data-difflight-review] {
 
   .layout-page {
     position: fixed;
-    inset: 52px 10px 10px calc(min(var(--difflight-files-width), 60vw) + 20px);
+    inset: var(--difflight-bar) 0 0 min(var(--difflight-files-width), 60vw);
     min-height: 0;
     margin: 0 !important;
     padding: 0 !important;
+    /* Signed-in users also have a column for GitLab Duo */
+    grid-template-columns: 0 minmax(0, 1fr) 0 0 !important;
   }
   .layout-page:not(:has(.panel-content)) {
     overflow: auto;
@@ -67,9 +69,7 @@ html[data-difflight-review] {
   }
   .panel-content-inner,
   .layout-page:not(:has(.panel-content)) {
-    border: 1px solid light-dark(#dbdad1, #2d3a34) !important;
-    border-radius: 14px !important;
-    background: var(--gl-background-color-default, light-dark(#fff, #18171d)) !important;
+    background: var(--difflight-surface) !important;
     scrollbar-width: thin;
   }
   diff-file[data-difflight-current] {
@@ -96,12 +96,12 @@ html[data-difflight-review] {
   }
   .merge-request-tabs-actions {
     position: fixed;
-    top: 8px;
-    right: 14px;
+    top: 2px;
+    right: 8px;
     flex-wrap: nowrap !important;
   }
   .panel-content .merge-request-tabs-actions {
-    top: -44px;
+    top: calc(2px - var(--difflight-bar));
   }
 }
 @keyframes difflight-appear {

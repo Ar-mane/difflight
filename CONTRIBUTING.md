@@ -19,6 +19,7 @@ Difflight is a Chrome extension in plain JavaScript: no build step, no runtime d
 | `extension/shared/settings.js` | Default settings, validation, storage |
 | `extension/shared/sites.js` | GitLab addresses and permissions |
 | `extension/shared/gitlab-selectors.js` | Everything we know about GitLab's HTML |
+| `extension/shared/design.css` | Every colour and size of Difflight |
 | `extension/shared/diff-css.js` | Turns the settings into CSS |
 | `extension/content/changed-part.js` | Compares two lines of text |
 | `extension/content/change-blocks.js` | Groups the changed lines of a file |
@@ -26,6 +27,7 @@ Difflight is a Chrome extension in plain JavaScript: no build step, no runtime d
 | `extension/content/paint-diff.js` | Applies the settings to the diff of a page |
 | `extension/content/main.js` | Starts, then follows page and settings changes |
 | `extension/review/review-files.js` | Reads the files of a review, and marks them as reviewed |
+| `extension/review/quick-look.js` | Tells which files rarely need a careful read, and why |
 | `extension/review/review-tree.js` | Groups the files by folder, reviewed ones first |
 | `extension/icons/find-icon.js` | Finds the icon of a file or folder from its name, in the background |
 | `extension/icons/vscode/` | The icons and their names, written by `pnpm icons`, with their own license |
@@ -33,6 +35,8 @@ Difflight is a Chrome extension in plain JavaScript: no build step, no runtime d
 | `extension/review/review-panel.js` | The title bar and the list of files |
 | `extension/review/review-resizer.js` | The edge to drag to widen the list, and its remembered width |
 | `extension/review/review-page-css.js` | Hides everything but the diff in GitLab's page |
+| `extension/review/review-comment-css.js` | Turns GitLab's comment boxes and threads into small pop-ups |
+| `extension/review/comment-emojis.js` | The row of emojis in a comment box |
 | `extension/review/review-mode.js` | Enters and leaves the review, opens files, handles keys |
 | `extension/popup/state.js` | What the pop-up shows, and saving it |
 | `extension/popup/page.js` | The elements of the pop-up, its messages and questions |
@@ -73,9 +77,20 @@ ESLint checks the rules marked with ✓, and Prettier handles the layout.
 7. **`const` first, `===` always, braces always** ✓
 8. **No clever shortcuts**: no nested ternary ✓, no assignment inside a condition or a call.
 
+### Design
+
+Difflight looks like a code editor: small, flat and dense, so that the code stands out.
+
+- **Colours and sizes come from `shared/design.css`.** To change the look, change that file. A test refuses any other colour.
+- **One accent colour**, for what is selected, open or the main action. Green and red only mean added and removed.
+- **Three text sizes**: `small` for details, `text` for the interface, `reading` for comments.
+- **Two heights**: `control` for buttons, fields and rows, `bar` for title bars.
+- **Lines, not shadows**, except for comments: they are small pop-ups, so that nobody takes them for code.
+- **Spaces** are 4, 8 or 12 pixels.
+
 ### How review mode stays compatible with GitLab
 
-It never moves or rebuilds GitLab's diff: it hides the rest of the page with CSS, and adds its own panel in a shadow root. Comments, suggestions and pending reviews are therefore GitLab's own. When GitLab has a control, such as the "Viewed" checkbox, Difflight clicks it.
+It never moves or rebuilds GitLab's diff: it hides the rest of the page with CSS, and adds its own panel in a shadow root. Comments, suggestions and pending reviews are therefore GitLab's own. The only thing it adds inside them is the row of emojis. When GitLab has a control, such as the "Viewed" checkbox, Difflight clicks it.
 
 ### What a pop-up cannot do
 

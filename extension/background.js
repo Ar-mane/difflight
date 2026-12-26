@@ -4,6 +4,7 @@
 importScripts('shared/settings.js', 'shared/sites.js', 'icons/find-icon.js');
 
 const CONTENT_SCRIPT_ID = 'diff';
+const CONTENT_STYLE_FILES = ['shared/design.css'];
 
 // They share one scope, so a file comes after the ones it uses
 const CONTENT_SCRIPT_FILES = [
@@ -15,10 +16,13 @@ const CONTENT_SCRIPT_FILES = [
   'content/change-blocks.js',
   'content/changed-text.js',
   'content/paint-diff.js',
+  'review/quick-look.js',
   'review/review-files.js',
   'review/review-tree.js',
   'review/tree-icon.js',
   'review/review-page-css.js',
+  'review/review-comment-css.js',
+  'review/comment-emojis.js',
   'review/review-panel-css.js',
   'review/review-resizer.js',
   'review/review-panel.js',
@@ -48,6 +52,7 @@ async function startInOpenTab(tabId) {
       func: () => Boolean(globalThis.difflight),
     });
     if (!isRunning) {
+      await chrome.scripting.insertCSS({ target, files: CONTENT_STYLE_FILES });
       await chrome.scripting.executeScript({ target, files: CONTENT_SCRIPT_FILES });
     }
   } catch {
@@ -62,7 +67,13 @@ async function updateContentScript() {
     return;
   }
   await chrome.scripting.registerContentScripts([
-    { id: CONTENT_SCRIPT_ID, js: CONTENT_SCRIPT_FILES, matches, runAt: 'document_start' },
+    {
+      id: CONTENT_SCRIPT_ID,
+      css: CONTENT_STYLE_FILES,
+      js: CONTENT_SCRIPT_FILES,
+      matches,
+      runAt: 'document_start',
+    },
   ]);
   for (const tab of await chrome.tabs.query({ url: matches })) {
     await startInOpenTab(tab.id);
