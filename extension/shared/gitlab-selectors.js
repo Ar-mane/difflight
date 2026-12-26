@@ -25,4 +25,16 @@ const GITLAB = {
   changedWord: '.idiff',
   addedWord: '.idiff.addition, .line_content.new .idiff',
   removedWord: '.idiff.deletion, .line_content.old .idiff',
+
+  // Review mode, in recent GitLab only
+  reviewApp: '.rd-app',
+  reviewActions: '.merge-request-tabs-actions',
+  reviewFile: 'diff-file',
+  viewedCheckbox: '[data-viewed-checkbox]:enabled',
+  unfoldButton: '[data-collapsed] [data-click=toggleFile][data-closed]',
+  addedLineCount: '.rd-stats-added',
+  removedLineCount: '.rd-stats-removed',
+  thread: '[data-discussion-row]',
+  foldThreadButton: '[data-gutter-toggle] button',
+  folded: '[data-collapsed]',
 };

@@ -65,9 +65,23 @@ export function createFakeChrome({ stored = {}, allowedPatterns = [], tabs = [] 
     storage: createStorage(stored),
     permissions: createPermissions(allowed),
     scripting: createScripting(tabs, registeredScripts),
-    tabs: { query: async () => tabs },
+    tabs: {
+      query: async () => tabs,
+      sendMessage: async (tabId, message) => {
+        const tab = tabs.find(({ id }) => id === tabId);
+        if (!tab.answer) {
+          throw new Error('Receiving end does not exist');
+        }
+        return tab.answer(message);
+      },
+    },
     action: { openPopup: async () => {} },
-    runtime: { onInstalled: createEvent() },
+    runtime: {
+      onInstalled: createEvent(),
+      onMessage: createEvent(),
+      getURL: (file) => file,
+      sendMessage: async () => '<svg></svg>',
+    },
   };
   return { chrome, stored, allowed, tabs, registeredScripts };
 }

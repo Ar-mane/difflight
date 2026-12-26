@@ -43,8 +43,8 @@ function showContrast() {
     ? measureContrast(settings.addedBg, settings.addedFg)
     : measureContrast(settings.removedBg, settings.removedFg);
   const isReadable = contrast >= READABLE_CONTRAST;
-  const verdict = isReadable ? 'bien lisible' : 'difficile à lire';
-  page.contrast.textContent = `Contraste ${contrast.toFixed(1).replace('.', ',')}, ${verdict}`;
+  const verdict = isReadable ? 'easy to read' : 'hard to read';
+  page.contrast.textContent = `Contrast ${contrast.toFixed(1)}, ${verdict}`;
   page.contrast.dataset.readable = isReadable;
 }
 

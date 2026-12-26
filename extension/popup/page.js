@@ -1,4 +1,4 @@
-/* exported page, createElement, showStatus, askConfirmation */
+/* exported page, showStatus, askConfirmation */
 
 const query = (selector) => document.querySelector(selector);
 const queryAll = (selector) => [...document.querySelectorAll(selector)];
@@ -12,6 +12,7 @@ const page = {
   currentSiteName: query('#current-site-name'),
   currentSiteHint: query('#current-site-hint'),
   activateButton: query('#activate'),
+  reviewButton: query('#review'),
   siteForm: query('#add-site'),
   siteInput: query('#site-address'),
   siteList: query('#sites'),
@@ -40,12 +41,6 @@ const page = {
   confirmQuestion: query('#confirm-question'),
   confirmAction: query('#confirm-action'),
 };
-
-function createElement(tag, properties = {}, ...children) {
-  const element = Object.assign(document.createElement(tag), properties);
-  element.append(...children);
-  return element;
-}
 
 function showStatus(message, kind = 'info') {
   page.status.textContent = message;

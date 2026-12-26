@@ -9,10 +9,12 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "icons": "node scripts/update-icons.js",
     "check": "pnpm lint && pnpm format:check && pnpm test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@iconify-json/vscode-icons": "1.2.110",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "globals": "^17.15.1",

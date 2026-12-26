@@ -3,10 +3,12 @@
 /* exported findCurrentSite, showSites, connectSites */
 
 let currentSite = null;
+let currentTabId;
 
 async function findCurrentSite() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   currentSite = toSite(tab?.url ?? '');
+  currentTabId = tab?.id;
 }
 
 const removeAccess = (site) => chrome.permissions.remove({ origins: [sitePattern(site)] });
@@ -27,11 +29,11 @@ async function allowSite(site) {
   }
   if (!isAllowed) {
     await save({ sites });
-    showStatus(`Accès refusé : Difflight ne peut pas colorer ${site}.`, 'error');
+    showStatus(`Access denied: Difflight cannot colour ${site}.`, 'error');
     return;
   }
   page.siteForm.reset();
-  showStatus(`Actif sur ${site}. Au besoin, recharge la page.`);
+  showStatus(`Active on ${site}. Reload the page if needed.`);
   await refresh();
 }
 
@@ -40,7 +42,7 @@ function addTypedSite() {
   if (site) {
     allowSite(site);
   } else {
-    showStatus("Ce lien n'est pas une adresse web. Exemple : gitlab.exemple.com", 'error');
+    showStatus('This link is not a web address. Example: gitlab.example.com', 'error');
   }
 }
 
@@ -48,7 +50,7 @@ async function removeSite(site) {
   const isSaved = await save({ sites: state.sites.filter((otherSite) => otherSite !== site) });
   if (isSaved) {
     await removeAccess(site);
-    showStatus(`${site} retiré.`);
+    showStatus(`${site} removed.`);
     await refresh();
   }
 }
@@ -57,34 +59,47 @@ async function createSiteItem(site) {
   const allowButton = createElement(
     'button',
     { type: 'button', onclick: () => allowSite(site), hidden: await hasSiteAccess(site) },
-    'Autoriser',
+    'Allow',
   );
   const removeButton = createElement(
     'button',
     {
       type: 'button',
       className: 'quiet',
-      ariaLabel: `Retirer ${site}`,
+      ariaLabel: `Remove ${site}`,
       onclick: () => removeSite(site),
     },
-    'Retirer',
+    'Remove',
   );
   return createElement('li', {}, createElement('span', {}, site), allowButton, removeButton);
 }
 
 function describeCurrentSite(isActive) {
   if (!currentSite) {
-    return "Ouvre ton GitLab pour l'activer ici.";
+    return 'Open your GitLab to turn it on here.';
   }
-  return isActive ? 'Difflight est actif ici.' : "C'est ton GitLab ?";
+  return isActive ? 'Difflight is active here.' : 'Is this your GitLab?';
 }
 
 async function showCurrentSite() {
   const isActive = state.sites.includes(currentSite) && (await hasSiteAccess(currentSite));
   page.currentSite.dataset.active = isActive;
-  page.currentSiteName.textContent = currentSite ?? 'Aucun site ouvert';
+  page.currentSiteName.textContent = currentSite ?? 'No site open';
   page.currentSiteHint.textContent = describeCurrentSite(isActive);
   page.activateButton.hidden = !currentSite || isActive;
+  page.reviewButton.hidden = !isActive;
+}
+
+async function enterReview() {
+  // Chrome refuses the message when the page does not run Difflight yet
+  const isReviewing = await chrome.tabs
+    .sendMessage(currentTabId, 'enter-review')
+    .catch(() => false);
+  if (isReviewing) {
+    window.close();
+  } else {
+    showStatus('First open a commit or the changes of a merge request.', 'error');
+  }
 }
 
 async function showSites() {
@@ -94,6 +109,7 @@ async function showSites() {
 
 function connectSites() {
   page.activateButton.addEventListener('click', () => allowSite(currentSite));
+  page.reviewButton.addEventListener('click', enterReview);
   page.siteForm.addEventListener('submit', (event) => {
     event.preventDefault();
     addTypedSite();

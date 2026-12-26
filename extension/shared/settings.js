@@ -17,6 +17,7 @@ const DEFAULT_SETTINGS = {
   markAdded: true,
   markRemoved: false,
   markWholeFiles: false,
+  reviewButton: true,
 };
 
 const NUMBER_LIMITS = {
@@ -26,7 +27,7 @@ const NUMBER_LIMITS = {
 };
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
-const DEFAULT_PROFILE_NAME = 'Par défaut';
+const DEFAULT_PROFILE_NAME = 'Default';
 
 // One storage key per profile, because Chrome limits each key to 8 KB
 const PROFILE_PREFIX = 'profile:';

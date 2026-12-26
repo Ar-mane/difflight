@@ -490,6 +490,9 @@ body:has([value='addedLine']:checked, [value='removedLine']:checked) .contrast {
 .option small {
   display: block;
 }
+[data-view='options'] {
+  gap: 10px;
+}
 [data-view='options'] h2:not(:first-child) {
   margin-top: 6px;
 }

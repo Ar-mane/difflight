@@ -10,6 +10,7 @@ GitLab colours the whole line and barely marks the words that changed. Difflight
 
 - Brings out the changed words, both added and removed.
 - Marks new text even where GitLab marks nothing, such as a sentence added to a paragraph.
+- Adds a review mode: only the diff, one file at a time, with a clear list of what is left to review.
 - Works in side-by-side and inline views.
 - Offers six palettes, and lets you change every colour: click it in the live preview.
 - Saves your settings as profiles that you can copy and send to your team.
@@ -17,7 +18,19 @@ GitLab colours the whole line and barely marks the words that changed. Difflight
 
 ![The Difflight pop-up: a live diff preview on the left, colour settings on the right](store/images/popup.png)
 
-The pop-up is in French for now.
+## Review mode
+
+On the changes of a merge request, or on a commit, click **Review mode** at the bottom right of the page, or in the pop-up. GitLab's menus and headers disappear. What stays is the diff of one file, a title bar and a tree of the files. Tick a file once you reviewed it, or a folder to tick all its files. Drag the edge of the tree to widen it.
+
+![Review mode: the list of files on the left, the diff of one file on the right](store/images/review.png)
+
+| Key | Action |
+| --- | --- |
+| `J` / `K` | Next or previous file |
+| `V` | Mark the file as reviewed and open the next one |
+| `N` | Next comment thread |
+
+Comments, suggestions and pending reviews are GitLab's own, so they work as usual. In merge requests, a reviewed file is also "Viewed" in GitLab.
 
 ## Install from source
 
@@ -37,6 +50,7 @@ Difflight collects nothing and sends nothing. It only runs on the GitLab sites y
 ## Limits
 
 - It supports the recent GitLab diff page (seen in 19.x) and the one from version 16.11. A GitLab update can require a fix.
+- Review mode needs the recent GitLab diff page. It does not show up on version 16.11.
 - A line with several separate changes can be marked as one wide part.
 
 ## Contributing
@@ -48,3 +62,5 @@ Difflight collects nothing and sends nothing. It only runs on the GitLab sites y
 [MIT](LICENSE)
 
 Difflight is an independent project, not affiliated with GitLab Inc. GitLab is a trademark of GitLab Inc.
+
+The file and folder icons come from [vscode-icons](https://github.com/vscode-icons/vscode-icons). They keep [their own license](extension/icons/vscode/LICENSE.md), CC BY-SA 4.0.

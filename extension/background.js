@@ -1,19 +1,28 @@
 /* global DEFAULT_SETTINGS, DEFAULT_PROFILE_NAME, cleanSettings, profileKey, loadState */
-/* global sitePattern, hasSiteAccess */
+/* global sitePattern, hasSiteAccess, findIcon */
 
-importScripts('shared/settings.js', 'shared/sites.js');
+importScripts('shared/settings.js', 'shared/sites.js', 'icons/find-icon.js');
 
 const CONTENT_SCRIPT_ID = 'diff';
 
 // They share one scope, so a file comes after the ones it uses
 const CONTENT_SCRIPT_FILES = [
   'shared/settings.js',
+  'shared/create-element.js',
   'shared/gitlab-selectors.js',
   'shared/diff-css.js',
   'content/changed-part.js',
   'content/change-blocks.js',
   'content/changed-text.js',
   'content/paint-diff.js',
+  'review/review-files.js',
+  'review/review-tree.js',
+  'review/tree-icon.js',
+  'review/review-page-css.js',
+  'review/review-panel-css.js',
+  'review/review-resizer.js',
+  'review/review-panel.js',
+  'review/review-mode.js',
   'content/main.js',
 ];
 
@@ -86,6 +95,15 @@ chrome.storage.sync.onChanged.addListener((changes) => {
   if (changes.sites) {
     queueUpdate();
   }
+});
+
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message.type !== 'find-icon') {
+    return false;
+  }
+  findIcon(message.icon).then(sendResponse);
+  // Tells Chrome that the answer comes later
+  return true;
 });
 
 async function openPopup() {

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Difflight for GitLab",
-  "description": "Fait ressortir le texte ajouté et supprimé dans les diffs GitLab, avec tes couleurs et tes profils.",
+  "description": "Makes added and removed text stand out in GitLab diffs, with your own colours and profiles.",
   "version": "3.1",
   "minimum_chrome_version": "123",
   "icons": {

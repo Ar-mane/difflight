@@ -8,7 +8,7 @@ function showOptions() {
       input.checked = value;
     } else {
       input.value = value;
-      input.parentElement.querySelector('output').textContent = `${value} %`;
+      input.parentElement.querySelector('output').textContent = `${value}%`;
     }
   }
 }

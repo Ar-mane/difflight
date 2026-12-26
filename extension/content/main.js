@@ -1,6 +1,6 @@
 // GitLab marks the changed words of an edited line, but nothing when a block adds or removes
 // lines. Difflight recolours the first with CSS, and highlights the second itself.
-/* global loadState, paintDiff, highlightChangedText */
+/* global loadState, paintDiff, highlightChangedText, updateReview, startReview */
 
 // GitLab loads a diff bit by bit: wait a little to handle many changes at once
 const UPDATE_DELAY_MS = 300;
@@ -14,15 +14,19 @@ async function startDifflight() {
     pendingUpdate ??= setTimeout(() => {
       pendingUpdate = null;
       highlightChangedText(settings);
+      updateReview(settings);
     }, UPDATE_DELAY_MS);
   };
 
   document.documentElement.append(style);
   paintDiff(style, settings);
+  updateReview(settings);
+  startReview();
   new MutationObserver(scheduleUpdate).observe(document, { childList: true, subtree: true });
   chrome.storage.sync.onChanged.addListener(async () => {
     ({ settings } = await loadState());
     paintDiff(style, settings);
+    updateReview(settings);
   });
 }
 

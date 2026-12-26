@@ -22,3 +22,24 @@ export const older = {
   line: (change, text) =>
     `<tr class="line_holder"><td class="line_content ${change}">${text}</td></tr>`,
 };
+
+const reviewFile = ({ path, added = 1, checkbox = '', threads = 0, isFolded = false }, index) => {
+  const id = `${index}`.repeat(9);
+  const data = JSON.stringify({ new_path: path }).replaceAll('"', '&quot;');
+  const thread = '<tr data-discussion-row data-collapsed><td data-gutter-toggle><button></button>';
+  return `<diff-file id="${id}-file" data-code-review-id="review-${id}" data-file-data="${data}">
+    <article ${isFolded ? 'data-collapsed' : ''}>
+      <button data-click="toggleFile" data-closed></button>
+      <span class="rd-stats-added">+${added}</span>
+      ${checkbox}
+      <table>${thread.repeat(threads)}</table>
+    </article>
+  </diff-file>`;
+};
+
+/** The changes of a merge request or a commit, in recent GitLab. */
+export const reviewPage = (...files) => `
+  <title>Add taxes (!12) · Merge requests · GitLab</title>
+  <article class="rd-app">
+    ${files.map(reviewFile).join('')}
+  </article>`;

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>Difflight for GitLab</title>
@@ -12,23 +12,24 @@
         <img src="../icons/icon.svg" alt="" width="30" height="30" />
         <h1>Difflight</h1>
         <label class="power">
-          <span>Colorer les diffs</span>
+          <span>Colour diffs</span>
           <input type="checkbox" role="switch" data-setting="enabled" />
         </label>
       </header>
 
-      <section class="current-site" id="current-site" aria-label="Site ouvert">
+      <section class="current-site" id="current-site" aria-label="Open site">
         <div>
           <strong id="current-site-name"></strong>
           <span id="current-site-hint"></span>
         </div>
-        <button type="button" class="primary" id="activate">Activer</button>
+        <button type="button" class="primary" id="activate">Turn on</button>
+        <button type="button" class="primary" id="review">Review mode</button>
       </section>
 
-      <section class="preview" id="preview" aria-label="Aperçu">
+      <section class="preview" id="preview" aria-label="Preview">
         <table class="rd-text-view-root">
           <caption>
-            panier.js
+            cart.js
           </caption>
           <tr class="rd-hunk-lines">
             <td>7</td>
@@ -79,7 +80,7 @@
         </table>
         <table class="rd-text-view-root">
           <caption>
-            taxes.js, nouveau fichier
+            taxes.js, new file
           </caption>
           <tr class="rd-hunk-lines">
             <td data-change="added">1</td>
@@ -91,32 +92,32 @@
           </tr>
         </table>
       </section>
-      <p class="hint">Clique sur une couleur de l'aperçu pour la régler.</p>
+      <p class="hint">Click a colour in the preview to change it.</p>
     </aside>
 
     <main>
-      <nav role="radiogroup" aria-label="Réglages">
-        <label><input type="radio" name="view" value="colors" checked />Couleurs</label>
+      <nav role="radiogroup" aria-label="Settings">
+        <label><input type="radio" name="view" value="colors" checked />Colours</label>
         <label><input type="radio" name="view" value="options" />Options</label>
-        <label><input type="radio" name="view" value="profiles" />Profils</label>
+        <label><input type="radio" name="view" value="profiles" />Profiles</label>
         <label><input type="radio" name="view" value="sites" />Sites</label>
       </nav>
 
-      <section class="view" data-view="colors" aria-label="Couleurs">
+      <section class="view" data-view="colors" aria-label="Colours">
         <div class="palettes" id="palettes" role="group" aria-label="Palettes"></div>
 
-        <div class="changes" role="radiogroup" aria-label="Couleur à régler">
+        <div class="changes" role="radiogroup" aria-label="Colour to change">
           <div class="change">
-            <h2>Ajouté</h2>
-            <label><input type="radio" name="color" value="addedBg" checked />Fond</label>
-            <label><input type="radio" name="color" value="addedFg" />Texte</label>
-            <label><input type="radio" name="color" value="addedLine" />Ligne</label>
+            <h2>Added</h2>
+            <label><input type="radio" name="color" value="addedBg" checked />Fill</label>
+            <label><input type="radio" name="color" value="addedFg" />Text</label>
+            <label><input type="radio" name="color" value="addedLine" />Line</label>
           </div>
           <div class="change">
-            <h2>Supprimé</h2>
-            <label><input type="radio" name="color" value="removedBg" />Fond</label>
-            <label><input type="radio" name="color" value="removedFg" />Texte</label>
-            <label><input type="radio" name="color" value="removedLine" />Ligne</label>
+            <h2>Removed</h2>
+            <label><input type="radio" name="color" value="removedBg" />Fill</label>
+            <label><input type="radio" name="color" value="removedFg" />Text</label>
+            <label><input type="radio" name="color" value="removedLine" />Line</label>
           </div>
         </div>
 
@@ -128,20 +129,20 @@
             </label>
             <span class="contrast" id="contrast"></span>
           </div>
-          <label class="slider hue">Teinte <input type="range" id="hue" min="0" max="360" /></label>
+          <label class="slider hue">Hue <input type="range" id="hue" min="0" max="360" /></label>
           <label class="slider saturation">
             Saturation <input type="range" id="saturation" min="0" max="100" />
           </label>
           <label class="slider lightness">
-            Clarté <input type="range" id="lightness" min="0" max="100" />
+            Lightness <input type="range" id="lightness" min="0" max="100" />
           </label>
           <label class="slider intensity" data-line="addedLine">
-            Intensité
+            Intensity
             <input type="range" data-setting="addedLineOpacity" min="0" max="50" />
             <output></output>
           </label>
           <label class="slider intensity" data-line="removedLine">
-            Intensité
+            Intensity
             <input type="range" data-setting="removedLineOpacity" min="0" max="50" />
             <output></output>
           </label>
@@ -149,101 +150,107 @@
       </section>
 
       <section class="view" data-view="options" aria-label="Options">
-        <h2>Ce que Difflight marque</h2>
+        <h2>What Difflight marks</h2>
         <label class="option">
-          <span>Texte ajouté<small>Phrases et lignes que GitLab ne marque pas</small></span>
+          <span>Added text<small>Sentences and lines that GitLab does not mark</small></span>
           <input type="checkbox" role="switch" data-setting="markAdded" />
         </label>
         <label class="option">
-          <span>Texte supprimé<small>La même chose, côté suppression</small></span>
+          <span>Removed text<small>The same, for removed text</small></span>
           <input type="checkbox" role="switch" data-setting="markRemoved" />
         </label>
         <label class="option">
-          <span>Fichiers entiers<small>Entièrement nouveaux ou supprimés</small></span>
+          <span>Whole files<small>Entirely new or deleted</small></span>
           <input type="checkbox" role="switch" data-setting="markWholeFiles" />
         </label>
-        <h2>Apparence</h2>
+        <h2>Review</h2>
         <label class="option">
-          <span>Mots modifiés en gras</span>
+          <span>“Review mode” button<small>On merge requests and commits</small></span>
+          <input type="checkbox" role="switch" data-setting="reviewButton" />
+        </label>
+        <h2>Appearance</h2>
+        <label class="option">
+          <span>Changed words in bold</span>
           <input type="checkbox" role="switch" data-setting="bold" />
         </label>
         <label class="option">
-          <span>Changements soulignés</span>
+          <span>Underlined changes</span>
           <input type="checkbox" role="switch" data-setting="underline" />
         </label>
         <label class="option">
-          <span>Code d'une seule couleur</span>
+          <span>Code in a single colour</span>
           <input type="checkbox" role="switch" data-setting="plainText" />
         </label>
         <label class="slider">
-          Taille du code
+          Code size
           <input type="range" data-setting="zoom" min="80" max="160" step="5" />
           <output></output>
         </label>
-        <button type="button" id="reset">Remettre ce profil par défaut</button>
+        <button type="button" id="reset">Reset this profile</button>
       </section>
 
-      <section class="view" data-view="profiles" aria-label="Profils">
-        <h2>Profil utilisé</h2>
+      <section class="view" data-view="profiles" aria-label="Profiles">
+        <h2>Current profile</h2>
         <ul id="profiles"></ul>
         <form id="save-as">
           <input
             type="text"
             id="profile-name"
-            aria-label="Nom du nouveau profil"
-            placeholder="Nom du nouveau profil"
+            aria-label="Name of the new profile"
+            placeholder="Name of the new profile"
             maxlength="40"
             autocomplete="off"
             required
           />
-          <button>Enregistrer une copie</button>
+          <button>Save a copy</button>
         </form>
-        <h2>Partager avec l'équipe</h2>
-        <p>Copie le profil utilisé, puis envoie-le. L'autre personne le colle ici.</p>
-        <button type="button" id="copy">Copier le profil</button>
+        <h2>Share with your team</h2>
+        <p>Copy the current profile and send it. The other person pastes it here.</p>
+        <button type="button" id="copy">Copy the profile</button>
         <form id="import">
           <textarea
             id="profile-code"
             rows="3"
-            aria-label="Profil reçu"
-            placeholder="Colle ici un profil reçu"
+            aria-label="Received profile"
+            placeholder="Paste a profile you received"
             spellcheck="false"
             required
           ></textarea>
-          <button>Importer</button>
+          <button>Import</button>
         </form>
       </section>
 
       <section class="view" data-view="sites" aria-label="Sites">
-        <h2>Tes GitLab</h2>
+        <h2>Your GitLab sites</h2>
         <form id="add-site">
           <input
             type="text"
             id="site-address"
-            aria-label="Lien de ton GitLab"
-            placeholder="Lien de ton GitLab ou d'une merge request"
+            aria-label="Link to your GitLab"
+            placeholder="Link to your GitLab or a merge request"
             autocomplete="off"
             spellcheck="false"
             required
           />
-          <button class="primary">Ajouter</button>
+          <button class="primary">Add</button>
         </form>
         <ul id="sites"></ul>
-        <p>Difflight ne lit que les sites de cette liste, et n'envoie rien.</p>
+        <p>Difflight only reads the sites in this list, and sends nothing.</p>
       </section>
 
-      <p class="status" id="status" role="status">Tout s'enregistre tout seul.</p>
+      <p class="status" id="status" role="status">Everything is saved automatically.</p>
     </main>
 
     <dialog id="confirm" aria-labelledby="confirm-question">
       <form method="dialog">
         <p id="confirm-question"></p>
-        <button value="cancel">Annuler</button>
+        <button value="cancel">Cancel</button>
         <button value="confirm" class="primary" id="confirm-action"></button>
       </form>
     </dialog>
 
     <script src="../shared/settings.js"></script>
+    <script src="../shared/create-element.js"></script>
     <script src="../shared/sites.js"></script>
     <script src="../shared/gitlab-selectors.js"></script>
     <script src="../shared/diff-css.js"></script>

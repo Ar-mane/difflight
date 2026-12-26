@@ -7,9 +7,11 @@ Difflight ne collecte, ne transmet et ne vend aucune donnée. L'extension ne con
 ## Ce que l'extension enregistre
 
 - les adresses des GitLab que tu ajoutes ;
-- tes profils : couleurs et options.
+- tes profils : couleurs et options ;
+- les fichiers marqués comme revus en mode review, quand GitLab ne les retient pas lui-même (commits, visiteurs non connectés). Cette liste reste dans ce navigateur, dans le stockage du site GitLab, et n'est pas synchronisée ;
+- la largeur choisie pour la liste des fichiers du mode review, gardée au même endroit.
 
-Ces réglages sont enregistrés dans le stockage de Chrome (`chrome.storage.sync`). Si la synchronisation de Chrome est active, Google les copie sur tes autres appareils, selon les règles de confidentialité de Google. L'auteur de l'extension n'y a pas accès.
+Les adresses et les profils sont enregistrés dans le stockage de Chrome (`chrome.storage.sync`). Si la synchronisation de Chrome est active, Google les copie sur tes autres appareils, selon les règles de confidentialité de Google. L'auteur de l'extension n'y a pas accès.
 
 ## Ce que l'extension lit
 
@@ -18,7 +20,7 @@ Ces réglages sont enregistrés dans le stockage de Chrome (`chrome.storage.sync
 
 ## Supprimer tes données
 
-Retire un GitLab ou un profil depuis les réglages, ou désinstalle l'extension.
+Retire un GitLab ou un profil depuis les réglages, ou désinstalle l'extension. La liste des fichiers revus s'efface avec les données du site GitLab dans Chrome.
 
 ## Contact
 

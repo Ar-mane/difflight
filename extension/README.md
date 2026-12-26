@@ -1,27 +1,32 @@
 # Difflight for GitLab
 
-Extension Chrome : fait ressortir le texte ajouté et supprimé dans les diffs GitLab, avec les couleurs de chacun. Elle n'envoie rien ; les réglages restent dans Chrome, et suivent le compte Google si la synchronisation est active.
+A Chrome extension that makes added and removed text stand out in GitLab diffs, in the colours you choose. It sends nothing. Your settings stay in Chrome, and follow your Google account if sync is on.
 
-## Installer
+## Install
 
-1. Dézipper dans un dossier à garder (Chrome lit les fichiers à cet endroit).
-2. Ouvrir `chrome://extensions` et activer le **Mode développeur**.
-3. **Charger l'extension non empaquetée**, choisir le dossier dézippé.
-4. Ouvrir son GitLab, cliquer sur l'icône Difflight, puis sur **Activer**, et accepter la demande de Chrome.
+1. Unzip it into a folder you will keep, because Chrome reads the files from there.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and choose the unzipped folder.
+4. Open your GitLab, click the Difflight icon, then **Turn on**, and accept Chrome's request.
 
-L'onglet **Sites** permet aussi de coller un lien de son GitLab.
+You can also paste a link to your GitLab in the **Sites** tab.
 
-## Profils
+## Profiles
 
-- Chaque changement est enregistré dans le profil choisi.
-- **Enregistrer une copie** garde les réglages sous un autre nom.
-- **Copier le profil** et **Importer** partagent un profil avec l'équipe. Pour un fichier exporté par une ancienne version, coller son contenu.
+- Every change is saved in the selected profile.
+- **Save a copy** keeps the settings under another name.
+- **Copy the profile** and **Import** share a profile with your team. For a file exported by an older version, paste its content.
 
-## Limites
+## Review mode
 
-- GitLab : page de diff récente (vue en 19.x) et page de la version 16.11. Une mise à jour de GitLab peut demander une correction.
-- Une ligne très réécrite ressort en une seule zone.
+In the changes of a merge request or a commit, click **Review mode**, at the bottom right of the page or in the pop-up. It keeps only the diff, one file at a time, with a tree of the files. Tick a file once you reviewed it, or a folder to tick everything in it. Drag the edge of the tree to widen it. Keys: `J` and `K` to change file, `V` to mark it as reviewed, `N` for the next comment thread. You can hide the button on the page in the **Options** tab.
 
-## Développer
+## Limits
 
-Voir `CONTRIBUTING.md` à la racine du projet : organisation du code, règles et commandes. `pnpm check` lance toutes les vérifications.
+- GitLab: the recent diff page (seen in 19.x) and the page of version 16.11. A GitLab update may require a fix.
+- Review mode needs the recent diff page. It does not appear in 16.11.
+- A line that is mostly rewritten stands out as a single block.
+
+## Develop
+
+See `CONTRIBUTING.md` at the root of the project for the code organisation, rules and commands. `pnpm check` runs every check.

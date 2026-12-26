@@ -19,7 +19,7 @@ async function tryToWrite(write) {
     await write();
     return true;
   } catch (error) {
-    showStatus(`Non enregistré : ${error.message}`, 'error');
+    showStatus(`Not saved: ${error.message}`, 'error');
     return false;
   }
 }
@@ -34,7 +34,7 @@ async function savePendingSettings() {
   const values = pendingValues;
   pendingValues = null;
   if (await save(values)) {
-    showStatus('Enregistré.');
+    showStatus('Saved.');
   }
 }
 

@@ -9,20 +9,20 @@ async function useProfile(name) {
 }
 
 async function deleteProfile(name) {
-  if (!(await askConfirmation(`Supprimer le profil « ${name} » ?`, 'Supprimer'))) {
+  if (!(await askConfirmation(`Delete the profile “${name}”?`, 'Delete'))) {
     return;
   }
   await savePendingSettings();
   if (await tryToWrite(() => chrome.storage.sync.remove(profileKey(name)))) {
-    showStatus(`Profil « ${name} » supprimé.`);
+    showStatus(`Profile “${name}” deleted.`);
     await refresh();
   }
 }
 
 async function saveProfile(name, settings) {
   const alreadyExists = Object.hasOwn(state.profiles, name);
-  const question = `Le profil « ${name} » existe déjà. Le remplacer ?`;
-  if (alreadyExists && !(await askConfirmation(question, 'Remplacer'))) {
+  const question = `The profile “${name}” already exists. Replace it?`;
+  if (alreadyExists && !(await askConfirmation(question, 'Replace'))) {
     return false;
   }
   await savePendingSettings();
@@ -33,7 +33,7 @@ async function saveProfile(name, settings) {
     active: name,
   });
   if (isSaved) {
-    showStatus(`Profil « ${name} » enregistré.`);
+    showStatus(`Profile “${name}” saved.`);
     await refresh();
   }
   return isSaved;
@@ -52,11 +52,11 @@ function createProfileItem(name) {
     {
       type: 'button',
       className: 'quiet',
-      ariaLabel: `Supprimer ${name}`,
+      ariaLabel: `Delete ${name}`,
       hidden: Object.keys(state.profiles).length === 1,
       onclick: () => deleteProfile(name),
     },
-    'Supprimer',
+    'Delete',
   );
   return createElement('li', {}, createElement('label', {}, choice, name), deleteButton);
 }
@@ -68,7 +68,7 @@ function showProfiles() {
 async function copyActiveProfile() {
   const { activeProfile: name, settings } = state;
   await navigator.clipboard.writeText(JSON.stringify({ name, settings }, null, 2));
-  showStatus(`Profil « ${name} » copié.`);
+  showStatus(`Profile “${name}” copied.`);
 }
 
 const isPlainObject = (value) =>
@@ -90,7 +90,7 @@ async function importProfile(code) {
     const { name, settings } = parseProfile(code);
     return await saveProfile(name, settings);
   } catch {
-    showStatus("Ce texte n'est pas un profil Difflight.", 'error');
+    showStatus('This text is not a Difflight profile.', 'error');
     return false;
   }
 }

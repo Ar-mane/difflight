@@ -25,6 +25,15 @@ Difflight is a Chrome extension in plain JavaScript: no build step, no runtime d
 | `extension/content/changed-text.js` | Finds the text to highlight in the page |
 | `extension/content/paint-diff.js` | Applies the settings to the diff of a page |
 | `extension/content/main.js` | Starts, then follows page and settings changes |
+| `extension/review/review-files.js` | Reads the files of a review, and marks them as reviewed |
+| `extension/review/review-tree.js` | Groups the files by folder, reviewed ones first |
+| `extension/icons/find-icon.js` | Finds the icon of a file or folder from its name, in the background |
+| `extension/icons/vscode/` | The icons and their names, written by `pnpm icons`, with their own license |
+| `extension/review/tree-icon.js` | Asks the background for an icon and shows it |
+| `extension/review/review-panel.js` | The title bar and the list of files |
+| `extension/review/review-resizer.js` | The edge to drag to widen the list, and its remembered width |
+| `extension/review/review-page-css.js` | Hides everything but the diff in GitLab's page |
+| `extension/review/review-mode.js` | Enters and leaves the review, opens files, handles keys |
 | `extension/popup/state.js` | What the pop-up shows, and saving it |
 | `extension/popup/page.js` | The elements of the pop-up, its messages and questions |
 | `extension/popup/*-view.js` | One tab of the pop-up each |
@@ -63,6 +72,10 @@ ESLint checks the rules marked with ✓, and Prettier handles the layout.
 6. **Comments say why**, not what. If a comment explains what the code does, look for a better name first.
 7. **`const` first, `===` always, braces always** ✓
 8. **No clever shortcuts**: no nested ternary ✓, no assignment inside a condition or a call.
+
+### How review mode stays compatible with GitLab
+
+It never moves or rebuilds GitLab's diff: it hides the rest of the page with CSS, and adds its own panel in a shadow root. Comments, suggestions and pending reviews are therefore GitLab's own. When GitLab has a control, such as the "Viewed" checkbox, Difflight clicks it.
 
 ### What a pop-up cannot do
 

@@ -37,8 +37,8 @@ test('replaces invalid settings and drops unknown ones', () => {
 
 test('starts with one default profile', async () => {
   const state = await loadStateFrom({});
-  assert.deepEqual(Object.keys(state.profiles), ['Par défaut']);
-  assert.equal(state.activeProfile, 'Par défaut');
+  assert.deepEqual(Object.keys(state.profiles), ['Default']);
+  assert.equal(state.activeProfile, 'Default');
   assert.equal(state.sites.length, 0);
 });
 

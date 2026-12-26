@@ -60,8 +60,8 @@ test('handles permission and storage events that come together', async () => {
 test('moves the settings of version 2.0 into a profile', async () => {
   const { stored } = await install({ stored: { url: 'https://gitlab.test', zoom: 120 } });
   assert.deepEqual(stored.sites, ['https://gitlab.test']);
-  assert.equal(stored['profile:Par défaut'].zoom, 120);
-  assert.deepEqual(Object.keys(stored).sort(), ['profile:Par défaut', 'sites']);
+  assert.equal(stored['profile:Default'].zoom, 120);
+  assert.deepEqual(Object.keys(stored).sort(), ['profile:Default', 'sites']);
 });
 
 test('opens the pop-up after the install only when there is no site', async () => {

@@ -85,7 +85,7 @@ test('activates the site of the current tab in one click', async () => {
 test('offers nothing on a tab that is not a website', async () => {
   const { find } = await openPopup({ tabs: [{ id: 1, url: 'chrome://extensions' }] });
   assert.equal(find('#activate').hidden, true);
-  assert.equal(find('#current-site-name').textContent, 'Aucun site ouvert');
+  assert.equal(find('#current-site-name').textContent, 'No site open');
 });
 
 test('has already saved the site when Chrome asks, as the pop-up may close', async () => {
@@ -100,14 +100,14 @@ test('forgets a site that the user refuses to allow', async () => {
   page.chrome.permissions.request = async () => false;
   await addSite(page, SITE);
   assert.deepEqual(page.stored.sites, []);
-  assert.match(page.readStatus(), /^Accès refusé/);
+  assert.match(page.readStatus(), /^Access denied/);
 });
 
 test('gives the access back when Chrome refuses to save a new site', async () => {
   const page = await openPopup();
   refuseToSave(page);
   await addSite(page, SITE);
-  assert.equal(page.readStatus(), 'Non enregistré : QUOTA');
+  assert.equal(page.readStatus(), 'Not saved: QUOTA');
   assert.equal(page.find('#site-address').value, SITE);
   assert.equal(page.allowed.size, 0);
 });
@@ -117,14 +117,14 @@ test('allows again a site that is already in the list', async () => {
   refuseToSave(page);
   await page.send('#sites button', 'click');
   assert.ok(page.allowed.has(`${SITE}/*`));
-  assert.match(page.readStatus(), /^Actif sur/);
+  assert.match(page.readStatus(), /^Active on/);
 });
 
 test('refuses an address that is not a website', async () => {
   const page = await openPopup();
   await addSite(page, 'chrome://extensions');
   assert.equal(page.stored.sites, undefined);
-  assert.match(page.readStatus(), /pas une adresse web/);
+  assert.match(page.readStatus(), /not a web address/);
 });
 
 test('removes a site and its permission', async () => {
@@ -139,7 +139,7 @@ test('keeps the permission when Chrome refuses to save the removal', async () =>
   refuseToSave(page);
   await page.send('#sites button.quiet', 'click');
   assert.equal(page.allowed.size, 1);
-  assert.equal(page.readStatus(), 'Non enregistré : QUOTA');
+  assert.equal(page.readStatus(), 'Not saved: QUOTA');
 });
 
 test('paints the preview with the code that runs on GitLab', async () => {
@@ -163,7 +163,7 @@ test('changes a colour with the sliders', async () => {
   await page.fill('#hue', '0');
   await page.fill('#saturation', '100');
   await page.fill('#lightness', '50');
-  assert.equal(page.stored['profile:Par défaut'].addedBg, '#ff0000');
+  assert.equal(page.stored['profile:Default'].addedBg, '#ff0000');
   assert.equal(page.find('#hex').value, '#ff0000');
 });
 
@@ -177,24 +177,24 @@ test('keeps the hue while the colour goes through grey', async () => {
 test('takes a colour code with or without its #, and nothing else', async () => {
   const page = await openPopup();
   await page.fill('#hex', '112233');
-  assert.equal(page.stored['profile:Par défaut'].addedBg, '#112233');
+  assert.equal(page.stored['profile:Default'].addedBg, '#112233');
   await page.fill('#hex', '#zzz');
-  assert.equal(page.stored['profile:Par défaut'].addedBg, '#112233');
+  assert.equal(page.stored['profile:Default'].addedBg, '#112233');
   assert.equal(page.find('#hex').ariaInvalid, 'true');
 });
 
 test('warns when the text is hard to read on its background', async () => {
   const page = await openPopup();
-  assert.match(page.find('#contrast').textContent, /bien lisible/);
+  assert.match(page.find('#contrast').textContent, /easy to read/);
   await page.fill('#hex', '#03401b');
-  assert.equal(page.find('#contrast').textContent, 'Contraste 1,0, difficile à lire');
+  assert.equal(page.find('#contrast').textContent, 'Contrast 1.0, hard to read');
 });
 
 test('applies a palette and shows which one is used', async () => {
   const page = await openPopup();
   await page.send('#palettes button:nth-child(2)', 'click');
-  assert.equal(page.stored['profile:Par défaut'].addedBg, '#dccbff');
-  assert.equal(page.find('#palettes [aria-pressed=true]').textContent, 'Violet');
+  assert.equal(page.stored['profile:Default'].addedBg, '#dccbff');
+  assert.equal(page.find('#palettes [aria-pressed=true]').textContent, 'Purple');
 });
 
 test('saves a change that is still pending when the pop-up closes', async () => {
@@ -203,7 +203,7 @@ test('saves a change that is still pending when the pop-up closes', async () => 
   await page.fill('[data-setting=zoom]', '120');
   assert.deepEqual(page.stored, {});
   page.window.dispatchEvent(new page.window.Event('pagehide'));
-  assert.equal(page.stored['profile:Par défaut'].zoom, 120);
+  assert.equal(page.stored['profile:Default'].zoom, 120);
 });
 
 test('saves a pending change in its own profile before using another one', async () => {
@@ -221,17 +221,17 @@ test('replaces the error once a setting is saved', async () => {
   const { set } = page.chrome.storage.sync;
   refuseToSave(page);
   await page.fill('[data-setting=zoom]', '120');
-  assert.equal(page.readStatus(), 'Non enregistré : QUOTA');
+  assert.equal(page.readStatus(), 'Not saved: QUOTA');
   page.chrome.storage.sync.set = set;
   await page.fill('[data-setting=zoom]', '125');
-  assert.equal(page.readStatus(), 'Enregistré.');
+  assert.equal(page.readStatus(), 'Saved.');
 });
 
 test('saves the settings as a new profile', async () => {
   const page = await openPopup();
   await saveProfileAs(page, ' Team ');
   assert.equal(page.stored.active, 'Team');
-  assert.ok('profile:Par défaut' in page.stored);
+  assert.ok('profile:Default' in page.stored);
   assert.equal(page.find('#profile-name').value, '');
 });
 
@@ -244,12 +244,12 @@ test('keeps the typed name when the user declines to replace a profile', async (
 test('deletes a profile once the user confirms', async () => {
   const stored = { active: 'Team', 'profile:Mine': {}, 'profile:Team': {} };
   const declined = await openPopup({ stored: structuredClone(stored), confirms: false });
-  await declined.send('[aria-label="Supprimer Team"]', 'click');
+  await declined.send('[aria-label="Delete Team"]', 'click');
   assert.ok('profile:Team' in declined.stored);
 
   const confirmed = await openPopup({ stored });
   await confirmed.fill('[data-setting=zoom]', '120');
-  await confirmed.send('[aria-label="Supprimer Team"]', 'click');
+  await confirmed.send('[aria-label="Delete Team"]', 'click');
   assert.equal('profile:Team' in confirmed.stored, false);
   assert.equal(confirmed.find('[name=profile]:checked').value, 'Mine');
 });
@@ -257,8 +257,8 @@ test('deletes a profile once the user confirms', async () => {
 test('says so when Chrome refuses to delete a profile', async () => {
   const page = await openPopup({ stored: { 'profile:Mine': {}, 'profile:Team': {} } });
   refuseToSave(page);
-  await page.send('[aria-label="Supprimer Mine"]', 'click');
-  assert.equal(page.readStatus(), 'Non enregistré : QUOTA');
+  await page.send('[aria-label="Delete Mine"]', 'click');
+  assert.equal(page.readStatus(), 'Not saved: QUOTA');
 });
 
 test('copies a profile that another person can import', async () => {
@@ -294,6 +294,35 @@ for (const code of [
     const page = await openPopup();
     await importProfile(page, code);
     assert.deepEqual(page.stored, {});
-    assert.match(page.readStatus(), /n'est pas un profil/);
+    assert.match(page.readStatus(), /is not a Difflight profile/);
   });
 }
+
+const activeTab = { id: 7, url: `${SITE}/merge_requests/1/diffs` };
+const allowedSite = { stored: { sites: [SITE] }, allowedPatterns: [`${SITE}/*`] };
+
+test('starts a review in the open tab, then gets out of the way', async () => {
+  const messages = [];
+  const answer = (message) => messages.push(message) > 0;
+  const { find, send, window } = await openPopup({
+    ...allowedSite,
+    tabs: [{ ...activeTab, answer }],
+  });
+  let isClosed = false;
+  window.close = () => (isClosed = true);
+  assert.equal(find('#review').hidden, false);
+  await send('#review', 'click');
+  assert.deepEqual(messages, ['enter-review']);
+  assert.equal(isClosed, true);
+});
+
+test('explains where a review can start', async () => {
+  const { readStatus, send } = await openPopup({ ...allowedSite, tabs: [activeTab] });
+  await send('#review', 'click');
+  assert.match(readStatus(), /merge request/);
+});
+
+test('offers a review only where Difflight is active', async () => {
+  const { find } = await openPopup({ tabs: [activeTab] });
+  assert.equal(find('#review').hidden, true);
+});
