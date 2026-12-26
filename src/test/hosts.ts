@@ -1,0 +1,187 @@
+// Small answers of GitLab and GitHub, with the names that the real ones use.
+
+const PATCH = `@@ -1,4 +1,4 @@ function total() {
+ const tax = 1;
+-return request(items);
++return Request(items, tax);
+ // end
+`;
+const NEW_FILE_PATCH = '@@ -0,0 +1,2 @@\n+const first = 1;\n+const second = 2;\n';
+
+export interface Answer {
+  status?: number;
+  body?: unknown;
+  nextPage?: string;
+}
+
+/** From a part of an address or of a query, to an answer or a function that builds one. */
+export type Answers = Record<string, Answer | ((sent: any) => Answer)>;
+
+interface GitlabOptions {
+  threads?: object[];
+  notes?: object[];
+  me?: string;
+  approvers?: object[];
+  reviewers?: object[];
+  state?: string;
+  [request: string]: unknown;
+}
+
+export const GITLAB_API = 'https://gitlab.test/api/v4/projects/team%2Fshop/merge_requests/7';
+export const GITLAB_URL = 'https://gitlab.test/team/shop/-/merge_requests/7/diffs';
+export const GITHUB_URL = 'https://github.com/team/shop/pull/7/files';
+
+export const gitlabFile = (path: string, options?: object) => ({
+  old_path: path,
+  new_path: path,
+  new_file: false,
+  deleted_file: false,
+  renamed_file: false,
+  diff: PATCH,
+  ...options,
+});
+
+const GITLAB_FILES = [
+  gitlabFile('src/cart.js'),
+  gitlabFile('src/new.js', { new_file: true, diff: NEW_FILE_PATCH }),
+  gitlabFile('pnpm-lock.yaml'),
+];
+
+export const gitlabThread = ({
+  id = 'a1',
+  line = 2,
+  resolved = false,
+  html = 'Why?',
+  head = 'head',
+  author = 'sam',
+  system = false,
+}) => ({
+  id: `gid://gitlab/DiffDiscussion/${id}`,
+  resolved,
+  userPermissions: { resolveNote: true },
+  notes: {
+    nodes: [
+      {
+        id: `gid://gitlab/DiffNote/1${id}`,
+        system,
+        body: html,
+        bodyHtml: html,
+        createdAt: '2026-01-01T10:00:00Z',
+        author: { username: author, name: 'Sam', avatarUrl: '/uploads/sam.png' },
+        userPermissions: { adminNote: true },
+        position: {
+          newPath: 'src/cart.js',
+          oldPath: 'src/cart.js',
+          newLine: line,
+          oldLine: null,
+          diffRefs: { headSha: head },
+        },
+      },
+    ],
+  },
+});
+
+const MERGE_REQUEST = {
+  title: 'Add taxes',
+  sourceBranch: 'taxes',
+  targetBranch: 'main',
+  diffRefs: { baseSha: 'base', headSha: 'head', startSha: 'start' },
+  userPermissions: { createNote: true },
+};
+
+const THREADS_PER_PAGE = 50;
+
+function readThreadPage(threads: object[], start: number) {
+  const end = start + THREADS_PER_PAGE;
+  return {
+    pageInfo: { hasNextPage: threads.length > end, endCursor: String(end) },
+    nodes: threads.slice(start, end),
+  };
+}
+
+const inMergeRequest = (mergeRequest: object, data?: object) => ({
+  body: { data: { project: { mergeRequest }, ...data } },
+});
+
+export function createGitlabAnswers({
+  threads = [],
+  notes = [],
+  me = 'me',
+  approvers = [],
+  reviewers = [],
+  state = 'opened',
+  ...rest
+}: GitlabOptions = {}): Answers {
+  return {
+    ...(rest as Answers),
+    [`GET ${GITLAB_API}/notes`]: { body: notes },
+    'GET ': { body: GITLAB_FILES },
+    'discussions(first': ({ variables }) =>
+      inMergeRequest(
+        {
+          diffRefs: { headSha: 'head' },
+          discussions: readThreadPage(threads, Number(variables.after)),
+        },
+        { currentUser: { username: me } },
+      ),
+    sourceBranch: inMergeRequest(MERGE_REQUEST),
+    canApprove: inMergeRequest(
+      {
+        state,
+        author: { username: 'sam' },
+        userPermissions: { canApprove: true },
+        approvedBy: { nodes: approvers },
+        reviewers: { nodes: reviewers },
+      },
+      { currentUser: { username: me } },
+    ),
+    mergeRequestRequestChanges: { body: { data: { mergeRequestRequestChanges: { errors: [] } } } },
+    ...(rest as Answers),
+  };
+}
+
+const githubComment = (options?: object) => ({
+  id: 1,
+  path: 'src/cart.js',
+  line: 2,
+  original_line: 2,
+  side: 'RIGHT',
+  user: { login: 'sam', avatar_url: 'https://avatars.test/sam.png' },
+  body_html: '<p>Why?</p>',
+  created_at: '2026-01-01T10:00:00Z',
+  ...options,
+});
+
+export const createGithubAnswers = (options: object = {}): Answers => ({
+  ...options,
+  'pulls/7/files': {
+    body: [
+      { filename: 'src/cart.js', status: 'modified', changes: 2, patch: PATCH },
+      { filename: 'logo.png', status: 'added', changes: 0 },
+      { filename: 'huge.js', status: 'modified', changes: 90_000 },
+    ],
+  },
+  'pulls/7/comments': {
+    body: [
+      githubComment(),
+      githubComment({ id: 2, in_reply_to_id: 1, body_html: 'Because' }),
+      githubComment({ id: 3, line: null, body_html: 'Old one' }),
+    ],
+  },
+  'pulls/7': {
+    body: { title: 'Add taxes', head: { ref: 'taxes', sha: 'abc' }, base: { ref: 'main' } },
+  },
+  graphql: {
+    body: {
+      data: {
+        repository: {
+          pullRequest: {
+            reviewThreads: {
+              nodes: [{ isResolved: true, comments: { nodes: [{ databaseId: 1 }] } }],
+            },
+          },
+        },
+      },
+    },
+  },
+});

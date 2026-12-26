@@ -5,19 +5,16 @@ What was done, in order, why, and where we stopped. Read "Where we are" first, a
 ## Where we are
 
 - **Branch**: `svelte-migration`, started from `own-review-screen`. Nothing is pushed, there is no remote yet, and nothing is merged into `main`.
-- **In progress**: the move to TypeScript, WXT and Svelte. The new code is in `src/`. The extension that works is still the plain JavaScript one in `extension/`, until the last step.
-- **Committed**: up to step 16 below, on `own-review-screen`. Step 17 is not committed yet. The branch `refactor-and-popup` keeps the old review mode, which restyled GitLab's page.
+- **Committed**: everything up to step 20 below, on `svelte-migration`. Nothing is pushed.
+- The branch `own-review-screen` keeps the last version in plain JavaScript, and `refactor-and-popup` the old review mode, which restyled GitLab's page.
 - **Tests**: `pnpm check` runs everything, and all pass.
 
 ### Next
 
-1. Finish the migration, without adding features on the way:
-   - connections: shared types, then `hosts/` and the diff logic, with their tests;
-   - screens: the review, then the pop-up, looking the same as now. The page script also has to colour GitLab's own diffs, as `content/` does;
-   - clean up: move `extension/icons`, remove `extension/` and the old tests, rewrite CONTRIBUTING and the install steps, and try both sites for real.
+1. Let the user read the diff of step 18, then commit it.
 2. On GitHub: comment, reply, resolve, approve and request changes. It needs a token that can write.
-3. What the old review mode had and the new one does not have yet: pending reviews, a button to suggest a change, bold and code buttons, emojis, attached files, editing a comment.
-4. Show the hidden lines around a change, images, and comments that are not on a line.
+3. What the old review mode had and the new one does not have yet: pending reviews, attached files.
+4. Comments that are not on a line, the description of the change, and images. Group B of step 20 has the list.
 5. Before going public:
    - choose a name: "Difflight for GitLab" is now too narrow;
    - translate `store/FICHE-STORE.md` and `store/PRIVACY.md` from French to English, and tell about GitHub in the first one;
@@ -154,3 +151,38 @@ Difflight for GitLab 3.1, as it was before this work.
 - WXT builds the extension, Svelte draws the screens, Vitest runs the new tests. `pnpm build` writes `.output/chrome-mv3`, and `pnpm check` covers the old and the new code.
 - Moved to TypeScript: settings, sites, the address of a change, the background and the page script. The review is only a placeholder that proves that Svelte works in the shadow root.
 - The risky point was that WXT does not document sites that each user adds. Checked in a real Chrome, on gitlab.com and github.com: the script is registered only for the allowed sites, starts in tabs that are already open, and loads the review on demand. Only Chrome's own permission window was skipped, by giving access in advance.
+
+### 18. Migration, steps 2 to 4: everything in TypeScript and Svelte
+
+- Moved the connections, the diff logic, the review and the pop-up to `src/`, with all their tests. `extension/` and `tests/` are gone.
+- One class holds what the review shows, one holds what the pop-up shows, and the `.svelte` files only draw them.
+- Compared the old and the new version in Chrome on a public change of each site: same lines, marks, threads and characters. The screens are the same to the pixel, in light and dark, except for the title bar on GitHub, 8 pixels narrower.
+- On the test project: wrote a comment, resolved it, and checked that **Approve** asks for a second click.
+- The tests found one bug of the new pop-up, now fixed: a colour that the sliders cannot give exactly made them turn in circles.
+- Then removed the tests that only repeated others or checked details of the look. A test stays only if breaking the code it covers would hurt someone.
+- Then added tests for what would really hurt: large changes read to the end, files that are cut or not sent, comments on renamed files, the two decision buttons, ticks after a change, and the protection of the GitHub token. Each was proved by breaking the code it covers.
+- To know: WXT builds every file of `entrypoints/`, so tests cannot be there. `pnpm check` also builds, to catch this.
+
+### 19. Writing tools in the comment box
+
+- The tools of step 7 were GitLab's own buttons, so they went away with step 16. They are back in our box: Suggest change, bold, italic, code, link and the ten emojis. Ctrl + Z undoes them.
+- Suggest change is only there on a line of the new version, for a new comment or a reply: GitLab cannot replace another one.
+- Tried on the test project: wrote a comment with a suggestion, sent it and resolved it.
+
+### 20. Several lines, drafts, hidden lines, suggestions, editing
+
+Sixteen missing features were listed, in three groups. The user chose group A, which is done:
+
+- **Several lines**: drag from one "+" to another line, up or down. Suggest change then takes them all.
+- **Drafts**: an unsent comment is kept in the storage of the site, after leaving or reloading. A pencil marks its file. If its line is gone, the text is shown at the top of the file.
+- **Hidden lines**: buttons between the changes show 20 more, on both sites.
+- **Suggestions** show what they replace. Apply adds a commit, after a second click.
+- **Edit and delete**, for the user's own comments only.
+
+To know:
+
+- GitLab gives the comments through GraphQL, but the suggestions and the first line of a thread only through its older API, which refuses people who are not signed in. So these details are optional.
+- When a commit touches a commented line, GitLab adds a note of its own to the thread. A thread with only such notes is hidden.
+- Tried on the test project, where one suggestion was applied (commit `638eea55`), and signed out on a public change of each site.
+
+Next, group B: pending reviews, comments that are not on a line, the description, images. Group C: writing on GitHub, only what changed since the last visit, search in all files, preview, names after @.

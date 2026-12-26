@@ -47,28 +47,19 @@ export default defineConfig([
     rules: { 'prefer-const': 'off', 'svelte/prefer-const': ['error', { destructuring: 'all' }] },
   },
   {
+    // A test reads answers of any shape, and lists its steps
+    files: ['src/**/*.test.ts', 'src/test/**/*.ts'],
+    rules: { '@typescript-eslint/no-explicit-any': 'off' },
+  },
+  {
     // The global scope is only typed with `var`
     files: ['src/review/global.ts'],
     rules: { 'no-var': 'off' },
   },
   {
-    // Chrome loads these as plain scripts that share one scope, so each file lists
-    // what it takes from the others (`global`) and what it gives them (`exported`).
-    files: ['extension/**/*.js'],
-    languageOptions: {
-      sourceType: 'script',
-      globals: { ...globals.browser, ...globals.webextensions },
-    },
-  },
-  {
-    files: ['extension/background.js'],
-    languageOptions: { globals: globals.serviceworker },
-  },
-  {
-    files: ['tests/**/*.js', 'scripts/**/*.js', 'eslint.config.js'],
+    files: ['scripts/**/*.js', 'eslint.config.js'],
     languageOptions: { globals: globals.node },
   },
-  { ignores: ['extension/vendor/'] },
   prettier,
   // eslint-config-prettier turns `curly` off; the "all" form is safe with Prettier.
   { files: ['**/*.{js,ts,svelte}'], rules: { curly: ['error', 'all'] } },

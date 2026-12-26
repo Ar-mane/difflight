@@ -32,3 +32,15 @@ test('reads the profiles saved by the version in plain JavaScript', async () => 
   expect(Object.keys(state.profiles)).toEqual(['Mine', 'Team']);
   expect(state.settings.zoom).toBe(120);
 });
+
+test('uses the first profile when the active one is gone', async () => {
+  await fakeBrowser.storage.sync.set({ active: 'Gone', 'profile:Team': { zoom: 120 } });
+  const state = await loadState();
+  expect(state).toMatchObject({ activeProfile: 'Team', settings: { zoom: 120 } });
+});
+
+test('accepts any profile name, even one with a meaning in JavaScript', async () => {
+  await fakeBrowser.storage.sync.set({ active: '__proto__', 'profile:__proto__': { zoom: 120 } });
+  const state = await loadState();
+  expect(state).toMatchObject({ activeProfile: '__proto__', settings: { zoom: 120 } });
+});

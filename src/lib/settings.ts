@@ -38,6 +38,7 @@ export const NUMBER_LIMITS = {
 export const DEFAULT_PROFILE_NAME = 'Default';
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+export const isColor = (value: string) => HEX_COLOR.test(value);
 
 // One storage key per profile, because Chrome limits each key to 8 KB
 const PROFILE_PREFIX = 'profile:';
@@ -50,7 +51,7 @@ function isValidSetting(name: string, value: unknown, defaultValue: unknown): bo
     return false;
   }
   if (typeof value === 'string') {
-    return HEX_COLOR.test(value);
+    return isColor(value);
   }
   if (typeof value === 'number' && hasLimits(name)) {
     const { min, max } = NUMBER_LIMITS[name];

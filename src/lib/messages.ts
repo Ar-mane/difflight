@@ -1,12 +1,23 @@
 import { browser } from 'wxt/browser';
+import type { GithubAnswer, GithubQuestion } from '../hosts/github-api';
+import type { IconRequest } from './find-icon';
 
-/** What the page can ask the background, and what it gets back. */
-export interface Requests {
-  'load-review': { message: { type: 'load-review' }; answer: true };
+/** What a page can ask the background, and what it gets back. */
+interface Requests {
+  'load-review': { type: 'load-review' };
+  'find-icon': { type: 'find-icon'; icon: IconRequest };
+  'github-request': { type: 'github-request'; question: GithubQuestion };
 }
 
-export type Message = Requests[keyof Requests]['message'];
+interface Answers {
+  'load-review': true;
+  'find-icon': string;
+  'github-request': GithubAnswer;
+}
 
+export type Message = Requests[keyof Requests];
+
+/** The answer is `null` when the background failed. */
 export const askBackground = <Type extends keyof Requests>(
-  message: Requests[Type]['message'] & { type: Type },
-): Promise<Requests[Type]['answer'] | null> => browser.runtime.sendMessage(message);
+  message: Requests[Type] & { type: Type },
+): Promise<Answers[Type] | null> => browser.runtime.sendMessage(message);

@@ -1,8 +1,10 @@
 import { browser } from 'wxt/browser';
 import { defineContentScript } from 'wxt/utils/define-content-script';
+import designCss from '../design.css?inline';
 import { describeAddress, readChangeAddress } from '../lib/change-address';
 import { askBackground } from '../lib/messages';
 import { loadState, type Settings } from '../lib/settings';
+import { highlightChangedText, paintDiff } from '../page/paint-diff';
 import '../review/global';
 
 // Both sites load a page bit by bit: wait a little to handle many changes at once
@@ -18,7 +20,7 @@ function leaveReview() {
   globalThis.difflightReview?.close();
 }
 
-async function enterReview() {
+async function enterReview(): Promise<void> {
   const address = readChangeAddress(window.location);
   if (!address || openAddress === describeAddress(address)) {
     return;
@@ -34,8 +36,9 @@ button.id = 'difflight-review-button';
 button.type = 'button';
 button.textContent = 'Review mode';
 button.style.cssText = `position: fixed; right: 40px; bottom: 32px; z-index: 250; height: 36px;
-  padding: 0 16px; border: 0; border-radius: 8px; cursor: pointer; background: #0a64c9;
-  color: #ffffff; font: 600 14px/36px system-ui;`;
+  padding: 0 16px; border: 0; border-radius: 8px; cursor: pointer;
+  background: var(--difflight-accent); color: var(--difflight-on-accent);
+  box-shadow: var(--difflight-popup-shadow); font: 600 14px/36px var(--difflight-font);`;
 button.addEventListener('click', enterReview);
 
 function updateButton(isWanted: boolean) {
@@ -64,27 +67,56 @@ function updatePage({ reviewButton }: Settings) {
   }
 }
 
+// The pop-up asks for a review, and wants to know if there is something to review here
+function answerPopup(message: unknown, _sender: unknown, sendResponse: (answer: boolean) => void) {
+  if (message === 'enter-review') {
+    sendResponse(readChangeAddress(window.location) !== null);
+    enterReview();
+  }
+}
+
+function addStyle(css = '') {
+  const style = document.createElement('style');
+  style.textContent = css;
+  document.documentElement.append(style);
+  return style;
+}
+
+async function start() {
+  let { settings } = await loadState();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  addStyle(designCss);
+  const diffStyle = addStyle();
+
+  const showSettings = () => {
+    paintDiff(diffStyle, settings);
+    updatePage(settings);
+  };
+  const scheduleUpdate = () => {
+    timer ??= setTimeout(() => {
+      timer = undefined;
+      highlightChangedText(settings);
+      updatePage(settings);
+    }, UPDATE_DELAY_MS);
+  };
+
+  showSettings();
+  new MutationObserver(scheduleUpdate).observe(document, { childList: true, subtree: true });
+  browser.runtime.onMessage.addListener(answerPopup);
+  browser.storage.sync.onChanged.addListener(async () => {
+    ({ settings } = await loadState());
+    showSettings();
+  });
+}
+
 export default defineContentScript({
   // The user chooses the sites, so background.ts registers this script
   registration: 'runtime',
   async main() {
-    if (globalThis.difflightPage) {
-      return;
+    // It also runs again in the open tabs each time the user adds a site
+    if (!globalThis.difflightPage) {
+      globalThis.difflightPage = true;
+      await start();
     }
-    globalThis.difflightPage = true;
-    let { settings } = await loadState();
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const scheduleUpdate = () => {
-      timer ??= setTimeout(() => {
-        timer = undefined;
-        updatePage(settings);
-      }, UPDATE_DELAY_MS);
-    };
-    updatePage(settings);
-    new MutationObserver(scheduleUpdate).observe(document, { childList: true, subtree: true });
-    browser.storage.sync.onChanged.addListener(async () => {
-      ({ settings } = await loadState());
-      updatePage(settings);
-    });
   },
 });

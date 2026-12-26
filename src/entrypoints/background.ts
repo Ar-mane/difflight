@@ -1,5 +1,8 @@
-import { browser, type Browser } from 'wxt/browser';
+import { browser } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
+import { requestGithub } from '../hosts/github-api';
+import { findIcon } from '../lib/find-icon';
+import { protectGithubToken } from '../lib/github-token';
 import type { Message } from '../lib/messages';
 import { queueRegistration, REVIEW_SCRIPT } from '../lib/registration';
 import {
@@ -28,9 +31,17 @@ async function loadReview(tabId: number): Promise<true> {
   return true;
 }
 
-function answer(message: Message, sender: Browser.runtime.MessageSender) {
-  const tabId = sender.tab?.id;
-  return message.type === 'load-review' && tabId !== undefined ? loadReview(tabId) : null;
+function answer(message: Message, tabId?: number): Promise<unknown> | null {
+  switch (message.type) {
+    case 'load-review':
+      return tabId === undefined ? null : loadReview(tabId);
+    case 'find-icon':
+      return findIcon(message.icon);
+    case 'github-request':
+      return requestGithub(message.question);
+    default:
+      return null;
+  }
 }
 
 async function start() {
@@ -45,6 +56,7 @@ async function start() {
 }
 
 export default defineBackground(() => {
+  protectGithubToken();
   browser.permissions.onAdded.addListener(queueRegistration);
   browser.permissions.onRemoved.addListener(queueRegistration);
   browser.storage.sync.onChanged.addListener((changes) => {
@@ -54,7 +66,7 @@ export default defineBackground(() => {
   });
   browser.runtime.onInstalled.addListener(start);
   browser.runtime.onMessage.addListener((message: Message, sender, sendResponse) => {
-    const pending = answer(message, sender);
+    const pending = answer(message, sender.tab?.id);
     pending?.then(sendResponse, (error) => {
       console.error(error);
       sendResponse(null);

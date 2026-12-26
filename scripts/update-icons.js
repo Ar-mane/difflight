@@ -1,11 +1,11 @@
-// Writes extension/icons/vscode from the vscode-icons project: pnpm icons
+// Writes public/icons/vscode from the vscode-icons project: pnpm icons
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const VERSION = 'v13.0.0';
 const SOURCE = `https://raw.githubusercontent.com/vscode-icons/vscode-icons/${VERSION}/src/iconsManifest`;
 const DRAWINGS = new URL('../node_modules/@iconify-json/vscode-icons/icons.json', import.meta.url);
-const OUTPUT = new URL('../extension/icons/vscode/', import.meta.url);
+const OUTPUT = new URL('../public/icons/vscode/', import.meta.url);
 
 // The lists are TypeScript files that only hold data: without their types they are plain scripts
 async function readList(file, name, globals = {}) {

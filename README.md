@@ -37,33 +37,39 @@ The files that rarely need a careful read wait at the end, in **Quick look**, wh
 | | GitLab | GitHub |
 | --- | --- | --- |
 | Read the changes and the threads | Yes | Yes |
-| Comment, reply, resolve | Merge requests | Not yet |
+| Comment, suggest, reply, resolve | Merge requests | Not yet |
 | Approve, request changes | Merge requests | Not yet |
 
-To comment, hover a line and click the `+` next to its number. `Ctrl` + `Enter` sends it. A comment is sent at once: there are no pending reviews yet. **Request changes** and **Approve** ask for a second click, because GitLab tells the others at once. If new commits arrived since you opened the review, GitLab refuses the approval.
+To comment, hover a line and click the `+` next to its number. Drag from that `+` to another line to comment on several lines. `Ctrl` + `Enter` sends it. Until then, the text is kept in your browser, even if you leave or reload the page. You can edit and delete your own comments, and **Apply** a suggestion, which adds a commit. A comment is sent at once: there are no pending reviews yet. **Request changes** and **Approve** ask for a second click, because GitLab tells the others at once. If new commits arrived since you opened the review, GitLab refuses the approval.
 
 On GitHub, public repositories work without an account, for a few pull requests per hour. For private ones, or to see which threads are resolved, add a token that only reads in the **Sites** tab of the pop-up.
 
 ## Install from source
 
-You need Chrome 123 or later. There is nothing to build.
+You need Chrome 123 or later, [Node.js](https://nodejs.org) 22 or later and [pnpm](https://pnpm.io).
 
-1. Download this repository and keep the folder: Chrome reads the extension from it.
+1. Download this repository, open a terminal in it, and run `pnpm install`, then `pnpm build`.
 2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and choose the `extension` folder.
+3. Click **Load unpacked** and choose the `.output/chrome-mv3` folder. Keep it: Chrome reads the extension from there.
 4. Open your GitLab, click the Difflight icon, then **Turn on**, and accept Chrome's request.
 
 You can also paste a link to your GitLab, or `github.com`, in the **Sites** tab of the pop-up.
 
+## Profiles
+
+- Every change is saved in the selected profile.
+- **Save a copy** keeps the settings under another name.
+- **Copy the profile** and **Import** share a profile with your team.
+
 ## Privacy
 
-Difflight collects nothing. It only talks to the sites you add: your GitLab, with your session, and GitHub's API, with your token if you gave one. That token stays in this browser, and web pages cannot read it. Difflight sends something only when you comment, reply, resolve, approve or request changes. It only runs on the sites you add, and your settings stay in Chrome's storage, which Google syncs if you turned sync on. See the [privacy policy](store/PRIVACY.md) (in French).
+Difflight collects nothing. It only talks to the sites you add: your GitLab, with your session, and GitHub's API, with your token if you gave one. That token stays in this browser, and web pages cannot read it. Difflight sends something only when you comment, edit or delete a comment, apply a suggestion, reply, resolve, approve or request changes. It only runs on the sites you add, and your settings stay in Chrome's storage, which Google syncs if you turned sync on. See the [privacy policy](store/PRIVACY.md) (in French).
 
 ## Limits
 
 - **Review mode** only uses the official APIs, so it does not depend on how the pages look. It was tried on gitlab.com and github.com. It should work from GitLab 16.11, but **Request changes** needs 19.0. GitHub Enterprise is not supported yet.
 - **Diff colours** on GitLab's own pages work from 16.11. They rely on names inside those pages, which a GitLab update can change. They do not exist on GitHub's own pages.
-- Review mode does not show yet: the hidden lines around a change, images, comments that are not on a line, and comments on commits.
+- Review mode does not show yet: images, comments that are not on a line, and comments on commits.
 
 ## Contributing
 
@@ -75,4 +81,4 @@ Difflight collects nothing. It only talks to the sites you add: your GitLab, wit
 
 Difflight is an independent project, not affiliated with GitLab Inc. or GitHub, Inc. GitLab is a trademark of GitLab Inc. and GitHub of GitHub, Inc.
 
-The file and folder icons come from [vscode-icons](https://github.com/vscode-icons/vscode-icons). They keep [their own license](extension/icons/vscode/LICENSE.md), CC BY-SA 4.0. The code is coloured by [highlight.js](https://highlightjs.org), under [its own license](extension/vendor/highlight/LICENSE), BSD-3-Clause.
+The file and folder icons come from [vscode-icons](https://github.com/vscode-icons/vscode-icons). They keep [their own license](public/icons/vscode/LICENSE.md), CC BY-SA 4.0. The code is coloured by [highlight.js](https://highlightjs.org), and the screens are drawn by [Svelte](https://svelte.dev). [Their licenses](public/licenses) are BSD-3-Clause and MIT.
