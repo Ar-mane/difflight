@@ -27,11 +27,21 @@ const element = (tag, className, text) =>
   text ? `<${tag} class="${className}">${text}</${tag}>` : '';
 
 const reviewFile = (file, index) => {
-  const { path, oldPath = path, added = 1, notice, checkbox = '', threads = 0, isFolded } = file;
+  const {
+    path,
+    oldPath = path,
+    added = 1,
+    notice,
+    checkbox = '',
+    threads = 0,
+    isFolded,
+    sha,
+  } = file;
   const id = `${index}`.repeat(9);
   const data = JSON.stringify({
     old_path: oldPath,
     new_path: path,
+    diff_refs: { head_sha: sha },
     viewer: notice ? 'no_preview' : 'text_inline',
   }).replaceAll('"', '&quot;');
   const thread = '<tr data-discussion-row data-collapsed><td data-gutter-toggle><button></button>';
@@ -47,8 +57,8 @@ const reviewFile = (file, index) => {
 };
 
 /** The changes of a merge request or a commit, in recent GitLab. */
-export const reviewPage = (...files) => `
+export const reviewPage = (files, appData = {}) => `
   <title>Add taxes (!12) · Merge requests · GitLab</title>
-  <article class="rd-app">
+  <article class="rd-app" data-app-data="${JSON.stringify(appData).replaceAll('"', '&quot;')}">
     ${files.map(reviewFile).join('')}
   </article>`;

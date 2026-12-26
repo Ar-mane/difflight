@@ -1,8 +1,8 @@
 # Politique de confidentialité de Difflight for GitLab
 
-Dernière mise à jour : 24 décembre 2026
+Dernière mise à jour : 26 décembre 2026
 
-Difflight ne collecte, ne transmet et ne vend aucune donnée. L'extension ne contacte aucun serveur, et ne contient ni publicité ni outil de mesure.
+Difflight ne collecte, ne transmet et ne vend aucune donnée. L'extension ne contacte aucun autre serveur que ton GitLab, et ne contient ni publicité ni outil de mesure.
 
 ## Ce que l'extension enregistre
 
@@ -17,6 +17,10 @@ Les adresses et les profils sont enregistrés dans le stockage de Chrome (`chrom
 
 - Sur les GitLab que tu as autorisés, elle lit le texte des diffs affichés pour trouver ce qui a changé. Ce texte reste dans la page : il n'est ni enregistré ni envoyé.
 - Quand tu cliques sur son icône, elle lit l'adresse de l'onglet ouvert pour proposer de s'activer sur ce site.
+
+## Ce que l'extension demande à ton GitLab
+
+En mode review, sur une merge request, elle demande à ton GitLab si tu peux l'approuver et si tu l'as déjà fait. Quand tu confirmes **Approve** ou **Request changes**, elle lui envoie cette décision, avec ta session GitLab. Rien ne part ailleurs.
 
 ## Supprimer tes données
 

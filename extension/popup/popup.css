@@ -9,7 +9,7 @@ body {
   display: grid;
   grid-template-columns: 350px 1fr;
   width: 770px;
-  height: 504px;
+  height: 520px;
   margin: 0;
   overflow: hidden;
   background: var(--difflight-surface);

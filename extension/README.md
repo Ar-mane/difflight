@@ -1,6 +1,6 @@
 # Difflight for GitLab
 
-A Chrome extension that makes added and removed text stand out in GitLab diffs, in the colours you choose. It sends nothing. Your settings stay in Chrome, and follow your Google account if sync is on.
+A Chrome extension that makes added and removed text stand out in GitLab diffs, in the colours you choose. It talks to no server but your own GitLab. Your settings stay in Chrome, and follow your Google account if sync is on.
 
 ## Install
 
@@ -19,12 +19,11 @@ You can also paste a link to your GitLab in the **Sites** tab.
 
 ## Review mode
 
-In the changes of a merge request or a commit, click **Review mode**, at the bottom right of the page or in the pop-up. It keeps only the diff, one file at a time, with a tree of the files. Tick a file once you reviewed it, or a folder to tick everything in it. Drag the edge of the tree to widen it. Files that rarely need a careful read, such as lock files or files that only moved, wait at the end in **Quick look**. Keys: `J` and `K` to change file, `V` to mark it as reviewed, `N` for the next comment thread. You can hide the button on the page in the **Options** tab.
+In the changes of a merge request or a commit, click **Review mode**, at the bottom right of the page or in the pop-up. It keeps only the diff, one file at a time, with a tree of the files. Tick a file once you reviewed it, or a folder to tick everything in it. Drag the edge of the tree to widen it. Files that rarely need a careful read, such as lock files or files that only moved, wait at the end in **Quick look**. Keys: `J` and `K` to change file, `V` to mark it as reviewed, `N` for the next comment thread. **Approve** and **Request changes** are in the title bar, and ask for a second click. You can hide the button on the page in the **Options** tab.
 
 ## Limits
 
-- GitLab: the recent diff page (seen in 19.x) and the page of version 16.11. A GitLab update may require a fix.
-- Review mode needs the recent diff page. It does not appear in 16.11.
+- Diff colours: GitLab 16.11 and later. Review mode: the new diff page, which merge requests use by default since GitLab 19.4. A GitLab update may require a fix.
 - A line that is mostly rewritten stands out as a single block.
 
 ## Develop

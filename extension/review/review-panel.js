@@ -1,4 +1,5 @@
 /* global createElement, createTreeIcon, createResizer, QUICK_LOOK_PATH, REVIEW_PANEL_CSS */
+/* global createDecisionButtons, createZoomButtons */
 /* exported createReviewPanel */
 
 const QUICK_LOOK_HINT =
@@ -46,7 +47,11 @@ function createFileItem(file, { currentId, isDark, actions }) {
   }
   if (file.threadCount > 0) {
     open.append(
-      createElement('span', { className: 'threads' }, plural(file.threadCount, 'thread')),
+      createElement(
+        'span',
+        { className: 'threads', title: plural(file.threadCount, 'thread') },
+        String(file.threadCount),
+      ),
     );
   }
   open.append(
@@ -110,24 +115,28 @@ function createTree(folder, options) {
 
 function createBar(actions) {
   const title = createElement('h1');
+  const decision = createDecisionButtons();
+  const zoom = createZoomButtons();
   const finishButton = createElement('button', { className: 'finish', onclick: actions.finish });
   const bar = createElement(
     'header',
     { className: 'bar' },
     createElement('button', { onclick: actions.leave }, 'Leave review'),
     title,
+    zoom.element,
     createElement('button', { onclick: actions.toggleFullScreen }, 'Full screen'),
+    decision.element,
     finishButton,
   );
-  return { bar, title, finishButton };
+  return { bar, title, finishButton, loadDecision: decision.load, showZoom: zoom.show };
 }
 
 function createShortcuts() {
   const shortcuts = [
     ['J', 'next'],
-    ['K', 'previous'],
-    ['V', 'reviewed'],
-    ['N', 'next thread'],
+    ['K', 'back'],
+    ['V', 'done'],
+    ['N', 'thread'],
   ];
   const labels = shortcuts.map(([key, label]) =>
     createElement('span', {}, createElement('kbd', {}, key), label),
@@ -178,7 +187,7 @@ function isDarkPage(host) {
 
 function createReviewPanel(actions) {
   const host = createElement('difflight-review');
-  const { bar, title, finishButton } = createBar(actions);
+  const { bar, title, finishButton, loadDecision, showZoom } = createBar(actions);
   const fileList = createFileList(actions);
   const style = createElement('style', {}, REVIEW_PANEL_CSS);
   host.attachShadow({ mode: 'open' }).append(style, bar, fileList.files, createResizer());
@@ -196,6 +205,7 @@ function createReviewPanel(actions) {
         ? createTree(tree, { foldedFolders, currentId, isDark: isDarkPage(host), actions })
         : createElement('p', { className: 'empty' }, 'No matching file.'),
     );
+    finishButton.classList.toggle('done', isCurrentReviewed);
     finishButton.replaceChildren(finishLabel, createElement('kbd', {}, 'V'));
   };
 
@@ -208,5 +218,5 @@ function createReviewPanel(actions) {
     bar.style.paddingRight = `${reservedWidth}px`;
   };
 
-  return { host, showFiles, showCurrentItem, showTitle };
+  return { host, showFiles, showCurrentItem, showTitle, loadDecision, showZoom };
 }

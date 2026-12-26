@@ -1,5 +1,5 @@
 /* global GITLAB, REVIEW_PAGE_CSS, REVIEW_COMMENT_CSS, createElement, createReviewPanel */
-/* global addCommentEmojis */
+/* global addCommentEmojis, removeCommentEmojis, changeZoom */
 /* global buildReviewTree, QUICK_LOOK_PATH, findReviewApp, readReviewFiles, setReviewed, findThreads */
 /* exported updateReview, startReview */
 
@@ -17,6 +17,7 @@ let currentFileId = null;
 let currentThread = null;
 let fileFilter = '';
 let shownState = '';
+let pageSettings = null;
 const foldedFolders = new Set([QUICK_LOOK_PATH]);
 
 const isReviewWanted = () => sessionStorage.getItem(REVIEW_STORAGE_KEY) !== null;
@@ -181,6 +182,7 @@ function createPanel() {
 function hideReview() {
   document.documentElement.removeAttribute('data-difflight-review');
   reviewPanel?.host.remove();
+  removeCommentEmojis();
 }
 
 function findFirstFile() {
@@ -199,7 +201,9 @@ function showReview(app) {
     // First in the page, so that GitLab's own buttons and windows stay above it
     document.body.prepend(reviewPanel.host);
     document.documentElement.setAttribute('data-difflight-review', '');
+    reviewPanel.loadDecision(app);
   }
+  reviewPanel.showZoom(pageSettings);
   addCommentEmojis(app);
   const gitlabActions = document.querySelector(GITLAB.reviewActions);
   const reservedWidth = (gitlabActions?.offsetWidth ?? 0) + BAR_PADDING * 2;
@@ -241,9 +245,10 @@ function showReviewButton() {
   document.body.append(button);
 }
 
-function updateReview({ reviewButton }) {
+function updateReview(settings) {
+  pageSettings = settings;
   const app = findReviewApp();
-  if (app && reviewButton) {
+  if (app && settings.reviewButton) {
     showReviewButton();
   } else {
     document.getElementById(REVIEW_BUTTON_ID)?.remove();
@@ -260,6 +265,8 @@ const REVIEW_SHORTCUTS = new Map([
   ['k', () => openNeighbour(-1)],
   ['v', finishFile],
   ['n', openNextThread],
+  ['+', () => changeZoom(1)],
+  ['-', () => changeZoom(-1)],
 ]);
 
 function runShortcut(event) {

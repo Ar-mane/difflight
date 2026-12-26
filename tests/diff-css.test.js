@@ -45,5 +45,6 @@ test('changes the size and the syntax colours only when asked', () => {
   assert.equal(findRule('zoom'), undefined);
   assert.equal(findRule('span'), undefined);
   assert.match(findRule('zoom', { zoom: 120 }), /zoom: 120%/);
+  assert.match(findRule('td.rd-line-number', { zoom: 120 }), /line-height: 24px/);
   assert.match(findRule('span', { plainText: true }), /color: inherit !important/);
 });

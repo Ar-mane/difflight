@@ -42,7 +42,7 @@ kbd {
   inset: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   height: var(--difflight-bar);
   padding: 0 8px;
   border-bottom: 1px solid var(--difflight-line);
@@ -61,20 +61,90 @@ kbd {
 .bar button {
   height: var(--difflight-control);
   padding: 0 8px;
-  color: var(--difflight-muted);
+  background: var(--difflight-surface);
+  box-shadow: 0 0 0 1px var(--difflight-line);
+  font-weight: 500;
   white-space: nowrap;
 }
 .bar button:hover {
   background: var(--difflight-hover);
-  color: var(--difflight-ink);
 }
-.bar .finish {
+.zoom {
+  display: flex;
+  border-radius: var(--difflight-corner);
+  background: var(--difflight-surface);
+  box-shadow: 0 0 0 1px var(--difflight-line);
+}
+.zoom[hidden] {
+  display: none;
+}
+.bar .zoom button {
+  box-shadow: none;
+}
+.bar .zoom .size {
+  min-width: 48px;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+.zoom :disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.decision {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.decision span {
+  max-width: 280px;
+  overflow: hidden;
+  color: var(--difflight-removed);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bar :is(.good, .stop) {
+  box-shadow: none;
+  color: var(--difflight-on-strong);
+}
+.bar .good {
+  background: var(--difflight-good);
+}
+.bar .good:hover {
+  background: var(--difflight-good-hover);
+}
+.bar .stop {
+  background: var(--difflight-stop);
+}
+.bar .stop:hover {
+  background: var(--difflight-stop-hover);
+}
+.bar .decision :disabled {
+  box-shadow: 0 0 0 1px var(--difflight-line);
+  background: none;
+  color: var(--difflight-muted);
+  cursor: default;
+}
+.bar .good.done {
+  box-shadow: none;
+  background: var(--difflight-good-soft);
+  color: var(--difflight-added);
+}
+.bar .stop.done {
+  box-shadow: none;
+  background: var(--difflight-stop-soft);
+  color: var(--difflight-removed);
+}
+.bar .decision .confirm {
+  background: var(--difflight-attention);
+  color: var(--difflight-on-attention);
+}
+.bar .finish:not(.done) {
+  box-shadow: none;
   background: var(--difflight-accent);
   color: var(--difflight-on-accent);
 }
-.bar .finish:hover {
+.bar .finish:not(.done):hover {
   background: var(--difflight-accent-hover);
-  color: var(--difflight-on-accent);
 }
 .finish kbd {
   margin-left: 8px;
@@ -125,13 +195,13 @@ kbd {
   content: '';
   position: absolute;
   inset: auto 0 0;
-  height: 2px;
+  height: 3px;
   background: var(--difflight-line);
 }
 .progress::after {
   right: auto;
   width: var(--reviewed);
-  background: var(--difflight-accent);
+  background: var(--difflight-good);
   transition: width 0.3s ease-out;
 }
 .progress > * {
@@ -200,6 +270,10 @@ ul ul > li::before {
 }
 .row.current::before {
   background: var(--difflight-selected);
+}
+.row.current strong {
+  color: var(--difflight-ink);
+  font-weight: 600;
 }
 .open,
 .fold {
@@ -274,27 +348,31 @@ ul ul > li::before {
   content: '';
   display: grid;
   place-items: center;
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
   border: 1px solid var(--difflight-control-line);
-  border-radius: var(--difflight-corner);
+  border-radius: 4px;
   background: var(--difflight-surface);
-  color: var(--difflight-on-accent);
+  color: var(--difflight-on-strong);
   font-size: 10px;
   font-weight: 700;
   line-height: 1;
 }
 .check:hover::before {
-  border-color: var(--difflight-accent);
+  border-color: var(--difflight-good);
 }
 .check[aria-checked='true']::before,
 .check[aria-checked='mixed']::before {
   content: '✓';
-  border-color: var(--difflight-accent);
-  background: var(--difflight-accent);
+  border-color: var(--difflight-good);
+  background: var(--difflight-good);
 }
 .check[aria-checked='mixed']::before {
   content: '–';
+}
+.added,
+.removed {
+  font-weight: 500;
 }
 .added {
   color: var(--difflight-added);
@@ -303,7 +381,12 @@ ul ul > li::before {
   color: var(--difflight-removed);
 }
 .threads {
-  color: var(--difflight-accent);
+  padding: 0 6px;
+  border-radius: 8px;
+  background: var(--difflight-attention);
+  color: var(--difflight-on-attention);
+  font-weight: 600;
+  line-height: 16px;
 }
 .empty {
   padding: 4px;
@@ -323,5 +406,9 @@ ul ul > li::before {
 }
 .shortcuts kbd {
   margin-right: 4px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--difflight-line);
   color: var(--difflight-ink);
+  font-weight: 500;
 }`;

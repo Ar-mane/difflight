@@ -1,4 +1,5 @@
-/* exported DEFAULT_SETTINGS, DEFAULT_PROFILE_NAME, profileKey, cleanSettings, loadState */
+/* exported DEFAULT_SETTINGS, DEFAULT_PROFILE_NAME, NUMBER_LIMITS */
+/* exported profileKey, cleanSettings, loadState */
 
 const DEFAULT_SETTINGS = {
   enabled: true,

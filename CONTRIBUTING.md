@@ -2,6 +2,8 @@
 
 Difflight is a Chrome extension in plain JavaScript: no build step, no runtime dependency. Chrome runs the files of `extension/` as they are.
 
+[JOURNAL.md](JOURNAL.md) tells what was done, what was decided and what comes next.
+
 ## How it works
 
 1. The user adds a GitLab site in the pop-up and accepts Chrome's permission request.
@@ -32,6 +34,9 @@ Difflight is a Chrome extension in plain JavaScript: no build step, no runtime d
 | `extension/icons/find-icon.js` | Finds the icon of a file or folder from its name, in the background |
 | `extension/icons/vscode/` | The icons and their names, written by `pnpm icons`, with their own license |
 | `extension/review/tree-icon.js` | Asks the background for an icon and shows it |
+| `extension/review/review-decision.js` | Approves or requests changes through GitLab's API |
+| `extension/review/decision-buttons.js` | The **Approve** and **Request changes** buttons, clicked twice to confirm |
+| `extension/review/diff-zoom.js` | The buttons for the size of the code, saved in the profile |
 | `extension/review/review-panel.js` | The title bar and the list of files |
 | `extension/review/review-resizer.js` | The edge to drag to widen the list, and its remembered width |
 | `extension/review/review-page-css.js` | Hides everything but the diff in GitLab's page |
@@ -82,7 +87,13 @@ ESLint checks the rules marked with ✓, and Prettier handles the layout.
 Difflight looks like a code editor: small, flat and dense, so that the code stands out.
 
 - **Colours and sizes come from `shared/design.css`.** To change the look, change that file. A test refuses any other colour.
-- **One accent colour**, for what is selected, open or the main action. Green and red only mean added and removed.
+- **Each colour has one meaning**, so that every state is easy to spot:
+  - blue: where the user is, and the next step;
+  - green: approve, resolve, reviewed;
+  - red: request changes, and errors;
+  - amber: open threads, and a click to confirm.
+- **Strong fills are for actions**. A decision already made gets a soft fill of the same colour.
+- In the diff, and next to file names, green and red mean added and removed.
 - **Three text sizes**: `small` for details, `text` for the interface, `reading` for comments.
 - **Two heights**: `control` for buttons, fields and rows, `bar` for title bars.
 - **Lines, not shadows**, except for comments: they are small pop-ups, so that nobody takes them for code.

@@ -38,7 +38,14 @@ function plainTextRule({ plainText }) {
 }
 
 function zoomRule({ zoom }) {
-  return zoom === 100 ? '' : `:is(${GITLAB.codeText}) { zoom: ${zoom}%; }`;
+  if (zoom === 100) {
+    return '';
+  }
+  const lineHeight = (GITLAB.codeLineHeight * zoom) / 100;
+  return [
+    `:is(${GITLAB.codeText}) { zoom: ${zoom}%; }`,
+    `${GITLAB.codeMargin} { line-height: ${lineHeight}px !important; }`,
+  ].join('\n');
 }
 
 function buildDiffCss(settings) {

@@ -31,8 +31,11 @@ The files that rarely need a careful read wait at the end, in **Quick look**, wh
 | `J` / `K` | Next or previous file |
 | `V` | Mark the file as reviewed and open the next one |
 | `N` | Next comment thread |
+| `+` / `-` | Larger or smaller code |
 
 To comment, hover a line and click the bubble next to its number. The box is GitLab's own, made smaller, with the everyday tools and a row of emojis. Suggested changes and pending reviews work as usual. In merge requests, a reviewed file is also "Viewed" in GitLab.
+
+**Request changes** and **Approve** are in the title bar of a merge request. They ask for a second click, because GitLab tells the others at once. If new commits arrived since you opened the review, GitLab refuses the approval. Your pending comments are not sent with them: submit those with GitLab's own **Your review** button, next to them.
 
 ## Install from source
 
@@ -47,12 +50,19 @@ You can also paste a link to your GitLab in the **Sites** tab of the pop-up.
 
 ## Privacy
 
-Difflight collects nothing and sends nothing. It only runs on the GitLab sites you add, and your settings stay in Chrome's storage, which Google syncs if you turned sync on. See the [privacy policy](store/PRIVACY.md) (in French).
+Difflight collects nothing, and talks to no server but your own GitLab: in review mode, it asks whether you can approve, and sends your decision when you confirm it. It only runs on the GitLab sites you add, and your settings stay in Chrome's storage, which Google syncs if you turned sync on. See the [privacy policy](store/PRIVACY.md) (in French).
 
 ## Limits
 
-- It supports the recent GitLab diff page (seen in 19.x) and the one from version 16.11. A GitLab update can require a fix.
-- Review mode needs the recent GitLab diff page. It does not show up on version 16.11.
+| GitLab | Diff colours | Review mode in merge requests |
+| --- | --- | --- |
+| 19.6 and later | Yes | Yes |
+| 19.4 and 19.5 | Yes | Yes, unless the user chose the classic diff page |
+| 19.0 to 19.3 | Yes | Only with the new diff page (Rapid Diffs) on |
+| 16.11 to 18.x | Yes | No |
+
+- This table comes from GitLab's documentation and code. Difflight was tried on 16.11 and on gitlab.com, not on each version in between.
+- Difflight finds its way by the names inside GitLab's pages, which a GitLab update can change. It can then need a fix.
 - A line with several separate changes can be marked as one wide part.
 
 ## Contributing

@@ -32,7 +32,7 @@ GitLab colore toute la ligne et marque à peine le mot modifié. Difflight pâli
 
 Pour commencer : ouvre ton GitLab, clique sur l'icône Difflight puis sur Turn on, accepte la demande de Chrome.
 
-Aucune donnée n'est collectée ni envoyée. L'extension n'a accès qu'aux GitLab que tu ajoutes.
+Aucune donnée n'est collectée, ni envoyée ailleurs que sur ton GitLab. L'extension n'a accès qu'aux GitLab que tu ajoutes.
 
 Testé avec la page de diff récente de GitLab (19.x). La page de la version 16.11 est aussi prise en charge.
 

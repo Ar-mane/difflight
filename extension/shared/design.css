@@ -13,20 +13,31 @@
   --difflight-accent: light-dark(#0a64c9, #6cb0ff);
   --difflight-accent-hover: light-dark(#0853a8, #8cc1ff);
   --difflight-on-accent: light-dark(#ffffff, #10243a);
-  --difflight-selected: light-dark(#e3eefb, #263548);
+  --difflight-selected: light-dark(#dcebff, #1a3353);
+
+  /* Go or done, stop, and needs attention */
+  --difflight-good: light-dark(#1a7f37, #238636);
+  --difflight-good-hover: light-dark(#14662c, #1c6e2c);
+  --difflight-good-soft: light-dark(#d9f5e0, #173a22);
+  --difflight-stop: light-dark(#cf222e, #d1302d);
+  --difflight-stop-hover: light-dark(#a81b25, #b32724);
+  --difflight-stop-soft: light-dark(#ffe3e1, #4a1f1e);
+  --difflight-on-strong: #ffffff;
+  --difflight-attention: light-dark(#ffc02e, #f0b429);
+  --difflight-on-attention: #2e1f00;
 
   --difflight-added: light-dark(#0b7a43, #5fd38f);
   --difflight-removed: light-dark(#b3261e, #ff9d8f);
 
-  --difflight-font: 'Segoe UI Variable Text', system-ui, sans-serif;
+  --difflight-font: 'GitLab Sans', 'Segoe UI Variable Text', system-ui, sans-serif;
   --difflight-code-font: 'Cascadia Code', ui-monospace, Consolas, monospace;
   --difflight-small: 11px;
-  --difflight-text: 12px;
+  --difflight-text: 13px;
   --difflight-reading: 13px;
 
   --difflight-control: 24px;
   --difflight-bar: 36px;
-  --difflight-corner: 3px;
+  --difflight-corner: 5px;
 
   --difflight-popup-corner: 8px;
   --difflight-popup-shadow:

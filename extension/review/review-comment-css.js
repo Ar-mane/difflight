@@ -41,13 +41,23 @@ html[data-difflight-review] .rd-app {
     box-shadow: var(--difflight-popup-shadow);
     color: var(--difflight-ink);
   }
-  /* A reply is already in the pop-up of its thread */
   .js-discussion-container [data-note-form] {
     border-radius: var(--difflight-corner);
     box-shadow: none;
   }
   [data-note-form]:focus-within {
     border-color: var(--difflight-accent);
+  }
+  /* A reply is the bottom of its thread, not a box in a box */
+  .js-discussion-container [data-testid='reply-wrapper'] [data-note-form] {
+    max-width: none;
+    border-width: 1px 0 0;
+    border-color: var(--difflight-line);
+    border-radius: 0;
+    background: none;
+  }
+  .js-discussion-container:has([data-testid='reply-wrapper'] [data-note-form]:focus-within) {
+    border-color: var(--difflight-accent) !important;
   }
   [data-note-form] .flash-container:empty {
     display: none;
@@ -181,12 +191,41 @@ html[data-difflight-review] .rd-app {
 
   /* The buttons that send */
   [data-note-form] .comment-warning-wrapper + div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     margin: 0 !important;
-    padding: 0 4px 4px;
+    padding: 0 8px 8px;
   }
   [data-note-form] .comment-warning-wrapper + div > div {
+    flex: 1;
     justify-content: flex-end;
     gap: 4px !important;
+  }
+  [data-note-form] .comment-warning-wrapper + div .gl-button-text {
+    margin: 0;
+    padding: 0;
+    line-height: var(--difflight-control);
+  }
+  /* "Resolve thread", on the same line */
+  [data-note-form] .comment-warning-wrapper + div > label,
+  [data-note-form] .custom-checkbox,
+  [data-note-form] .custom-control-label {
+    min-height: 0;
+    margin: 0 !important;
+    padding-block: 0 !important;
+    color: var(--difflight-muted);
+    font-size: var(--difflight-text);
+    line-height: 16px;
+    white-space: nowrap;
+  }
+  [data-note-form] .custom-control-label:hover,
+  [data-note-form] :checked ~ .custom-control-label {
+    color: var(--difflight-ink);
+  }
+  [data-note-form] :checked ~ .custom-control-label::before {
+    border-color: var(--difflight-good) !important;
+    background: var(--difflight-good) !important;
   }
   [data-note-form] .comment-warning-wrapper + div button {
     height: var(--difflight-control);
@@ -224,20 +263,39 @@ html[data-difflight-review] .rd-app {
     color: var(--difflight-muted) !important;
   }
   [data-testid='reply-comment-button'] .gl-button-text {
+    display: flex;
     font-size: 0;
   }
   [data-testid='reply-comment-button'] .gl-button-text::after {
     content: 'Comment';
     font-size: var(--difflight-text);
   }
+  /* When the user edits a comment */
+  [data-testid='noteable-note-container']
+    [data-testid='reply-comment-button']:not([data-testid='reply-wrapper'] *)
+    .gl-button-text::after {
+    content: 'Save';
+  }
 
-  /* The threads: they float while they are open, and lie flat once resolved */
+  /* The threads: amber and floating while they are open, green and flat once resolved */
   .js-discussion-container {
+    position: relative;
     max-width: 560px;
     border: 1px solid var(--difflight-line) !important;
     border-radius: var(--difflight-popup-corner) !important;
     background: var(--difflight-surface) !important;
     box-shadow: var(--difflight-popup-shadow);
+  }
+  .js-discussion-container::before {
+    content: '';
+    position: absolute;
+    inset: 8px auto 8px 0;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--difflight-attention);
+  }
+  .js-discussion-container[data-discussion-resolved='true']::before {
+    background: var(--difflight-good);
   }
   .js-discussion-container[data-discussion-resolved='true'] {
     box-shadow: none;
@@ -305,6 +363,9 @@ html[data-difflight-review] .rd-app {
     padding: 4px 12px 8px !important;
     border: 0 !important;
   }
+  .js-discussion-container [data-testid='reply-wrapper']:has([data-note-form]) {
+    padding: 4px 0 0 !important;
+  }
   .js-discussion-container [data-testid='reply-wrapper'] > div {
     gap: 4px !important;
   }
@@ -331,8 +392,20 @@ html[data-difflight-review] .rd-app {
     background: var(--difflight-hover) !important;
     color: var(--difflight-ink) !important;
   }
-  .js-discussion-container[data-discussion-resolved='false'] .gl-button-group > .btn:first-child {
-    color: var(--difflight-accent) !important;
+  .js-discussion-container[data-discussion-resolved='false']
+    [data-testid='reply-wrapper']
+    .gl-button-group
+    > .btn:first-child {
+    border-radius: var(--difflight-corner) !important;
+    background: var(--difflight-good) !important;
+    color: var(--difflight-on-strong) !important;
+    font-weight: 500 !important;
+  }
+  .js-discussion-container[data-discussion-resolved='false']
+    [data-testid='reply-wrapper']
+    .gl-button-group
+    > .btn:first-child:hover {
+    background: var(--difflight-good-hover) !important;
   }
   .js-discussion-container[data-discussion-resolved='false']
     .gl-button-group
@@ -340,6 +413,10 @@ html[data-difflight-review] .rd-app {
     .gl-button-text::before {
     content: '✓';
     margin-right: 4px;
+  }
+  /* The line between the button and its arrow */
+  .js-discussion-container [data-testid='reply-wrapper'] .gl-button-group .btn::before {
+    display: none;
   }
   /* With N, the thread stops below the file's name and a few lines of its code */
   [data-discussion-row] {

@@ -18,6 +18,9 @@ const GITLAB = {
   addedCodeCell: 'td.rd-line-content[data-change=added], .line_content.new',
   removedCodeCell: 'td.rd-line-content[data-change=removed], .line_content.old',
   codeText: 'pre.rd-line-text, .line_content',
+  // Next to the code, in recent GitLab: the line number, and the + or −
+  codeMargin: 'td.rd-line-number, td.rd-line-content::before',
+  codeLineHeight: 20,
 
   addedLine: 'td[data-change=added], .line_content.new, .diff-line-num.new',
   removedLine: 'td[data-change=removed], .line_content.old, .diff-line-num.old',

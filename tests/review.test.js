@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createFakeChrome } from './helpers/fake-chrome.js';
+import { createFakeChrome, settle } from './helpers/fake-chrome.js';
 import { reviewPage } from './helpers/gitlab-pages.js';
 import { loadScripts } from './helpers/load-scripts.js';
 
 const SCRIPTS = [
   'shared/create-element.js',
   'shared/gitlab-selectors.js',
+  'shared/settings.js',
   'review/quick-look.js',
   'review/review-files.js',
   'review/review-tree.js',
@@ -16,6 +17,9 @@ const SCRIPTS = [
   'review/review-panel-css.js',
   'review/tree-icon.js',
   'review/review-resizer.js',
+  'review/review-decision.js',
+  'review/decision-buttons.js',
+  'review/diff-zoom.js',
   'review/review-panel.js',
   'review/review-mode.js',
 ];
@@ -23,10 +27,10 @@ const FILES = [{ path: 'src/cart.js', added: 5 }, { path: 'src/taxes.js' }, { pa
 const CHECKBOX = '<input type="checkbox" data-viewed-checkbox>';
 
 function openPage(files = FILES, { hash = '' } = {}) {
-  const { chrome } = createFakeChrome();
+  const { chrome, stored } = createFakeChrome();
   const read = loadScripts(SCRIPTS, {
     globals: { chrome },
-    html: reviewPage(...files),
+    html: reviewPage(files),
     url: `https://gitlab.test/merge_requests/12/diffs${hash}`,
   });
   const window = read('window');
@@ -34,7 +38,8 @@ function openPage(files = FILES, { hash = '' } = {}) {
   window.Element.prototype.checkVisibility = () => true;
   window.Element.prototype.scrollIntoView = () => {};
 
-  const update = (settings = { reviewButton: true }) => read('updateReview')(settings);
+  const update = (settings = { reviewButton: true, enabled: true, zoom: 100 }) =>
+    read('updateReview')(settings);
   const panel = () => document.querySelector('difflight-review')?.shadowRoot;
   const readAll = (selector) =>
     [...panel().querySelectorAll(selector)].map((element) => element.textContent);
@@ -49,7 +54,7 @@ function openPage(files = FILES, { hash = '' } = {}) {
     chrome.runtime.onMessage.emit('enter-review', {}, (value) => (answer = value));
     return answer;
   };
-  return { document, window, update, panel, readAll, press, askFromPopup };
+  return { document, window, stored, update, panel, readAll, press, askFromPopup };
 }
 
 function startReview(...options) {
@@ -216,7 +221,7 @@ test('goes from thread to thread across files with N, and unfolds them', () => {
   document.querySelectorAll('[data-gutter-toggle] button').forEach((button, index) => {
     button.addEventListener('click', () => unfolded.push(index));
   });
-  assert.deepEqual(readAll('.threads'), ['2 threads', '1 thread']);
+  assert.deepEqual(readAll('.threads'), ['2', '1']);
   press('n');
   assert.equal(readCurrent(), 'b.js');
   press('n');
@@ -469,4 +474,46 @@ test('adds the emojis once to each comment box', () => {
   const { document, update } = openCommentBox();
   update();
   assert.equal(document.querySelectorAll('.difflight-emojis').length, 1);
+});
+
+test('leaves no emojis in an open comment box after the review', () => {
+  const { document, panel } = openCommentBox();
+  [...panel().querySelectorAll('button')]
+    .find((button) => button.textContent === 'Leave review')
+    .click();
+  assert.equal(document.querySelector('.difflight-emojis'), null);
+  assert.ok(document.querySelector('[data-note-form] textarea'));
+});
+
+test('changes the size of the code in the profile, with buttons or keys', async () => {
+  const { panel, press, stored } = startReview();
+  const [smaller, size, larger] = panel().querySelectorAll('.zoom button');
+  const readZoom = async () => {
+    await settle();
+    return stored['profile:Default'].zoom;
+  };
+  larger.click();
+  larger.click();
+  assert.equal(await readZoom(), 120);
+  smaller.click();
+  assert.equal(await readZoom(), 110);
+  press('+');
+  assert.equal(await readZoom(), 120);
+  size.click();
+  assert.equal(await readZoom(), 100);
+  '-----'.split('').forEach((key) => press(key));
+  assert.equal(await readZoom(), 80);
+});
+
+test('shows the size of the code, and its limits', () => {
+  const { panel, readAll, update } = startReview();
+  const settings = { reviewButton: true, enabled: true, zoom: 100 };
+  const readDisabled = () =>
+    [...panel().querySelectorAll('.zoom button')].map((button) => button.disabled);
+  assert.deepEqual(readAll('.zoom .size'), ['100%']);
+  update({ ...settings, zoom: 160 });
+  assert.deepEqual(readAll('.zoom .size'), ['160%']);
+  assert.deepEqual(readDisabled(), [false, false, true]);
+  update({ ...settings, enabled: false });
+  assert.equal(panel().querySelector('.zoom').hidden, true);
 });

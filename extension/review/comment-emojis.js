@@ -1,5 +1,5 @@
 /* global GITLAB, createElement */
-/* exported addCommentEmojis */
+/* exported addCommentEmojis, removeCommentEmojis */
 
 const COMMENT_EMOJIS = [
   { emoji: '👍', meaning: 'Agreed' },
@@ -42,4 +42,8 @@ function addCommentEmojis(app) {
       form.append(createEmojiRow(form));
     }
   }
+}
+
+function removeCommentEmojis() {
+  document.querySelectorAll('.difflight-emojis').forEach((row) => row.remove());
 }
