@@ -43,6 +43,7 @@ export default defineConfig([
     files: ['tests/**/*.js', 'scripts/**/*.js', 'eslint.config.js'],
     languageOptions: { globals: globals.node },
   },
+  { ignores: ['extension/vendor/'] },
   prettier,
   // eslint-config-prettier turns `curly` off; the "all" form is safe with Prettier.
   { files: ['**/*.js'], rules: { curly: ['error', 'all'] } },

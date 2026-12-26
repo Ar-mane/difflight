@@ -1,5 +1,5 @@
 /* exported DEFAULT_SETTINGS, DEFAULT_PROFILE_NAME, NUMBER_LIMITS */
-/* exported profileKey, cleanSettings, loadState */
+/* exported GITHUB_TOKEN_KEY, profileKey, cleanSettings, loadState */
 
 const DEFAULT_SETTINGS = {
   enabled: true,
@@ -26,6 +26,9 @@ const NUMBER_LIMITS = {
   removedLineOpacity: { min: 0, max: 50 },
   zoom: { min: 80, max: 160 },
 };
+
+// Kept apart from the settings, which Chrome copies to the user's other computers
+const GITHUB_TOKEN_KEY = 'github-token';
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 const DEFAULT_PROFILE_NAME = 'Default';

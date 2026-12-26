@@ -1,4 +1,3 @@
-/* global GITLAB */
 /* exported findQuickReason */
 
 // Files that rarely need a careful read. When in doubt a file stays out of these lists, because a
@@ -21,29 +20,28 @@ const QUICK_PATHS = [
 const MEANINGFUL_INDENTATION =
   /\.(py|pyi|ya?ml|haml|slim|pug|sass|styl|coffee|nim|fs|fsx|hs|elm|md|rst|mk)$|(^|\/)makefile$/i;
 
-const isMoved = (element, { old_path: oldPath, new_path: path, viewer }) =>
-  viewer === 'no_preview' &&
-  oldPath !== path &&
-  !element.querySelector(`${GITLAB.addedLineCount}, ${GITLAB.removedLineCount}`);
+const removeSpaces = (lines) => lines.map(({ text }) => text.replace(/\s/g, '')).join('');
 
-// GitLab removes its notice once the user asks to see the changes
-const whitespaceFileIds = new Set();
-
-function isOnlyWhitespace(element, path) {
-  const notice = element.querySelector(GITLAB.noPreview)?.textContent ?? '';
-  if (notice.includes(GITLAB.whitespaceNotice)) {
-    whitespaceFileIds.add(element.id);
+function isOnlyWhitespace({ path, hunks }) {
+  if (hunks.length === 0 || MEANINGFUL_INDENTATION.test(path)) {
+    return false;
   }
-  return whitespaceFileIds.has(element.id) && !MEANINGFUL_INDENTATION.test(path);
+  return hunks.every(({ lines }) => {
+    const removed = lines.filter(({ kind }) => kind === 'removed');
+    const added = lines.filter(({ kind }) => kind === 'added');
+    return removeSpaces(removed) === removeSpaces(added);
+  });
 }
 
-function findQuickReason(element, fileData) {
-  const path = fileData.new_path;
-  if (isMoved(element, fileData)) {
+function findQuickReason(file) {
+  if (file.status === 'renamed' && file.hunks.length === 0 && !file.note) {
     return 'moved';
   }
-  if (isOnlyWhitespace(element, path)) {
+  if (file.isGenerated) {
+    return 'generated';
+  }
+  if (isOnlyWhitespace(file)) {
     return 'whitespace';
   }
-  return QUICK_PATHS.find(({ pattern }) => pattern.test(path))?.reason ?? null;
+  return QUICK_PATHS.find(({ pattern }) => pattern.test(file.path))?.reason ?? null;
 }

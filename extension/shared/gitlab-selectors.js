@@ -28,22 +28,4 @@ const GITLAB = {
   changedWord: '.idiff',
   addedWord: '.idiff.addition, .line_content.new .idiff',
   removedWord: '.idiff.deletion, .line_content.old .idiff',
-
-  // Review mode, in recent GitLab only
-  reviewApp: '.rd-app',
-  reviewActions: '.merge-request-tabs-actions',
-  reviewFile: 'diff-file',
-  viewedCheckbox: '[data-viewed-checkbox]:enabled',
-  unfoldButton: '[data-collapsed] [data-click=toggleFile][data-closed]',
-  addedLineCount: '.rd-stats-added',
-  removedLineCount: '.rd-stats-removed',
-  noPreview: '.rd-no-preview-body',
-  // Only GitLab in English: in other languages these files stay with the others
-  whitespaceNotice: 'only whitespace changes',
-  // The box of a new comment is in the same kind of row, but has no fold button yet
-  thread: '[data-discussion-row]:has([data-gutter-toggle])',
-  commentForm: '[data-note-form]',
-  commentText: 'textarea',
-  foldThreadButton: '[data-gutter-toggle] button',
-  folded: '[data-collapsed]',
 };

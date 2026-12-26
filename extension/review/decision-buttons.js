@@ -1,4 +1,4 @@
-/* global createElement, findMergeRequest, readDecision, approve, revokeApproval, requestChanges */
+/* global createElement */
 /* exported createDecisionButtons */
 
 const CONFIRM_DELAY_MS = 4000;
@@ -67,39 +67,32 @@ function describeApproval(decision) {
 function createDecisionButtons() {
   const element = createElement('div', { className: 'decision', role: 'status' });
 
-  // Without an answer from GitLab, the review works as before, without these buttons
-  const show = (mergeRequest) =>
-    readDecision(mergeRequest).then(
-      (decision) => showButtons(mergeRequest, decision),
+  // Without an answer, the review works as before, without these buttons
+  const show = (decision, change) =>
+    decision.read().then(
+      (answer) => showButtons({ decision, answer, change }),
       () => element.replaceChildren(),
     );
 
-  const showButtons = (mergeRequest, decision) => {
+  const showButtons = ({ decision, answer, change }) => {
     const send = async (action) => {
       element.querySelectorAll('button').forEach((button) => (button.disabled = true));
-      const error = await action(mergeRequest).then(
+      const error = await action(change).then(
         () => null,
         (reason) => reason,
       );
-      await show(mergeRequest);
+      await show(decision, change);
       if (error) {
         element.prepend(createElement('span', { title: error.message }, error.message));
       }
     };
     element.replaceChildren(
-      createConfirmedButton(describeChanges(decision), () => send(requestChanges)),
-      createConfirmedButton(describeApproval(decision), () =>
-        send(decision.isApproved ? revokeApproval : approve),
+      createConfirmedButton(describeChanges(answer), () => send(decision.requestChanges)),
+      createConfirmedButton(describeApproval(answer), () =>
+        send(answer.isApproved ? decision.revokeApproval : decision.approve),
       ),
     );
   };
 
-  const load = async (app) => {
-    element.replaceChildren();
-    const mergeRequest = findMergeRequest(app);
-    if (mergeRequest) {
-      await show(mergeRequest);
-    }
-  };
-  return { element, load };
+  return { element, show };
 }

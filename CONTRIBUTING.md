@@ -1,6 +1,6 @@
 # Working on Difflight
 
-Difflight is a Chrome extension in plain JavaScript: no build step, no runtime dependency. Chrome runs the files of `extension/` as they are.
+Difflight is a Chrome extension in plain JavaScript: no build step. Its only dependency, highlight.js, is copied in `extension/vendor/`. Chrome runs the files of `extension/` as they are.
 
 [JOURNAL.md](JOURNAL.md) tells what was done, what was decided and what comes next.
 
@@ -28,21 +28,29 @@ Difflight is a Chrome extension in plain JavaScript: no build step, no runtime d
 | `extension/content/changed-text.js` | Finds the text to highlight in the page |
 | `extension/content/paint-diff.js` | Applies the settings to the diff of a page |
 | `extension/content/main.js` | Starts, then follows page and settings changes |
-| `extension/review/review-files.js` | Reads the files of a review, and marks them as reviewed |
+| `extension/content/review-launcher.js` | The **Review mode** button, which loads the review |
+| `extension/hosts/change-address.js` | Recognises a change from the address of the page |
+| `extension/hosts/parse-patch.js` | Turns a patch into numbered lines, the same for every host |
+| `extension/hosts/gitlab.js`, `gitlab-api.js`, `gitlab-decision.js` | Read and send everything on GitLab |
+| `extension/hosts/github.js`, `github-api.js` | Read everything on GitHub. The second one runs in the background, with the token |
+| `extension/review/review.js` | Opens and closes the review, handles files and keys |
+| `extension/review/review-screen.js` | Puts the screen together, above the page |
+| `extension/review/review.css` | The whole look of the review |
+| `extension/review/title-bar.js`, `file-list.js`, `diff-view.js` | The three parts of the screen |
+| `extension/review/thread-view.js`, `composer.js` | A thread, and the box to write in |
+| `extension/review/safe-html.js` | Keeps only harmless HTML from comments |
+| `extension/review/changed-words.js` | Finds the words that changed |
+| `extension/review/syntax.js` | Colours the code, with highlight.js |
+| `extension/review/reviewed-files.js` | Remembers which files were reviewed |
 | `extension/review/quick-look.js` | Tells which files rarely need a careful read, and why |
 | `extension/review/review-tree.js` | Groups the files by folder, reviewed ones first |
-| `extension/icons/find-icon.js` | Finds the icon of a file or folder from its name, in the background |
-| `extension/icons/vscode/` | The icons and their names, written by `pnpm icons`, with their own license |
 | `extension/review/tree-icon.js` | Asks the background for an icon and shows it |
-| `extension/review/review-decision.js` | Approves or requests changes through GitLab's API |
 | `extension/review/decision-buttons.js` | The **Approve** and **Request changes** buttons, clicked twice to confirm |
 | `extension/review/diff-zoom.js` | The buttons for the size of the code, saved in the profile |
-| `extension/review/review-panel.js` | The title bar and the list of files |
 | `extension/review/review-resizer.js` | The edge to drag to widen the list, and its remembered width |
-| `extension/review/review-page-css.js` | Hides everything but the diff in GitLab's page |
-| `extension/review/review-comment-css.js` | Turns GitLab's comment boxes and threads into small pop-ups |
-| `extension/review/comment-emojis.js` | The row of emojis in a comment box |
-| `extension/review/review-mode.js` | Enters and leaves the review, opens files, handles keys |
+| `extension/icons/find-icon.js` | Finds the icon of a file or folder from its name, in the background |
+| `extension/icons/vscode/` | The icons and their names, written by `pnpm icons`, with their own license |
+| `extension/vendor/highlight/` | highlight.js 11.13.0, from the npm package `@highlightjs/cdn-assets` |
 | `extension/popup/state.js` | What the pop-up shows, and saving it |
 | `extension/popup/page.js` | The elements of the pop-up, its messages and questions |
 | `extension/popup/*-view.js` | One tab of the pop-up each |
@@ -99,9 +107,17 @@ Difflight looks like a code editor: small, flat and dense, so that the code stan
 - **Lines, not shadows**, except for comments: they are small pop-ups, so that nobody takes them for code.
 - **Spaces** are 4, 8 or 12 pixels.
 
-### How review mode stays compatible with GitLab
+### How review mode works on every site
 
-It never moves or rebuilds GitLab's diff: it hides the rest of the page with CSS, and adds its own panel in a shadow root. Comments, suggestions and pending reviews are therefore GitLab's own. The only thing it adds inside them is the row of emojis. When GitLab has a control, such as the "Viewed" checkbox, Difflight clicks it.
+It never touches the page behind. It asks the site for the change through its official API, turns the answer into one common shape, and draws its own screen in a shadow root. So `review/` knows nothing about GitLab or GitHub, and `hosts/` knows nothing about the screen.
+
+To add a site:
+
+1. recognise its addresses in `hosts/change-address.js`;
+2. write `hosts/<site>.js`, which returns an object with `load()`: the title, the files (made with `createFile`) and the threads;
+3. add it to `HOSTS` in `review/review.js`, and to `REVIEW_SCRIPT_FILES` in `background.js`.
+
+To let the user write, set `canComment` and add `readThreads`, `startThread`, `reply` and `setResolved`. For the two buttons, add `decision`. `hosts/gitlab.js` has them all.
 
 ### What a pop-up cannot do
 

@@ -45,9 +45,7 @@ function createZoomButtons() {
     larger,
   );
 
-  const show = ({ enabled, zoom }) => {
-    // The size is part of the profile, which does nothing while Difflight is off
-    element.hidden = !enabled;
+  const show = ({ zoom }) => {
     size.textContent = `${zoom}%`;
     smaller.disabled = zoom <= NUMBER_LIMITS.zoom.min;
     larger.disabled = zoom >= NUMBER_LIMITS.zoom.max;

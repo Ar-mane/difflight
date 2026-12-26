@@ -326,3 +326,15 @@ test('offers a review only where Difflight is active', async () => {
   const { find } = await openPopup({ tabs: [activeTab] });
   assert.equal(find('#review').hidden, true);
 });
+
+test('keeps the GitHub token in this browser, without showing it again', async () => {
+  const { local, stored, find, send } = await openPopup();
+  assert.equal(find('#remove-token').hidden, true);
+  find('#token').value = ' secret ';
+  await send('#github-token', 'submit');
+  assert.equal(local['github-token'], 'secret');
+  assert.ok(!JSON.stringify(stored).includes('secret'));
+  assert.equal(find('#token').value, '');
+  await send('#remove-token', 'click');
+  assert.deepEqual(local, {});
+});

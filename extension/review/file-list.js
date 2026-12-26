@@ -1,6 +1,5 @@
-/* global createElement, createTreeIcon, createResizer, QUICK_LOOK_PATH, REVIEW_PANEL_CSS */
-/* global createDecisionButtons, createZoomButtons */
-/* exported createReviewPanel */
+/* global createElement, createTreeIcon, QUICK_LOOK_PATH */
+/* exported createFileList */
 
 const QUICK_LOOK_HINT =
   'Lock files, snapshots, generated or third-party code, moved files and whitespace changes';
@@ -29,15 +28,15 @@ function createRow({ files, label, className, actions }, ...content) {
   return row;
 }
 
-function createFileItem(file, { currentId, isDark, actions }) {
-  const isCurrent = file.id === currentId;
+function createFileItem(file, { currentPath, isDark, actions }) {
+  const isCurrent = file.path === currentPath;
   const open = createElement(
     'button',
     {
       className: 'open',
       title: file.path,
       ariaCurrent: String(isCurrent),
-      onclick: () => actions.open(file.id),
+      onclick: () => actions.open(file.path),
     },
     createTreeIcon({ kind: 'file', name: file.name, isDark }),
     createElement('strong', {}, file.name),
@@ -49,7 +48,7 @@ function createFileItem(file, { currentId, isDark, actions }) {
     open.append(
       createElement(
         'span',
-        { className: 'threads', title: plural(file.threadCount, 'thread') },
+        { className: 'threads', title: plural(file.threadCount, 'open thread') },
         String(file.threadCount),
       ),
     );
@@ -113,24 +112,6 @@ function createTree(folder, options) {
   return createElement('ul', {}, ...items);
 }
 
-function createBar(actions) {
-  const title = createElement('h1');
-  const decision = createDecisionButtons();
-  const zoom = createZoomButtons();
-  const finishButton = createElement('button', { className: 'finish', onclick: actions.finish });
-  const bar = createElement(
-    'header',
-    { className: 'bar' },
-    createElement('button', { onclick: actions.leave }, 'Leave review'),
-    title,
-    zoom.element,
-    createElement('button', { onclick: actions.toggleFullScreen }, 'Full screen'),
-    decision.element,
-    finishButton,
-  );
-  return { bar, title, finishButton, loadDecision: decision.load, showZoom: zoom.show };
-}
-
 function createShortcuts() {
   const shortcuts = [
     ['J', 'next'],
@@ -155,7 +136,7 @@ function createFileList(actions) {
     ariaLabel: 'Find a file',
     oninput: () => actions.filter(filter.value),
   });
-  const files = createElement(
+  const element = createElement(
     'nav',
     { className: 'files', ariaLabel: 'Files to review' },
     progress,
@@ -163,7 +144,22 @@ function createFileList(actions) {
     list,
     createShortcuts(),
   );
-  return { files, summary, remaining, progress, list };
+
+  const show = ({ files, tree, foldedFolders, currentPath }) => {
+    const reviewedCount = files.filter((file) => file.isReviewed).length;
+    const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    summary.textContent = `${reviewedCount} of ${files.length} reviewed`;
+    remaining.textContent = describeRemaining(files);
+    progress.style.setProperty('--reviewed', `${(100 * reviewedCount) / files.length}%`);
+    list.replaceChildren(
+      tree.files.length > 0
+        ? createTree(tree, { foldedFolders, currentPath, isDark, actions })
+        : createElement('p', { className: 'empty' }, 'No matching file.'),
+    );
+  };
+  const showCurrentItem = () =>
+    list.querySelector('.current')?.scrollIntoView({ block: 'nearest' });
+  return { element, show, showCurrentItem };
 }
 
 function describeRemaining(files) {
@@ -177,46 +173,4 @@ function describeRemaining(files) {
   }
   const lineCount = filesToRead.reduce((sum, file) => sum + file.added + file.removed, 0);
   return `${filesToRead.length} to read · ${plural(lineCount, 'line')}`;
-}
-
-// GitLab has its own dark mode, so the browser's preference is not enough
-function isDarkPage(host) {
-  const [red] = getComputedStyle(host).color.match(/\d+/g) ?? [0];
-  return Number(red) > 127;
-}
-
-function createReviewPanel(actions) {
-  const host = createElement('difflight-review');
-  const { bar, title, finishButton, loadDecision, showZoom } = createBar(actions);
-  const fileList = createFileList(actions);
-  const style = createElement('style', {}, REVIEW_PANEL_CSS);
-  host.attachShadow({ mode: 'open' }).append(style, bar, fileList.files, createResizer());
-
-  const showFiles = ({ files, tree, foldedFolders, currentId }) => {
-    const { summary, remaining, progress, list } = fileList;
-    const reviewedCount = files.filter((file) => file.isReviewed).length;
-    const isCurrentReviewed = files.find((file) => file.id === currentId).isReviewed;
-    const finishLabel = isCurrentReviewed ? 'Mark as not reviewed' : 'Reviewed, next';
-    summary.textContent = `${reviewedCount} of ${files.length} reviewed`;
-    remaining.textContent = describeRemaining(files);
-    progress.style.setProperty('--reviewed', `${(100 * reviewedCount) / files.length}%`);
-    list.replaceChildren(
-      tree.files.length > 0
-        ? createTree(tree, { foldedFolders, currentId, isDark: isDarkPage(host), actions })
-        : createElement('p', { className: 'empty' }, 'No matching file.'),
-    );
-    finishButton.classList.toggle('done', isCurrentReviewed);
-    finishButton.replaceChildren(finishLabel, createElement('kbd', {}, 'V'));
-  };
-
-  const showCurrentItem = () =>
-    fileList.list.querySelector('.current')?.scrollIntoView({ block: 'nearest' });
-
-  const showTitle = (text, reservedWidth) => {
-    title.textContent = text;
-    title.title = text;
-    bar.style.paddingRight = `${reservedWidth}px`;
-  };
-
-  return { host, showFiles, showCurrentItem, showTitle, loadDecision, showZoom };
 }

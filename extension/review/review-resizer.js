@@ -1,5 +1,5 @@
 /* global createElement */
-/* exported createResizer */
+/* exported createResizer, restoreFilesWidth */
 
 const WIDTH_STORAGE_KEY = 'difflight-files-width';
 const FILES_WIDTH = { default: 320, min: 240, max: 900, step: 20 };
@@ -8,8 +8,7 @@ const readFilesWidth = () => Number(localStorage.getItem(WIDTH_STORAGE_KEY)) || 
 
 function setFilesWidth(resizer, wantedWidth) {
   const width = Math.min(Math.max(Math.round(wantedWidth), FILES_WIDTH.min), FILES_WIDTH.max);
-  // On the page itself, because GitLab's diff starts where the list ends
-  document.documentElement.style.setProperty('--difflight-files-width', `${width}px`);
+  resizer.parentElement.style.setProperty('--files-width', `${width}px`);
   resizer.ariaValueNow = String(width);
   return width;
 }
@@ -45,6 +44,7 @@ function createResizer() {
     ondblclick: () => saveFilesWidth(resizer, FILES_WIDTH.default),
     onkeydown: resizeWithKeys,
   });
-  setFilesWidth(resizer, readFilesWidth());
   return resizer;
 }
+
+const restoreFilesWidth = (resizer) => setFilesWidth(resizer, readFilesWidth());

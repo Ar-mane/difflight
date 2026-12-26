@@ -153,7 +153,7 @@
       <section class="view" data-view="options" aria-label="Options">
         <h2>What Difflight marks</h2>
         <label class="option">
-          <span>Added text<small>Sentences and lines that GitLab does not mark</small></span>
+          <span>Added text<small>New lines and sentences</small></span>
           <input type="checkbox" role="switch" data-setting="markAdded" />
         </label>
         <label class="option">
@@ -222,13 +222,13 @@
       </section>
 
       <section class="view" data-view="sites" aria-label="Sites">
-        <h2>Your GitLab sites</h2>
+        <h2>Your sites</h2>
         <form id="add-site">
           <input
             type="text"
             id="site-address"
-            aria-label="Link to your GitLab"
-            placeholder="Link to your GitLab or a merge request"
+            aria-label="Link to a site"
+            placeholder="Link to your GitLab, or github.com"
             autocomplete="off"
             spellcheck="false"
             required
@@ -236,7 +236,27 @@
           <button class="primary">Add</button>
         </form>
         <ul id="sites"></ul>
-        <p>Difflight only reads the sites in this list, and sends your data nowhere else.</p>
+        <h2>GitHub token</h2>
+        <form id="github-token">
+          <input
+            type="password"
+            id="token"
+            aria-label="GitHub token"
+            autocomplete="off"
+            spellcheck="false"
+            required
+          />
+          <button>Save</button>
+          <button type="button" id="remove-token">Remove</button>
+        </form>
+        <p>
+          For private repositories.
+          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank"
+            >Create one</a
+          >
+          that only reads contents and pull requests. It stays in this browser.
+        </p>
+        <p>Difflight only talks to the sites in this list.</p>
       </section>
 
       <p class="status" id="status" role="status">Everything is saved automatically.</p>
@@ -268,6 +288,7 @@
     <script src="option-view.js"></script>
     <script src="profile-view.js"></script>
     <script src="site-view.js"></script>
+    <script src="github-view.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

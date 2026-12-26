@@ -2,12 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-const STYLED_FILES = [
-  'popup/popup.css',
-  'review/review-page-css.js',
-  'review/review-panel-css.js',
-  'review/review-comment-css.js',
-];
+const STYLED_FILES = ['popup/popup.css', 'review/review.css'];
 const readExtensionFile = (path) =>
   readFileSync(new URL(`../extension/${path}`, import.meta.url), 'utf8');
 const designNames = new Set(
@@ -23,9 +18,7 @@ for (const path of STYLED_FILES) {
 
   test(`uses only names that design.css has in ${path}`, () => {
     const usedNames = [...readExtensionFile(path).matchAll(/var\((--difflight-[\w-]+)/g)];
-    const unknownNames = usedNames
-      .map(([, name]) => name)
-      .filter((name) => !designNames.has(name) && name !== '--difflight-files-width');
+    const unknownNames = usedNames.map(([, name]) => name).filter((name) => !designNames.has(name));
     assert.deepEqual(unknownNames, []);
   });
 }

@@ -76,9 +76,9 @@ async function createSiteItem(site) {
 
 function describeCurrentSite(isActive) {
   if (!currentSite) {
-    return 'Open your GitLab to turn it on here.';
+    return 'Open GitLab or GitHub to turn it on here.';
   }
-  return isActive ? 'Difflight is active here.' : 'Is this your GitLab?';
+  return isActive ? 'Difflight is active here.' : 'Turn it on for this site?';
 }
 
 async function showCurrentSite() {
@@ -98,7 +98,7 @@ async function enterReview() {
   if (isReviewing) {
     window.close();
   } else {
-    showStatus('First open a commit or the changes of a merge request.', 'error');
+    showStatus('First open a merge request, a pull request or a commit.', 'error');
   }
 }
 

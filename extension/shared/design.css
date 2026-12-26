@@ -1,4 +1,4 @@
-/* Every colour and size of Difflight, for the pop-up and for GitLab's pages.
+/* Every colour and size of Difflight, for the pop-up and for the review.
    Small, flat and dense, like a code editor. Only comments float above the code. */
 :root {
   --difflight-surface: light-dark(#ffffff, #1e1f22);
@@ -29,7 +29,13 @@
   --difflight-added: light-dark(#0b7a43, #5fd38f);
   --difflight-removed: light-dark(#b3261e, #ff9d8f);
 
-  --difflight-font: 'GitLab Sans', 'Segoe UI Variable Text', system-ui, sans-serif;
+  --difflight-code-comment: light-dark(#66707b, #8b929c);
+  --difflight-code-keyword: light-dark(#a626a4, #d19ae8);
+  --difflight-code-string: light-dark(#50701c, #a5cc7f);
+  --difflight-code-value: light-dark(#a34a00, #e5a96b);
+  --difflight-code-name: light-dark(#0a5fbf, #7ab8ff);
+
+  --difflight-font: 'Segoe UI Variable Text', system-ui, sans-serif;
   --difflight-code-font: 'Cascadia Code', ui-monospace, Consolas, monospace;
   --difflight-small: 11px;
   --difflight-text: 13px;

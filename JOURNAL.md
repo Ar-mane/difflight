@@ -4,16 +4,19 @@ What was done, in order, why, and where we stopped. Read "Where we are" first, a
 
 ## Where we are
 
-- **Branch**: `refactor-and-popup`. Nothing is pushed, there is no remote yet, and nothing is merged into `main`.
-- **Committed**: everything, up to step 15 below.
-- **Tests**: 140, all passing. `pnpm check` runs everything.
+- **Branch**: `own-review-screen`, started from `refactor-and-popup`. Nothing is pushed, there is no remote yet, and nothing is merged into `main`.
+- **Committed**: up to step 16 below. The branch `refactor-and-popup` keeps the old review mode, which restyled GitLab's page.
+- **Tests**: `pnpm check` runs everything, and all pass.
 
 ### Next
 
-1. The list of files still counts resolved threads: "1 thread" stays after it is resolved. GitLab removes a folded thread from the page, so its state has to be found elsewhere.
-2. Look at review mode with an account that uses GitLab's dark mode. It was only simulated.
-3. Before going public:
-   - translate `store/FICHE-STORE.md` and `store/PRIVACY.md` from French to English;
+1. Let the user decide whether the new screen replaces the old review mode.
+2. On GitHub: comment, reply, resolve, approve and request changes. It needs a token that can write.
+3. What the old review mode had and the new one does not have yet: pending reviews, a button to suggest a change, bold and code buttons, emojis, attached files, editing a comment.
+4. Show the hidden lines around a change, images, and comments that are not on a line.
+5. Before going public:
+   - choose a name: "Difflight for GitLab" is now too narrow;
+   - translate `store/FICHE-STORE.md` and `store/PRIVACY.md` from French to English, and tell about GitHub in the first one;
    - replace the contact placeholder in `store/PRIVACY.md`;
    - replace the old store images `3-couleurs.png` and `4-profils.png`;
    - decide whether the email address in the commits may be public;
@@ -22,27 +25,26 @@ What was done, in order, why, and where we stopped. Read "Where we are" first, a
 
 ### Never tried
 
-- Approving the merge request of someone else. Both buttons were only used for real on the user's own, in a private test project.
-- Sending a whole review, with pending comments, from review mode.
-- GitLab 16.11 or older in review mode, which needs the recent diff page.
-- A file with only whitespace changes, in a real page.
+- A GitHub token: private repositories and resolved threads were only tested with fake answers.
+- Approving the merge request of someone else.
+- Review mode on a self-hosted GitLab, on another version than gitlab.com, or on a GitLab installed in a folder of its site.
+- A change so large that GitLab does not send it.
 
 ### Ideas, not decided
 
-- Check the names of `gitlab-selectors.js` against the newest GitLab every week, to know before the users when an update breaks something.
 - Show only what changed since the last visit.
 - Group the files that all have the same small change.
 - Follow a name from file to file.
-- Make dragging the edge of the list smoother with 100 files or more.
 
 ## Decisions to keep
 
 - **Outside review mode, Difflight only changes the code diff**: colours, marked text and code size, on the sites in the list. The one addition is the "Review mode" button, which has an option to hide it.
-- **Everything else is only for review mode**: list of files, title bar, comments, emojis. Leaving the review removes it.
+- **Review mode never restyles a page.** It draws its own screen above it, with data from the official API. This replaced the restyling of GitLab in step 16.
+- **`review/` and `hosts/` do not know each other**, so that adding a site does not change the screen.
+- **GitLab uses the session, GitHub uses a token.** GitHub's API does not accept the session. The token stays in the background, out of reach of the pages.
 - **One profile at a time, for all sites.** A profile is not tied to a site.
 - **Plain JavaScript, no build step**, small files with one job, and comments only when they are needed.
-- **GitLab's own diff and comment form stay in place.** We restyle them, never rebuild them.
-- **The look of a code editor**, small and flat. Comments are the exception: fully flat was tried and refused, so they are small pop-ups.
+- **The look of a code editor**, small and flat. Comments are the exception: fully flat was tried and refused, so they are small cards.
 - **Strong colours with one meaning each**: blue for the current file and the next step, green for go or done, red for stop, amber for open threads and confirmations. One accent for everything was too quiet.
 - **The list of files is a tree with checkboxes**, reviewed files first.
 - **Everything is in English**, and the license is MIT.
@@ -132,3 +134,12 @@ Difflight for GitLab 3.1, as it was before this work.
 - **Review mode** needs GitLab's new diff page, Rapid Diffs. In merge requests it is available since 18.0 behind a flag, on for self-managed since 19.0, the default since 19.4, and the only one since 19.6.
 - **Approve and Request changes** use GitLab's official API. `mergeRequestRequestChanges` is missing in 18.6 and there in 19.0, so it exists wherever review mode is on by default.
 - **Conclusion**: the approach is right. An extension has no official way to restyle a diff, so class names are the only choice, and they are kept in one file. For anything that sends, use the API.
+
+### 16. Our own review screen, for GitLab and GitHub
+
+- The user wanted a design of our own that does not fight the styles of GitLab, and that works on other sites too.
+- Built it again: `hosts/` reads GitLab and GitHub through their APIs into one common shape, and `review/` draws it. The code that restyled GitLab's page is gone.
+- Kept from before: the tree with its icons, Quick look, the profiles, zoom, and the two decision buttons.
+- New: side by side or unified, code colouring, changed words found one by one instead of one wide part, resolved threads folded and no longer counted, and ticks that go away when a file changes.
+- The review is only loaded when it is opened, so other pages stay light.
+- Tried for real: comments on added, removed and unchanged lines, a reply and resolving, in the private test project. Reading a pull request and commits on github.com.

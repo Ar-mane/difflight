@@ -1,7 +1,7 @@
 /* global DEFAULT_SETTINGS, DEFAULT_PROFILE_NAME, cleanSettings, profileKey, loadState */
-/* global sitePattern, hasSiteAccess, findIcon */
+/* global sitePattern, hasSiteAccess, findIcon, requestGithub */
 
-importScripts('shared/settings.js', 'shared/sites.js', 'icons/find-icon.js');
+importScripts('shared/settings.js', 'shared/sites.js', 'icons/find-icon.js', 'hosts/github-api.js');
 
 const CONTENT_SCRIPT_ID = 'diff';
 const CONTENT_STYLE_FILES = ['shared/design.css'];
@@ -16,21 +16,36 @@ const CONTENT_SCRIPT_FILES = [
   'content/change-blocks.js',
   'content/changed-text.js',
   'content/paint-diff.js',
+  'hosts/change-address.js',
+  'content/review-launcher.js',
+  'content/main.js',
+];
+
+// Only loaded in the pages where a review is opened
+const REVIEW_SCRIPT_FILES = [
+  'vendor/highlight/highlight.min.js',
+  'hosts/parse-patch.js',
+  'hosts/gitlab-api.js',
+  'hosts/gitlab-decision.js',
+  'hosts/gitlab.js',
+  'hosts/github.js',
   'review/quick-look.js',
-  'review/review-files.js',
+  'review/reviewed-files.js',
   'review/review-tree.js',
   'review/tree-icon.js',
-  'review/review-page-css.js',
-  'review/review-comment-css.js',
-  'review/comment-emojis.js',
-  'review/review-panel-css.js',
+  'review/syntax.js',
+  'review/changed-words.js',
+  'review/safe-html.js',
+  'review/composer.js',
+  'review/thread-view.js',
+  'review/diff-view.js',
+  'review/file-list.js',
   'review/review-resizer.js',
-  'review/review-decision.js',
   'review/decision-buttons.js',
   'review/diff-zoom.js',
-  'review/review-panel.js',
-  'review/review-mode.js',
-  'content/main.js',
+  'review/title-bar.js',
+  'review/review-screen.js',
+  'review/review.js',
 ];
 
 async function findAllowedPatterns() {
@@ -103,6 +118,9 @@ async function migrateFromVersion2() {
   await chrome.storage.sync.remove(['url', ...Object.keys(DEFAULT_SETTINGS)]);
 }
 
+// The GitHub token is there: pages and content scripts have no reason to read it
+chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
+
 chrome.permissions.onAdded.addListener(queueUpdate);
 chrome.permissions.onRemoved.addListener(queueUpdate);
 chrome.storage.sync.onChanged.addListener((changes) => {
@@ -111,11 +129,34 @@ chrome.storage.sync.onChanged.addListener((changes) => {
   }
 });
 
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message.type !== 'find-icon') {
+async function loadReview(_message, { tab }) {
+  const target = { tabId: tab.id };
+  const [{ result: isLoaded }] = await chrome.scripting.executeScript({
+    target,
+    func: () => Boolean(globalThis.openReview),
+  });
+  if (!isLoaded) {
+    await chrome.scripting.executeScript({ target, files: REVIEW_SCRIPT_FILES });
+  }
+  const style = await fetch(chrome.runtime.getURL('review/review.css'));
+  return style.text();
+}
+
+const MESSAGE_HANDLERS = {
+  'find-icon': ({ icon }) => findIcon(icon),
+  'load-review': loadReview,
+  'github-request': requestGithub,
+};
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  const handler = MESSAGE_HANDLERS[message.type];
+  if (!handler) {
     return false;
   }
-  findIcon(message.icon).then(sendResponse);
+  handler(message, sender).then(sendResponse, (error) => {
+    console.error(error);
+    sendResponse(null);
+  });
   // Tells Chrome that the answer comes later
   return true;
 });

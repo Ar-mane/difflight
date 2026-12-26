@@ -1,6 +1,6 @@
 /* global refresh, savePendingSettings, showPreview, connectPreview, showColors, connectColors */
 /* global showOptions, connectOptions, showProfiles, connectProfiles */
-/* global findCurrentSite, showSites, connectSites */
+/* global findCurrentSite, showSites, connectSites, showGithubToken, connectGithubToken */
 /* exported showSettings, showEverything */
 
 function showSettings() {
@@ -13,6 +13,7 @@ async function showEverything() {
   showSettings();
   showProfiles();
   await showSites();
+  await showGithubToken();
 }
 
 async function start() {
@@ -21,6 +22,7 @@ async function start() {
   connectOptions();
   connectProfiles();
   connectSites();
+  connectGithubToken();
   // The pop-up closes as soon as the user clicks elsewhere
   window.addEventListener('pagehide', savePendingSettings);
 

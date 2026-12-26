@@ -16,6 +16,9 @@ const page = {
   siteForm: query('#add-site'),
   siteInput: query('#site-address'),
   siteList: query('#sites'),
+  tokenForm: query('#github-token'),
+  tokenInput: query('#token'),
+  removeTokenButton: query('#remove-token'),
 
   palettes: query('#palettes'),
   colorsTab: query('[name=view][value=colors]'),

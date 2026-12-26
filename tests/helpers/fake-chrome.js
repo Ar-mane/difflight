@@ -11,16 +11,13 @@ function createEvent() {
   };
 }
 
-function createStorage(stored) {
-  return {
-    sync: {
-      get: async () => structuredClone(stored),
-      set: async (values) => void Object.assign(stored, structuredClone(values)),
-      remove: async (keys) => [keys].flat().forEach((key) => delete stored[key]),
-      onChanged: createEvent(),
-    },
-  };
-}
+const createStorageArea = (stored) => ({
+  get: async () => structuredClone(stored),
+  set: async (values) => void Object.assign(stored, structuredClone(values)),
+  remove: async (keys) => [keys].flat().forEach((key) => delete stored[key]),
+  setAccessLevel: async () => {},
+  onChanged: createEvent(),
+});
 
 function createPermissions(allowedPatterns) {
   return {
@@ -59,11 +56,16 @@ function createScripting(tabs, registeredScripts) {
 }
 
 /** The parts of Chrome's API that Difflight uses, kept in memory. */
-export function createFakeChrome({ stored = {}, allowedPatterns = [], tabs = [] } = {}) {
+export function createFakeChrome({
+  stored = {},
+  local = {},
+  allowedPatterns = [],
+  tabs = [],
+} = {}) {
   const allowed = new Set(allowedPatterns);
   const registeredScripts = [];
   const chrome = {
-    storage: createStorage(stored),
+    storage: { sync: createStorageArea(stored), local: createStorageArea(local) },
     permissions: createPermissions(allowed),
     scripting: createScripting(tabs, registeredScripts),
     tabs: {
@@ -84,5 +86,5 @@ export function createFakeChrome({ stored = {}, allowedPatterns = [], tabs = [] 
       sendMessage: async () => '<svg></svg>',
     },
   };
-  return { chrome, stored, allowed, tabs, registeredScripts };
+  return { chrome, stored, local, allowed, tabs, registeredScripts };
 }
