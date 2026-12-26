@@ -24,4 +24,4 @@ Raccourci : sur une page GitLab, l'icône Difflight ouvre les réglages avec l'a
 
 ## Développer
 
-`node test.js` teste la recherche du texte nouveau, la lecture du lien et le contrôle des profils importés.
+Voir `CONTRIBUTING.md` à la racine du projet : organisation du code, règles et commandes. `pnpm check` lance toutes les vérifications.

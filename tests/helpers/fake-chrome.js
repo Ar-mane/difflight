@@ -1,0 +1,81 @@
+import { setImmediate as nextTurn } from 'node:timers/promises';
+
+/** Lets the extension finish what an event started. */
+export const settle = () => nextTurn();
+
+function createEvent() {
+  const listeners = [];
+  return {
+    addListener: (listener) => listeners.push(listener),
+    emit: (...details) => listeners.forEach((listener) => listener(...details)),
+  };
+}
+
+function createStorage(stored) {
+  return {
+    sync: {
+      get: async () => structuredClone(stored),
+      set: async (values) => void Object.assign(stored, structuredClone(values)),
+      remove: async (keys) => [keys].flat().forEach((key) => delete stored[key]),
+      onChanged: createEvent(),
+    },
+  };
+}
+
+function createPermissions(allowedPatterns) {
+  return {
+    contains: async ({ origins }) => origins.every((origin) => allowedPatterns.has(origin)),
+    request: async ({ origins }) => {
+      origins.forEach((origin) => allowedPatterns.add(origin));
+      return true;
+    },
+    remove: async ({ origins }) => origins.forEach((origin) => allowedPatterns.delete(origin)),
+    onAdded: createEvent(),
+    onRemoved: createEvent(),
+  };
+}
+
+function createScripting(tabs, registeredScripts) {
+  return {
+    getRegisteredContentScripts: async () => [...registeredScripts],
+    unregisterContentScripts: async () => void registeredScripts.splice(0),
+    registerContentScripts: async (scripts) => {
+      if (registeredScripts.length > 0) {
+        throw new Error('Duplicate script ID');
+      }
+      registeredScripts.push(...structuredClone(scripts));
+    },
+    executeScript: async ({ target, files }) => {
+      const tab = tabs.find(({ id }) => id === target.tabId);
+      if (tab.isErrorPage) {
+        throw new Error('Cannot access this page');
+      }
+      const wasRunning = Boolean(tab.isRunning);
+      tab.isRunning ||= Boolean(files);
+      return [{ result: wasRunning }];
+    },
+  };
+}
+
+/** The parts of Chrome's API that Difflight uses, kept in memory. */
+export function createFakeChrome({ stored = {}, allowedPatterns = [], tabs = [] } = {}) {
+  const allowed = new Set(allowedPatterns);
+  const registeredScripts = [];
+  const openedPages = [];
+  const chrome = {
+    storage: createStorage(stored),
+    permissions: createPermissions(allowed),
+    scripting: createScripting(tabs, registeredScripts),
+    tabs: {
+      query: async () => tabs,
+      create: ({ url }) => openedPages.push(url),
+    },
+    action: { onClicked: createEvent() },
+    runtime: {
+      getURL: (path) => `chrome-extension://difflight/${path}`,
+      openOptionsPage: () => openedPages.push('options'),
+      onInstalled: createEvent(),
+    },
+  };
+  return { chrome, stored, allowed, tabs, registeredScripts, openedPages };
+}

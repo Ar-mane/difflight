@@ -1,47 +1,106 @@
-importScripts('shared.js');
+/* global DEFAULT_SETTINGS, DEFAULT_PROFILE_NAME, cleanSettings, profileKey, loadState */
+/* global toSite, sitePattern, hasSiteAccess */
 
-const SCRIPT = { id: 'diff', js: ['shared.js', 'diff.js'], runAt: 'document_start' };
+importScripts('shared/settings.js', 'shared/sites.js');
 
-async function register() {
-  const { sites } = await load();
-  const matches = [];
-  for (const site of sites) if (await allowed(site)) matches.push(`${site}/*`);
-  if ((await chrome.scripting.getRegisteredContentScripts({ ids: [SCRIPT.id] })).length) {
-    await chrome.scripting.unregisterContentScripts({ ids: [SCRIPT.id] });
-  }
-  if (!matches.length) return;
-  await chrome.scripting.registerContentScripts([{ ...SCRIPT, matches }]);
-  // pages already open: no reload needed
-  for (const tab of await chrome.tabs.query({ url: matches })) {
-    const target = { tabId: tab.id };
-    try {
-      const [{ result }] = await chrome.scripting.executeScript({ target, func: () => !!globalThis.difflight });
-      if (!result) await chrome.scripting.executeScript({ target, files: SCRIPT.js });
-    } catch { /* a sleeping or error page: it gets the script when it loads */ }
+const OPTIONS_PAGE = 'options/options.html';
+const CONTENT_SCRIPT_ID = 'diff';
+
+// They share one scope, so a file comes after the ones it uses
+const CONTENT_SCRIPT_FILES = [
+  'shared/settings.js',
+  'shared/gitlab-selectors.js',
+  'shared/diff-css.js',
+  'content/changed-part.js',
+  'content/change-blocks.js',
+  'content/changed-text.js',
+  'content/main.js',
+];
+
+async function findAllowedPatterns() {
+  const { sites } = await loadState();
+  const access = await Promise.all(sites.map(hasSiteAccess));
+  return sites.filter((_, index) => access[index]).map(sitePattern);
+}
+
+async function unregisterContentScript() {
+  const filter = { ids: [CONTENT_SCRIPT_ID] };
+  const registered = await chrome.scripting.getRegisteredContentScripts(filter);
+  if (registered.length > 0) {
+    await chrome.scripting.unregisterContentScripts(filter);
   }
 }
 
-// one at a time: permission and storage events come together
-let queue = Promise.resolve();
-const update = () => (queue = queue.then(register).catch(console.error));
+async function startInOpenTab(tabId) {
+  const target = { tabId };
+  try {
+    const [{ result: isRunning }] = await chrome.scripting.executeScript({
+      target,
+      func: () => Boolean(globalThis.difflight),
+    });
+    if (!isRunning) {
+      await chrome.scripting.executeScript({ target, files: CONTENT_SCRIPT_FILES });
+    }
+  } catch {
+    // A sleeping or error page: it gets the script when it loads
+  }
+}
 
-chrome.permissions.onAdded.addListener(update);
-chrome.permissions.onRemoved.addListener(update);
-chrome.storage.sync.onChanged.addListener((changes) => { if (changes.sites) update(); });
+async function updateContentScript() {
+  const matches = await findAllowedPatterns();
+  await unregisterContentScript();
+  if (matches.length === 0) {
+    return;
+  }
+  await chrome.scripting.registerContentScripts([
+    { id: CONTENT_SCRIPT_ID, js: CONTENT_SCRIPT_FILES, matches, runAt: 'document_start' },
+  ]);
+  for (const tab of await chrome.tabs.query({ url: matches })) {
+    await startInOpenTab(tab.id);
+  }
+}
 
-// The click gives access to the current tab's address: offer it in the settings
-chrome.action.onClicked.addListener(async (tab) => {
-  const site = siteOf(tab.url ?? '');
-  chrome.tabs.create({ url: `options.html${site ? `?site=${encodeURIComponent(site)}` : ''}` });
+// Permission and storage events come together: handle them one at a time
+let updateQueue = Promise.resolve();
+function queueUpdate() {
+  updateQueue = updateQueue.then(updateContentScript).catch(console.error);
+  return updateQueue;
+}
+
+// Version 2.0 had one address and no profile: its settings were at the top level
+async function migrateFromVersion2() {
+  const { url, ...oldSettings } = await chrome.storage.sync.get(null);
+  if (!url) {
+    return;
+  }
+  await chrome.storage.sync.set({
+    sites: [url],
+    [profileKey(DEFAULT_PROFILE_NAME)]: cleanSettings(oldSettings),
+  });
+  await chrome.storage.sync.remove(['url', ...Object.keys(DEFAULT_SETTINGS)]);
+}
+
+chrome.permissions.onAdded.addListener(queueUpdate);
+chrome.permissions.onRemoved.addListener(queueUpdate);
+chrome.storage.sync.onChanged.addListener((changes) => {
+  if (changes.sites) {
+    queueUpdate();
+  }
 });
 
-// Chrome drops registered content scripts on every update
+// The click gives access to the current tab's address: offer it in the settings
+chrome.action.onClicked.addListener((tab) => {
+  const site = toSite(tab.url ?? '');
+  const query = site ? `?site=${encodeURIComponent(site)}` : '';
+  chrome.tabs.create({ url: chrome.runtime.getURL(`${OPTIONS_PAGE}${query}`) });
+});
+
 chrome.runtime.onInstalled.addListener(async () => {
-  const { url, ...old } = await chrome.storage.sync.get(null);
-  if (url) { // version 2.0 had one address and no profile
-    await chrome.storage.sync.set({ sites: [url], [`profile:${DEFAULT_PROFILE}`]: clean(old) });
-    await chrome.storage.sync.remove(['url', ...Object.keys(DEFAULTS)]);
+  await migrateFromVersion2();
+  // Chrome drops registered content scripts on every update
+  await queueUpdate();
+  const { sites } = await loadState();
+  if (sites.length === 0) {
+    chrome.runtime.openOptionsPage();
   }
-  await update();
-  if (!(await load()).sites.length) chrome.runtime.openOptionsPage();
 });

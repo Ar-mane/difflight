@@ -1,0 +1,4 @@
+# Published store texts and docs keep their own layout
+store/
+*.md
+pnpm-lock.yaml
