@@ -24,12 +24,12 @@ GitLab colore toute la ligne et marque à peine le mot modifié. Difflight pâli
 • Les mots modifiés ressortent, en ajout comme en suppression.
 • Les phrases et lignes nouvelles sont marquées, même quand GitLab ne le fait pas.
 • Vue côte à côte et vue inline.
-• Six palettes, et chaque couleur se règle, avec un aperçu en direct.
-• Des profils à enregistrer, à exporter et à importer pour partager les mêmes réglages en équipe.
+• Six palettes, et chaque couleur se règle d'un clic dans l'aperçu.
+• Des profils à enregistrer, à copier et à importer pour partager les mêmes réglages en équipe.
 • Plusieurs GitLab : gitlab.com ou hébergé par ton entreprise.
 • Gras, soulignement, taille du code, code d'une seule couleur.
 
-Pour commencer : colle un lien de ton GitLab, clique sur Ajouter, accepte la demande de Chrome.
+Pour commencer : ouvre ton GitLab, clique sur l'icône Difflight puis sur Activer, accepte la demande de Chrome.
 
 Aucune donnée n'est collectée ni envoyée. L'extension n'a accès qu'aux GitLab que tu ajoutes.
 
@@ -62,7 +62,7 @@ Rendre les changements plus visibles dans les diffs GitLab, avec des couleurs ch
 `activeTab`
 
 ```text
-Quand l'utilisateur clique sur l'icône, l'extension lit l'adresse de l'onglet ouvert pour préremplir l'adresse de son GitLab dans les réglages.
+Quand l'utilisateur clique sur l'icône, l'extension lit l'adresse de l'onglet ouvert pour proposer de s'activer sur ce GitLab.
 ```
 
 `scripting`
@@ -80,7 +80,7 @@ Enregistre les adresses GitLab, les couleurs et les profils de l'utilisateur.
 Accès aux sites (`optional_host_permissions`)
 
 ```text
-GitLab peut être hébergé à n'importe quelle adresse : elle n'est pas connue d'avance. L'accès est facultatif. L'extension n'en a aucun à l'installation ; elle demande seulement l'adresse saisie par l'utilisateur, au moment où il clique sur Ajouter, et la rend quand il la retire.
+GitLab peut être hébergé à n'importe quelle adresse : elle n'est pas connue d'avance. L'accès est facultatif. L'extension n'en a aucun à l'installation ; elle demande seulement l'adresse du GitLab choisi par l'utilisateur, au moment où il clique sur Activer ou Ajouter, et la rend quand il la retire.
 ```
 
 **Code distant** : Non.
@@ -98,9 +98,9 @@ GitLab peut être hébergé à n'importe quelle adresse : elle n'est pas connue 
 
 ```text
 Aucun compte n'est nécessaire.
-1. Ouvrir les réglages (ils s'ouvrent à l'installation).
-2. Coller https://gitlab.com et cliquer sur Ajouter, puis accepter la demande de Chrome.
-3. Ouvrir https://gitlab.com/gitlab-org/cli/-/merge_requests/4698/diffs : les changements sont colorés.
+1. Ouvrir https://gitlab.com/gitlab-org/cli/-/merge_requests/4698/diffs
+2. Cliquer sur l'icône Difflight, puis sur Activer, et accepter la demande de Chrome.
+3. Les changements sont colorés.
 ```
 
 ## Mettre à jour plus tard

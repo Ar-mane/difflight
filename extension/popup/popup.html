@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Difflight for GitLab</title>
+    <link rel="stylesheet" href="popup.css" />
+    <style id="diff-style"></style>
+  </head>
+  <body>
+    <aside class="stage">
+      <header class="brand">
+        <img src="../icons/icon.svg" alt="" width="30" height="30" />
+        <h1>Difflight</h1>
+        <label class="power">
+          <span>Colorer les diffs</span>
+          <input type="checkbox" role="switch" data-setting="enabled" />
+        </label>
+      </header>
+
+      <section class="current-site" id="current-site" aria-label="Site ouvert">
+        <div>
+          <strong id="current-site-name"></strong>
+          <span id="current-site-hint"></span>
+        </div>
+        <button type="button" class="primary" id="activate">Activer</button>
+      </section>
+
+      <section class="preview" id="preview" aria-label="Aperçu">
+        <table class="rd-text-view-root">
+          <caption>
+            panier.js
+          </caption>
+          <tr class="rd-hunk-lines">
+            <td>7</td>
+            <td class="rd-line-content">
+              <pre class="rd-line-text"><span class="keyword">function</span> total(items) {</pre>
+            </td>
+          </tr>
+          <tr class="rd-hunk-lines">
+            <td data-change="removed">8</td>
+            <td class="rd-line-content" data-change="removed">
+              <pre
+                class="rd-line-text"
+              >  <span class="keyword">const</span> tax = <span class="idiff deletion"><span class="number">0.2</span></span>;</pre>
+            </td>
+          </tr>
+          <tr class="rd-hunk-lines">
+            <td data-change="removed">9</td>
+            <td class="rd-line-content" data-change="removed">
+              <pre class="rd-line-text">  console.log(items);</pre>
+            </td>
+          </tr>
+          <tr class="rd-hunk-lines">
+            <td data-change="removed">10</td>
+            <td class="rd-line-content" data-change="removed">
+              <pre class="rd-line-text">  <span class="keyword">return</span> sum(items);</pre>
+            </td>
+          </tr>
+          <tr class="rd-hunk-lines">
+            <td data-change="added">8</td>
+            <td class="rd-line-content" data-change="added">
+              <pre
+                class="rd-line-text"
+              >  <span class="keyword">const</span> tax = <span class="idiff addition">taxOf(country)</span>;</pre>
+            </td>
+          </tr>
+          <tr class="rd-hunk-lines">
+            <td data-change="added">9</td>
+            <td class="rd-line-content" data-change="added">
+              <pre
+                class="rd-line-text"
+              >  <span class="keyword">return</span> sum(items) * (<span class="number">1</span> + tax);</pre>
+            </td>
+          </tr>
+          <tr class="rd-hunk-lines">
+            <td>10</td>
+            <td class="rd-line-content"><pre class="rd-line-text">}</pre></td>
+          </tr>
+        </table>
+        <table class="rd-text-view-root">
+          <caption>
+            taxes.js, nouveau fichier
+          </caption>
+          <tr class="rd-hunk-lines">
+            <td data-change="added">1</td>
+            <td class="rd-line-content" data-change="added">
+              <pre
+                class="rd-line-text"
+              ><span class="keyword">const</span> FRANCE = <span class="number">0.2</span>;</pre>
+            </td>
+          </tr>
+        </table>
+      </section>
+      <p class="hint">Clique sur une couleur de l'aperçu pour la régler.</p>
+    </aside>
+
+    <main>
+      <nav role="radiogroup" aria-label="Réglages">
+        <label><input type="radio" name="view" value="colors" checked />Couleurs</label>
+        <label><input type="radio" name="view" value="options" />Options</label>
+        <label><input type="radio" name="view" value="profiles" />Profils</label>
+        <label><input type="radio" name="view" value="sites" />Sites</label>
+      </nav>
+
+      <section class="view" data-view="colors" aria-label="Couleurs">
+        <div class="palettes" id="palettes" role="group" aria-label="Palettes"></div>
+
+        <div class="changes" role="radiogroup" aria-label="Couleur à régler">
+          <div class="change">
+            <h2>Ajouté</h2>
+            <label><input type="radio" name="color" value="addedBg" checked />Fond</label>
+            <label><input type="radio" name="color" value="addedFg" />Texte</label>
+            <label><input type="radio" name="color" value="addedLine" />Ligne</label>
+          </div>
+          <div class="change">
+            <h2>Supprimé</h2>
+            <label><input type="radio" name="color" value="removedBg" />Fond</label>
+            <label><input type="radio" name="color" value="removedFg" />Texte</label>
+            <label><input type="radio" name="color" value="removedLine" />Ligne</label>
+          </div>
+        </div>
+
+        <div class="editor" id="editor">
+          <div class="editor-head">
+            <label class="hex">
+              Code
+              <input type="text" id="hex" maxlength="7" autocomplete="off" spellcheck="false" />
+            </label>
+            <span class="contrast" id="contrast"></span>
+          </div>
+          <label class="slider hue">Teinte <input type="range" id="hue" min="0" max="360" /></label>
+          <label class="slider saturation">
+            Saturation <input type="range" id="saturation" min="0" max="100" />
+          </label>
+          <label class="slider lightness">
+            Clarté <input type="range" id="lightness" min="0" max="100" />
+          </label>
+          <label class="slider intensity" data-line="addedLine">
+            Intensité
+            <input type="range" data-setting="addedLineOpacity" min="0" max="50" />
+            <output></output>
+          </label>
+          <label class="slider intensity" data-line="removedLine">
+            Intensité
+            <input type="range" data-setting="removedLineOpacity" min="0" max="50" />
+            <output></output>
+          </label>
+        </div>
+      </section>
+
+      <section class="view" data-view="options" aria-label="Options">
+        <h2>Ce que Difflight marque</h2>
+        <label class="option">
+          <span>Texte ajouté<small>Phrases et lignes que GitLab ne marque pas</small></span>
+          <input type="checkbox" role="switch" data-setting="markAdded" />
+        </label>
+        <label class="option">
+          <span>Texte supprimé<small>La même chose, côté suppression</small></span>
+          <input type="checkbox" role="switch" data-setting="markRemoved" />
+        </label>
+        <label class="option">
+          <span>Fichiers entiers<small>Entièrement nouveaux ou supprimés</small></span>
+          <input type="checkbox" role="switch" data-setting="markWholeFiles" />
+        </label>
+        <h2>Apparence</h2>
+        <label class="option">
+          <span>Mots modifiés en gras</span>
+          <input type="checkbox" role="switch" data-setting="bold" />
+        </label>
+        <label class="option">
+          <span>Changements soulignés</span>
+          <input type="checkbox" role="switch" data-setting="underline" />
+        </label>
+        <label class="option">
+          <span>Code d'une seule couleur</span>
+          <input type="checkbox" role="switch" data-setting="plainText" />
+        </label>
+        <label class="slider">
+          Taille du code
+          <input type="range" data-setting="zoom" min="80" max="160" step="5" />
+          <output></output>
+        </label>
+        <button type="button" id="reset">Remettre ce profil par défaut</button>
+      </section>
+
+      <section class="view" data-view="profiles" aria-label="Profils">
+        <h2>Profil utilisé</h2>
+        <ul id="profiles"></ul>
+        <form id="save-as">
+          <input
+            type="text"
+            id="profile-name"
+            aria-label="Nom du nouveau profil"
+            placeholder="Nom du nouveau profil"
+            maxlength="40"
+            autocomplete="off"
+            required
+          />
+          <button>Enregistrer une copie</button>
+        </form>
+        <h2>Partager avec l'équipe</h2>
+        <p>Copie le profil utilisé, puis envoie-le. L'autre personne le colle ici.</p>
+        <button type="button" id="copy">Copier le profil</button>
+        <form id="import">
+          <textarea
+            id="profile-code"
+            rows="3"
+            aria-label="Profil reçu"
+            placeholder="Colle ici un profil reçu"
+            spellcheck="false"
+            required
+          ></textarea>
+          <button>Importer</button>
+        </form>
+      </section>
+
+      <section class="view" data-view="sites" aria-label="Sites">
+        <h2>Tes GitLab</h2>
+        <form id="add-site">
+          <input
+            type="text"
+            id="site-address"
+            aria-label="Lien de ton GitLab"
+            placeholder="Lien de ton GitLab ou d'une merge request"
+            autocomplete="off"
+            spellcheck="false"
+            required
+          />
+          <button class="primary">Ajouter</button>
+        </form>
+        <ul id="sites"></ul>
+        <p>Difflight ne lit que les sites de cette liste, et n'envoie rien.</p>
+      </section>
+
+      <p class="status" id="status" role="status">Tout s'enregistre tout seul.</p>
+    </main>
+
+    <dialog id="confirm" aria-labelledby="confirm-question">
+      <form method="dialog">
+        <p id="confirm-question"></p>
+        <button value="cancel">Annuler</button>
+        <button value="confirm" class="primary" id="confirm-action"></button>
+      </form>
+    </dialog>
+
+    <script src="../shared/settings.js"></script>
+    <script src="../shared/sites.js"></script>
+    <script src="../shared/gitlab-selectors.js"></script>
+    <script src="../shared/diff-css.js"></script>
+    <script src="../content/changed-part.js"></script>
+    <script src="../content/change-blocks.js"></script>
+    <script src="../content/changed-text.js"></script>
+    <script src="../content/paint-diff.js"></script>
+    <script src="color.js"></script>
+    <script src="palettes.js"></script>
+    <script src="page.js"></script>
+    <script src="state.js"></script>
+    <script src="preview.js"></script>
+    <script src="color-view.js"></script>
+    <script src="option-view.js"></script>
+    <script src="profile-view.js"></script>
+    <script src="site-view.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

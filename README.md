@@ -11,11 +11,13 @@ GitLab colours the whole line and barely marks the words that changed. Difflight
 - Brings out the changed words, both added and removed.
 - Marks new text even where GitLab marks nothing, such as a sentence added to a paragraph.
 - Works in side-by-side and inline views.
-- Offers six palettes, and lets you change every colour with a live preview.
-- Saves your settings as profiles that you can export and share with your team.
+- Offers six palettes, and lets you change every colour: click it in the live preview.
+- Saves your settings as profiles that you can copy and send to your team.
 - Works with gitlab.com and self-hosted GitLab.
 
-The settings page is in French for now.
+![The Difflight pop-up: a live diff preview on the left, colour settings on the right](store/images/popup.png)
+
+The pop-up is in French for now.
 
 ## Install from source
 
@@ -24,9 +26,9 @@ You need Chrome 123 or later. There is nothing to build.
 1. Download this repository and keep the folder: Chrome reads the extension from it.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the `extension` folder.
-4. In the page that opens, paste a link to your GitLab, click **Ajouter** (Add) and accept Chrome's request.
+4. Open your GitLab, click the Difflight icon, then **Activer** (Turn on), and accept Chrome's request.
 
-Shortcut: on a GitLab page, click the Difflight icon to open the settings with the address already filled in.
+You can also paste a link to your GitLab in the **Sites** tab of the pop-up.
 
 ## Privacy
 

@@ -14,7 +14,7 @@ Ces réglages sont enregistrés dans le stockage de Chrome (`chrome.storage.sync
 ## Ce que l'extension lit
 
 - Sur les GitLab que tu as autorisés, elle lit le texte des diffs affichés pour trouver ce qui a changé. Ce texte reste dans la page : il n'est ni enregistré ni envoyé.
-- Quand tu cliques sur son icône, elle lit l'adresse de l'onglet ouvert pour la proposer dans les réglages.
+- Quand tu cliques sur son icône, elle lit l'adresse de l'onglet ouvert pour proposer de s'activer sur ce site.
 
 ## Supprimer tes données
 

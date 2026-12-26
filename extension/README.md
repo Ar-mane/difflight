@@ -7,15 +7,15 @@ Extension Chrome : fait ressortir le texte ajouté et supprimé dans les diffs G
 1. Dézipper dans un dossier à garder (Chrome lit les fichiers à cet endroit).
 2. Ouvrir `chrome://extensions` et activer le **Mode développeur**.
 3. **Charger l'extension non empaquetée**, choisir le dossier dézippé.
-4. Dans la page qui s'ouvre, coller un lien de son GitLab, cliquer sur **Ajouter**, accepter la demande de Chrome.
+4. Ouvrir son GitLab, cliquer sur l'icône Difflight, puis sur **Activer**, et accepter la demande de Chrome.
 
-Raccourci : sur une page GitLab, l'icône Difflight ouvre les réglages avec l'adresse déjà remplie.
+L'onglet **Sites** permet aussi de coller un lien de son GitLab.
 
 ## Profils
 
 - Chaque changement est enregistré dans le profil choisi.
-- **Enregistrer comme nouveau profil** garde une copie des réglages sous un autre nom.
-- **Exporter** et **Importer** partagent un profil avec l'équipe.
+- **Enregistrer une copie** garde les réglages sous un autre nom.
+- **Copier le profil** et **Importer** partagent un profil avec l'équipe. Pour un fichier exporté par une ancienne version, coller son contenu.
 
 ## Limites
 

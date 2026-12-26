@@ -4,7 +4,7 @@ Difflight is a Chrome extension in plain JavaScript: no build step, no runtime d
 
 ## How it works
 
-1. The user adds a GitLab site in the settings page and accepts Chrome's permission request.
+1. The user adds a GitLab site in the pop-up and accepts Chrome's permission request.
 2. `background.js` asks Chrome to run the content script on that site.
 3. On a diff page, `content/main.js` does two things:
    - it **recolours** the lines and words that GitLab already marks, with CSS;
@@ -23,17 +23,23 @@ Difflight is a Chrome extension in plain JavaScript: no build step, no runtime d
 | `extension/content/changed-part.js` | Compares two lines of text |
 | `extension/content/change-blocks.js` | Groups the changed lines of a file |
 | `extension/content/changed-text.js` | Finds the text to highlight in the page |
+| `extension/content/paint-diff.js` | Applies the settings to the diff of a page |
 | `extension/content/main.js` | Starts, then follows page and settings changes |
-| `extension/options/` | The settings page |
+| `extension/popup/state.js` | What the pop-up shows, and saving it |
+| `extension/popup/page.js` | The elements of the pop-up, its messages and questions |
+| `extension/popup/*-view.js` | One tab of the pop-up each |
+| `extension/popup/preview.js` | The preview, painted by the same code as GitLab pages |
+| `extension/popup/color.js` | Colour conversions and contrast |
+| `extension/popup/popup.js` | Starts the pop-up |
 | `tests/` | Tests, outside `extension/` so that they are never shipped |
 | `tests/helpers/` | Loads the scripts as Chrome does, with a fake Chrome and small GitLab pages |
 
 ## Common changes
 
 - **A GitLab update broke the colours**: fix `gitlab-selectors.js`, then update `tests/helpers/gitlab-pages.js` to match.
-- **Add a setting**: add its default in `settings.js` (and its limits if it is a number), then an `<input>` with the same `name` in `options.html`. Saving and import then work without more code.
-- **Add a palette**: add it to `options/presets.js`.
-- **Add a file**: list it in `CONTENT_SCRIPT_FILES` in `background.js` and/or in `options.html`, after the files it uses.
+- **Add a setting**: add its default in `settings.js` (and its limits if it is a number), then an `<input>` with its name in `data-setting` in `popup.html`. Saving and import then work without more code.
+- **Add a palette**: add it to `popup/palettes.js`.
+- **Add a file**: list it in `CONTENT_SCRIPT_FILES` in `background.js` and/or in `popup.html`, after the files it uses.
 
 ## Commands
 
@@ -57,6 +63,14 @@ ESLint checks the rules marked with ✓, and Prettier handles the layout.
 6. **Comments say why**, not what. If a comment explains what the code does, look for a better name first.
 7. **`const` first, `===` always, braces always** ✓
 8. **No clever shortcuts**: no nested ternary ✓, no assignment inside a condition or a call.
+
+### What a pop-up cannot do
+
+Chrome closes the pop-up when it loses focus, which its own windows can cause. So in `popup/`:
+
+- save the site before asking for its permission;
+- use `askConfirmation`, not `confirm()`;
+- do not use file or colour inputs: profiles are copied and pasted, and colours have their own editor.
 
 ### Why there is no `import`
 

@@ -13,6 +13,5 @@
   "permissions": ["activeTab", "scripting", "storage"],
   "optional_host_permissions": ["https://*/*", "http://*/*"],
   "background": { "service_worker": "background.js" },
-  "options_ui": { "page": "options/options.html", "open_in_tab": true },
-  "action": { "default_title": "Difflight : réglages" }
+  "action": { "default_title": "Difflight", "default_popup": "popup/popup.html" }
 }

@@ -64,15 +64,15 @@ test('moves the settings of version 2.0 into a profile', async () => {
   assert.deepEqual(Object.keys(stored).sort(), ['profile:Par défaut', 'sites']);
 });
 
-test('opens the settings after the install only when there is no site', async () => {
-  assert.deepEqual((await install()).openedPages, ['options']);
-  assert.deepEqual((await install({ stored: { sites: ['https://a.test'] } })).openedPages, []);
-});
-
-test('offers the site of the current tab when the icon is clicked', () => {
-  const { chrome, openedPages } = startBackground();
-  chrome.action.onClicked.emit({ url: 'https://gitlab.test/a/b' });
-  chrome.action.onClicked.emit({ url: 'chrome://extensions' });
-  const optionsPage = 'chrome-extension://difflight/options/options.html';
-  assert.deepEqual(openedPages, [`${optionsPage}?site=https%3A%2F%2Fgitlab.test`, optionsPage]);
+test('opens the pop-up after the install only when there is no site', async () => {
+  const countPopups = async (stored) => {
+    const { chrome } = startBackground({ stored });
+    let popups = 0;
+    chrome.action.openPopup = async () => void popups++;
+    chrome.runtime.onInstalled.emit();
+    await settle();
+    return popups;
+  };
+  assert.equal(await countPopups({}), 1);
+  assert.equal(await countPopups({ sites: ['https://gitlab.test'] }), 0);
 });

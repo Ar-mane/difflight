@@ -61,21 +61,13 @@ function createScripting(tabs, registeredScripts) {
 export function createFakeChrome({ stored = {}, allowedPatterns = [], tabs = [] } = {}) {
   const allowed = new Set(allowedPatterns);
   const registeredScripts = [];
-  const openedPages = [];
   const chrome = {
     storage: createStorage(stored),
     permissions: createPermissions(allowed),
     scripting: createScripting(tabs, registeredScripts),
-    tabs: {
-      query: async () => tabs,
-      create: ({ url }) => openedPages.push(url),
-    },
-    action: { onClicked: createEvent() },
-    runtime: {
-      getURL: (path) => `chrome-extension://difflight/${path}`,
-      openOptionsPage: () => openedPages.push('options'),
-      onInstalled: createEvent(),
-    },
+    tabs: { query: async () => tabs },
+    action: { openPopup: async () => {} },
+    runtime: { onInstalled: createEvent() },
   };
-  return { chrome, stored, allowed, tabs, registeredScripts, openedPages };
+  return { chrome, stored, allowed, tabs, registeredScripts };
 }

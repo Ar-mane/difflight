@@ -1,9 +1,9 @@
-/* exported COLOR_PRESETS */
+/* exported PALETTES */
 
 const GREEN = { addedBg: '#86e5a2', addedFg: '#03401b' };
 const ORANGE = { removedBg: '#ffd0a3', removedFg: '#7a2e00' };
 
-const COLOR_PRESETS = {
+const PALETTES = {
   'Vert vif': { ...GREEN, ...ORANGE },
   Violet: { addedBg: '#dccbff', addedFg: '#3b1a78', ...ORANGE },
   Turquoise: { addedBg: '#93e4de', addedFg: '#064340', ...ORANGE },

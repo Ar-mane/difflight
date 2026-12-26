@@ -1,9 +1,8 @@
 /* global DEFAULT_SETTINGS, DEFAULT_PROFILE_NAME, cleanSettings, profileKey, loadState */
-/* global toSite, sitePattern, hasSiteAccess */
+/* global sitePattern, hasSiteAccess */
 
 importScripts('shared/settings.js', 'shared/sites.js');
 
-const OPTIONS_PAGE = 'options/options.html';
 const CONTENT_SCRIPT_ID = 'diff';
 
 // They share one scope, so a file comes after the ones it uses
@@ -14,6 +13,7 @@ const CONTENT_SCRIPT_FILES = [
   'content/changed-part.js',
   'content/change-blocks.js',
   'content/changed-text.js',
+  'content/paint-diff.js',
   'content/main.js',
 ];
 
@@ -88,12 +88,13 @@ chrome.storage.sync.onChanged.addListener((changes) => {
   }
 });
 
-// The click gives access to the current tab's address: offer it in the settings
-chrome.action.onClicked.addListener((tab) => {
-  const site = toSite(tab.url ?? '');
-  const query = site ? `?site=${encodeURIComponent(site)}` : '';
-  chrome.tabs.create({ url: chrome.runtime.getURL(`${OPTIONS_PAGE}${query}`) });
-});
+async function openPopup() {
+  try {
+    await chrome.action.openPopup();
+  } catch {
+    // Older Chrome, or no window in front: the user clicks the icon instead
+  }
+}
 
 chrome.runtime.onInstalled.addListener(async () => {
   await migrateFromVersion2();
@@ -101,6 +102,6 @@ chrome.runtime.onInstalled.addListener(async () => {
   await queueUpdate();
   const { sites } = await loadState();
   if (sites.length === 0) {
-    chrome.runtime.openOptionsPage();
+    await openPopup();
   }
 });
