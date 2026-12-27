@@ -4,7 +4,7 @@ A Chrome extension that makes the real changes stand out in GitLab diffs, with i
 
 GitLab colours the whole line and barely marks the words that changed. Difflight fades the line and brings out the change, in the colours you choose.
 
-![The same diff in GitLab alone, then with Difflight: the changed words stand out in green and orange](store/images/1-avant-apres.png)
+![The same diff in GitLab alone, then with Difflight: the changed words stand out in green and orange](store/images/1-before-after.png)
 
 ## What it does
 
@@ -24,7 +24,7 @@ On a merge request, a pull request or a commit, click **Review mode** at the bot
 
 The files that rarely need a careful read wait at the end, in **Quick look**, where one click ticks them all: lock files, snapshots, generated or third-party code, files that only moved, and whitespace changes. A file with a comment, or where indentation matters, such as Python or YAML, stays with the others.
 
-![Review mode: the list of files on the left, the diff of one file on the right](store/images/review.png)
+![Review mode: the list of files on the left, and on the right the diff of one file, with a comment that suggests a change](store/images/review.png)
 
 | Key | Action |
 | --- | --- |
@@ -61,7 +61,7 @@ You can also paste a link to your GitLab, or `github.com`, in the **Sites** tab 
 
 ## Privacy
 
-Difflight collects nothing. It only talks to the sites you add: your GitLab, with your session, and GitHub's API, with your token if you gave one. That token stays in this browser, and web pages cannot read it. Difflight sends something only when you comment, edit or delete a comment, apply a suggestion, reply, resolve, approve or request changes. It only runs on the sites you add, and your settings stay in Chrome's storage, which Google syncs if you turned sync on. See the [privacy policy](store/PRIVACY.md) (in French).
+Difflight collects nothing. It only talks to the sites you add: your GitLab, with your session, and GitHub's API, with your token if you gave one. That token stays in this browser, and web pages cannot read it. Difflight sends something only when you comment, edit or delete a comment, apply a suggestion, reply, resolve, approve or request changes. It only runs on the sites you add, and your settings stay in Chrome's storage, which Google syncs if you turned sync on. See the [privacy policy](store/PRIVACY.md).
 
 ## Limits
 

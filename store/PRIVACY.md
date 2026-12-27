@@ -1,32 +1,46 @@
-# Politique de confidentialité de Difflight for GitLab
+# Privacy policy of Difflight
 
-Dernière mise à jour : 26 décembre 2026
+Last updated: 27 December 2026
 
-Difflight ne collecte, ne transmet et ne vend aucune donnée. L'extension ne contacte que les sites que tu ajoutes (ton GitLab, ou GitHub et son API), et ne contient ni publicité ni outil de mesure.
+The author of Difflight receives no data from you, and sells none. The extension only talks to the sites you add: your GitLab, or GitHub and its API. It has no ads and no tracking.
 
-## Ce que l'extension enregistre
+## What the extension saves
 
-- les adresses des GitLab que tu ajoutes ;
-- tes profils : couleurs et options ;
-- les fichiers marqués comme revus en mode review. Cette liste reste dans ce navigateur, dans le stockage du site, et n'est pas synchronisée ;
-- ton jeton GitHub, si tu en donnes un. Il reste dans ce navigateur (`chrome.storage.local`), n'est pas synchronisé, n'est envoyé qu'à l'API de GitHub, et les pages web ne peuvent pas le lire ;
-- la largeur choisie pour la liste des fichiers du mode review, gardée au même endroit.
+In Chrome's synced storage (`chrome.storage.sync`):
 
-Les adresses et les profils sont enregistrés dans le stockage de Chrome (`chrome.storage.sync`). Si la synchronisation de Chrome est active, Google les copie sur tes autres appareils, selon les règles de confidentialité de Google. L'auteur de l'extension n'y a pas accès.
+- the addresses of the sites you add;
+- your profiles: colours and options.
 
-## Ce que l'extension lit
+If you turned Chrome sync on, Google copies them to your other devices, under Google's own privacy rules. The author of the extension cannot see them.
 
-- Sur les GitLab que tu as autorisés, elle lit le texte des diffs affichés pour trouver ce qui a changé. Ce texte reste dans la page : il n'est ni enregistré ni envoyé.
-- Quand tu cliques sur son icône, elle lit l'adresse de l'onglet ouvert pour proposer de s'activer sur ce site.
+In this browser only (`chrome.storage.local`):
 
-## Ce que l'extension demande à GitLab et à GitHub
+- your GitHub token, if you give one. It is only sent to GitHub's API, and web pages cannot read it.
 
-En mode review, elle demande au site ouvert les fichiers modifiés et les commentaires, et à GitLab si tu peux approuver. Sur GitLab, elle utilise ta session. Quand tu envoies un commentaire ou une réponse, fermes une discussion, ou confirmes **Approve** ou **Request changes**, elle l'envoie à ton GitLab. Sur GitHub, elle ne fait que lire. Rien ne part ailleurs.
+In this browser only, in the storage of the GitLab or GitHub site where you use review mode. That site's own pages can read it:
 
-## Supprimer tes données
+- the files you marked as reviewed;
+- the comments you started and did not send;
+- the layout of the diff and the width of the file list.
 
-Retire un site, un profil ou le jeton depuis les réglages, ou désinstalle l'extension. La liste des fichiers revus s'efface avec les données du site GitLab dans Chrome.
+## What the extension reads
+
+- On the GitLab sites you allowed, it reads the text of the diffs on the page to find what changed. This text stays in the page: it is neither saved nor sent.
+- When you click its icon, it reads the address of the open tab, to offer to turn itself on for that site.
+
+## What the extension asks GitLab and GitHub
+
+In review mode, it asks the open site for the changed files and the comments, for the whole file when you show hidden lines, and asks GitLab whether you can approve. On GitLab, it uses your session. On GitHub, it uses your token if you gave one, and it only reads.
+
+It sends something to your GitLab only when you ask for it: to send, edit or delete a comment, reply, resolve or reopen a thread, apply a suggestion, approve or request changes.
+
+Comments can contain pictures, such as the photo of their author. Your browser loads them from the address that the site gives, as it does on the site itself.
+
+## Delete your data
+
+- Remove a site, a profile or the token in the pop-up, or uninstall the extension.
+- The reviewed files, the unsent comments and the layout go away when you clear the data of the GitLab or GitHub site in Chrome.
 
 ## Contact
 
-[À COMPLÉTER : adresse e-mail de contact]
+Ask a question at https://github.com/Ar-mane/difflight/issues. Everyone can read what you write there.

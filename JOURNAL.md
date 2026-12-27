@@ -4,25 +4,19 @@ What was done, in order, why, and where we stopped. Read "Where we are" first, a
 
 ## Where we are
 
-- **Branch**: `svelte-migration`, started from `own-review-screen`. Nothing is pushed, there is no remote yet, and nothing is merged into `main`.
-- **Committed**: everything up to step 21 below, on `svelte-migration`. Nothing is pushed.
-- The branch `own-review-screen` keeps the last version in plain JavaScript, and `refactor-and-popup` the old review mode, which restyled GitLab's page.
+- **Repository**: https://github.com/Ar-mane/difflight, public. Everything is on `main`, and only `main` is there.
+- The other branches are only on the author's computer. `svelte-migration` is merged. The branch `own-review-screen` keeps the last version in plain JavaScript, and `refactor-and-popup` the old review mode, which restyled GitLab's page.
 - **Tests**: `pnpm check` runs everything, and all pass.
 
 ### Next
 
-1. Let the user read the diff of step 18, then commit it.
-2. On GitHub: comment, reply, resolve, approve and request changes. It needs a token that can write.
-3. What the old review mode had and the new one does not have yet: pending reviews, attached files.
-4. Comments that are not on a line, the description of the change, and images. Group B of step 20 has the list.
-5. Before going public:
+1. Pending reviews: write several comments, then send them together. Today, each one is sent at once.
+2. Comments that are not on a line, the description of the change, images, and attached files.
+3. On GitHub: comment, reply, resolve, approve and request changes. It needs a token that can write.
+4. Run `pnpm check` on GitHub at every push.
+5. Before the Chrome Web Store:
    - choose a name: "Difflight for GitLab" is now too narrow;
-   - translate `store/FICHE-STORE.md` and `store/PRIVACY.md` from French to English, and tell about GitHub in the first one;
-   - replace the contact placeholder in `store/PRIVACY.md`;
-   - replace the old store images `3-couleurs.png` and `4-profils.png`;
-   - decide whether the email address in the commits may be public;
-   - choose the new version number: the manifest still says 3.1;
-   - merge into `main`, then push.
+   - choose the new version number: the manifest still says 3.1.
 
 ### Never tried
 
@@ -191,3 +185,9 @@ Next, group B: pending reviews, comments that are not on a line, the description
 
 - N opens the next file, B the previous one, and X marks the file as reviewed, then opens the next one. The user wants no other key, so J, K, V, S, + and - are gone, and so is the jump to the next open thread, which had no button.
 - Ctrl + Enter still sends a comment, and Escape still closes an empty box.
+
+### 22. The public page
+
+- Difflight went public on GitHub. The user chose to keep their email address in the commits.
+- The store texts are in English, and tell about GitHub, the unsent comments and the token. For questions, they point to the issues of the repository.
+- The pictures are new, with English titles. The merge request in the review mode pictures is invented, so no real person is in them. The diffs in the before and after pictures are real, from `gitlab-org/cli`.
