@@ -1,14 +1,9 @@
 import type { Review } from './review.svelte';
-import { changeZoom } from './zoom';
 
 const SHORTCUTS = new Map<string, (review: Review) => void>([
-  ['j', (review) => review.openNeighbour(1)],
-  ['k', (review) => review.openNeighbour(-1)],
-  ['v', (review) => review.finishFile()],
-  ['n', (review) => review.openNextThread()],
-  ['s', (review) => review.setLayout(review.layout === 'split' ? 'unified' : 'split')],
-  ['+', () => changeZoom(1)],
-  ['-', () => changeZoom(-1)],
+  ['n', (review) => review.openNeighbour(1)],
+  ['b', (review) => review.openNeighbour(-1)],
+  ['x', (review) => review.finishFile()],
 ]);
 
 function isTyping(event: KeyboardEvent): boolean {

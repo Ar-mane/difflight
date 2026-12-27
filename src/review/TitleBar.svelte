@@ -32,18 +32,14 @@
   </h1>
   <div class="group" role="group" aria-label="Layout of the diff">
     {#each LAYOUTS as { layout, label } (layout)}
-      <button
-        title="Change layout (S)"
-        aria-pressed={review.layout === layout}
-        onclick={() => review.setLayout(layout)}
-      >
+      <button aria-pressed={review.layout === layout} onclick={() => review.setLayout(layout)}>
         {label}
       </button>
     {/each}
   </div>
   <div class="zoom" role="group" aria-label="Code size">
     <button
-      title="Smaller code (−)"
+      title="Smaller code"
       aria-label="Smaller code"
       disabled={zoom <= NUMBER_LIMITS.zoom.min}
       onclick={() => changeZoom(-1)}
@@ -52,7 +48,7 @@
     </button>
     <button class="size" title="Back to the normal size" onclick={resetZoom}>{zoom}%</button>
     <button
-      title="Larger code (+)"
+      title="Larger code"
       aria-label="Larger code"
       disabled={zoom >= NUMBER_LIMITS.zoom.max}
       onclick={() => changeZoom(1)}
@@ -72,7 +68,7 @@
       class={['finish', { done: review.isOpenFileReviewed }]}
       onclick={() => review.finishFile()}
     >
-      {review.isOpenFileReviewed ? 'Mark as not reviewed' : 'Reviewed, next'}<kbd>V</kbd>
+      {review.isOpenFileReviewed ? 'Mark as not reviewed' : 'Reviewed, next'}<kbd>X</kbd>
     </button>
   {/if}
 </header>

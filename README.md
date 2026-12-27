@@ -28,11 +28,9 @@ The files that rarely need a careful read wait at the end, in **Quick look**, wh
 
 | Key | Action |
 | --- | --- |
-| `J` / `K` | Next or previous file |
-| `V` | Mark the file as reviewed and open the next one |
-| `N` | Next open thread |
-| `S` | Unified or side by side |
-| `+` / `-` | Larger or smaller code |
+| `N` | Next file |
+| `B` | Previous file |
+| `X` | Mark the file as reviewed and open the next one |
 
 | | GitLab | GitHub |
 | --- | --- | --- |

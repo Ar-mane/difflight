@@ -27,20 +27,12 @@
       .catch((reason) => (error = reason.message));
     isSending = false;
   }
-
-  function scrollWhenAsked(view: Element) {
-    if (review.threadToShow === thread.id) {
-      view.scrollIntoView({ block: 'start' });
-      review.threadToShow = '';
-    }
-  }
 </script>
 
 <!-- A resolved thread starts folded: its one line tells who spoke -->
 <details
   class={['thread', { resolved: thread.isResolved }]}
   open={!thread.isResolved || isReplying}
-  {@attach scrollWhenAsked}
 >
   <summary>{describeThread(thread)}</summary>
   {#each thread.comments as comment (comment.id)}

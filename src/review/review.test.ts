@@ -75,11 +75,14 @@ test('explains a file without text', async () => {
 
 test('moves with the keys, and remembers what was reviewed', async () => {
   const review = await openGitlab();
-  await review.press('v');
+  await review.press('x');
   expect(readCurrentFile(review)).toBe('src/new.js');
   expect(review.readText('.progress')).toMatch(/1 of 3 reviewed/);
-  await review.press('k');
+  await review.press('b');
   expect(readCurrentFile(review)).toBe('src/cart.js');
+  await review.press('n');
+  expect(readCurrentFile(review)).toBe('src/new.js');
+  await review.press('b');
   expect(review.readText('.finish')).toMatch(/not reviewed/);
   await review.click('.bar button', 'Leave');
   await clickReviewButton();
@@ -111,7 +114,7 @@ test('keeps the keys away from the page behind, but not what is typed', async ()
   await review.press('t');
   await review.click('.add');
   const event = new KeyboardEvent('keydown', {
-    key: 'j',
+    key: 'n',
     bubbles: true,
     composed: true,
     cancelable: true,
@@ -124,7 +127,7 @@ test('keeps the keys away from the page behind, but not what is typed', async ()
 
 test('puts the lines side by side', async () => {
   const review = await openGitlab();
-  await review.press('s');
+  await review.click('.bar button', 'Split');
   expect(
     review
       .findAll<HTMLTableRowElement>('tbody tr')
@@ -170,9 +173,9 @@ test('keeps a comment that was not sent, even in another file', async () => {
   await review.type('Long comment');
   await review.click('.composer .primary');
   expect(review.readText('.composer .error')).toMatch(/Not sent: Broken/);
-  await review.press('j');
+  await review.press('n');
   expect(review.has('textarea')).toBe(false);
-  await review.press('k');
+  await review.press('b');
   expect(review.find<HTMLTextAreaElement>('textarea').value).toBe('Long comment');
 });
 
@@ -187,7 +190,7 @@ test('replies to a thread and resolves it', async () => {
   expect(review.findSent('PUT', '/discussions/a1')[0]?.body).toEqual({ resolved: true });
 });
 
-test('counts only the open threads, and stops at each of them', async () => {
+test('counts only the open threads', async () => {
   const threads = [
     gitlabThread({ id: 'a1', html: 'first' }),
     gitlabThread({ id: 'b2', resolved: true, line: 1 }),
@@ -196,16 +199,6 @@ test('counts only the open threads, and stops at each of them', async () => {
   const review = await openGitlab({ threads });
   expect(review.readText('.threads')).toBe('2');
   expect(review.readText('.thread summary')).toMatch(/older version/);
-  const stops: string[] = [];
-  Element.prototype.scrollIntoView = function scrollIntoView() {
-    if (this.matches('.thread')) {
-      stops.push(this.querySelector('.content')?.textContent ?? '');
-    }
-  };
-  await review.press('n');
-  await review.press('n');
-  await review.press('n');
-  expect(stops).toEqual(['old', 'first', 'old']);
 });
 
 test('follows the colours of the profile', async () => {
@@ -231,7 +224,7 @@ test('asks to read again a file that changed since', async () => {
   const review = await openGitlab({
     'diffs?per_page=100&page=1': () => ({ body: [gitlabFile('cart.js', { diff })] }),
   });
-  await review.press('v');
+  await review.click('.finish');
   expect(review.readText('.progress')).toMatch(/1 of 1 reviewed/);
   await review.click('.bar button', 'Leave');
   diff = '@@ -1 +1 @@\n-one\n+three\n';

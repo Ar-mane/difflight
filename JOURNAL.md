@@ -5,7 +5,7 @@ What was done, in order, why, and where we stopped. Read "Where we are" first, a
 ## Where we are
 
 - **Branch**: `svelte-migration`, started from `own-review-screen`. Nothing is pushed, there is no remote yet, and nothing is merged into `main`.
-- **Committed**: everything up to step 20 below, on `svelte-migration`. Nothing is pushed.
+- **Committed**: everything up to step 21 below, on `svelte-migration`. Nothing is pushed.
 - The branch `own-review-screen` keeps the last version in plain JavaScript, and `refactor-and-popup` the old review mode, which restyled GitLab's page.
 - **Tests**: `pnpm check` runs everything, and all pass.
 
@@ -186,3 +186,8 @@ To know:
 - Tried on the test project, where one suggestion was applied (commit `638eea55`), and signed out on a public change of each site.
 
 Next, group B: pending reviews, comments that are not on a line, the description, images. Group C: writing on GitHub, only what changed since the last visit, search in all files, preview, names after @.
+
+### 21. Only three shortcuts
+
+- N opens the next file, B the previous one, and X marks the file as reviewed, then opens the next one. The user wants no other key, so J, K, V, S, + and - are gone, and so is the jump to the next open thread, which had no button.
+- Ctrl + Enter still sends a comment, and Escape still closes an empty box.

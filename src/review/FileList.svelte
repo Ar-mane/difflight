@@ -7,10 +7,9 @@
   let { review }: { review: Review } = $props();
 
   const SHORTCUTS = [
-    ['J', 'next'],
-    ['K', 'back'],
-    ['V', 'done'],
-    ['N', 'thread'],
+    ['N', 'next'],
+    ['B', 'previous'],
+    ['X', 'reviewed'],
   ];
 
   const tree = $derived(review.findTree());

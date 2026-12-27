@@ -47,11 +47,9 @@ export class Review {
   readonly texts = new SvelteMap<string, string[]>();
   /** Where the screen must go next. The part concerned clears it once it is there. */
   placeToFocus = $state('');
-  threadToShow = $state('');
 
   #threads = $state.raw<Thread[]>([]);
   #reviewedKeys = $state.raw(readReviewedKeys());
-  #lastThreadId = '';
   readonly #revealedHunks = new SvelteMap<string, Hunk[]>();
 
   // Apart from what is reviewed, so that ticking a file does not draw its diff again
@@ -157,19 +155,6 @@ export class Review {
     ]);
     if (nextFile && !file.isReviewed) {
       this.open(nextFile);
-    }
-  }
-
-  openNextThread() {
-    const openThreads = this.files.flatMap((file) =>
-      file.threads.filter(({ isResolved }) => !isResolved).map((thread) => ({ file, thread })),
-    );
-    const index = openThreads.findIndex(({ thread }) => thread.id === this.#lastThreadId);
-    const next = openThreads[(index + 1) % openThreads.length];
-    if (next) {
-      this.#lastThreadId = next.thread.id;
-      this.threadToShow = next.thread.id;
-      this.open(next.file);
     }
   }
 
