@@ -9,6 +9,7 @@ import '../review/global';
 
 // Both sites load a page bit by bit: wait a little to handle many changes at once
 const UPDATE_DELAY_MS = 300;
+const STYLE_CLASS = 'difflight-style';
 // Kept for the tab, so that a reload stays in the review
 const OPEN_REVIEW_KEY = 'difflight-review';
 
@@ -20,15 +21,32 @@ function leaveReview() {
   globalThis.difflightReview?.close();
 }
 
+function rememberReview(id: string) {
+  try {
+    sessionStorage.setItem(OPEN_REVIEW_KEY, id);
+  } catch {
+    // The storage of the site is full: a reload then closes the review
+  }
+}
+
 async function enterReview(): Promise<void> {
   const address = readChangeAddress(window.location);
   if (!address || openAddress === describeAddress(address)) {
     return;
   }
-  openAddress = describeAddress(address);
-  sessionStorage.setItem(OPEN_REVIEW_KEY, openAddress);
+  const wantedAddress = describeAddress(address);
+  openAddress = wantedAddress;
+  rememberReview(wantedAddress);
   await askBackground({ type: 'load-review' });
-  globalThis.difflightReview?.open({ address, onLeave: leaveReview });
+  if (openAddress !== wantedAddress) {
+    return;
+  }
+  if (globalThis.difflightReview) {
+    globalThis.difflightReview.open({ address, onLeave: leaveReview });
+  } else {
+    leaveReview();
+    button.textContent = 'Reload the page to review';
+  }
 }
 
 const button = document.createElement('button');
@@ -77,14 +95,26 @@ function answerPopup(message: unknown, _sender: unknown, sendResponse: (answer: 
 
 function addStyle(css = '') {
   const style = document.createElement('style');
+  style.className = STYLE_CLASS;
   style.textContent = css;
   document.documentElement.append(style);
   return style;
 }
 
+// Chrome cuts this script off when it updates or removes the extension
+const isCutOff = () => !browser.runtime?.id;
+
+// After an update, the new script takes over from the old one in the open tabs
+function removeOldParts() {
+  document
+    .querySelectorAll(`#difflight-review-button, difflight-review, .${STYLE_CLASS}`)
+    .forEach((part) => part.remove());
+}
+
 async function start() {
   let { settings } = await loadState();
   let timer: ReturnType<typeof setTimeout> | undefined;
+  removeOldParts();
   addStyle(designCss);
   const diffStyle = addStyle();
 
@@ -95,13 +125,19 @@ async function start() {
   const scheduleUpdate = () => {
     timer ??= setTimeout(() => {
       timer = undefined;
+      if (isCutOff()) {
+        observer.disconnect();
+        return;
+      }
       highlightChangedText(settings);
       updatePage(settings);
     }, UPDATE_DELAY_MS);
   };
 
+  const observer = new MutationObserver(scheduleUpdate);
+
   showSettings();
-  new MutationObserver(scheduleUpdate).observe(document, { childList: true, subtree: true });
+  observer.observe(document, { childList: true, subtree: true });
   browser.runtime.onMessage.addListener(answerPopup);
   browser.storage.sync.onChanged.addListener(async () => {
     ({ settings } = await loadState());

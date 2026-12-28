@@ -2,11 +2,11 @@ import type { Line } from '../hosts/types';
 import type { Row } from './diff-rows';
 import { findRange } from './line-range';
 
-/** Dragging from one "+" to another line chooses all the lines between them. */
+/** Pressing "+" chooses its line, and dragging to another line chooses all those between. */
 export class LineSelection {
   #dragged = $state.raw<{ first: Line; last: Line; side: 0 | 1 } | null>(null);
-  // Not from the first press: the buttons hide during a drag, and a hidden one gets no click
-  isDragging = $derived(this.range.length > 1);
+  #listeners = new AbortController();
+  isDragging = $derived(this.#dragged !== null);
 
   constructor(
     readonly readLines: () => Line[],
@@ -21,23 +21,41 @@ export class LineSelection {
   }
 
   start(line: Line, side: 0 | 1) {
+    this.stop();
     this.#dragged = { first: line, last: line, side };
-    window.addEventListener('pointerup', this.#finish, { once: true });
+    this.#listeners = new AbortController();
+    const { signal } = this.#listeners;
+    // On the window: the mouse can be released anywhere
+    window.addEventListener('pointerup', this.#finish, { signal });
+    window.addEventListener('pointercancel', this.stop, { signal });
+    window.addEventListener('keydown', this.#stopOnEscape, { signal, capture: true });
   }
 
-  extendTo(row: Row) {
+  extendTo(row: Row, { buttons }: PointerEvent) {
+    // The button was released where the browser could not see it
+    if (buttons === 0) {
+      this.stop();
+    }
     const last = this.#dragged && (row[this.#dragged.side] ?? row[0]);
     if (this.#dragged && last) {
       this.#dragged = { ...this.#dragged, last };
     }
   }
 
+  stop = () => {
+    this.#listeners.abort();
+    this.#dragged = null;
+  };
+
+  #stopOnEscape = ({ key }: KeyboardEvent) => {
+    if (key === 'Escape') {
+      this.stop();
+    }
+  };
+
   #finish = () => {
     const { range } = this;
-    this.#dragged = null;
-    // Only one line: this was a click on its button
-    if (range.length > 1) {
-      this.onChoose(range);
-    }
+    this.stop();
+    this.onChoose(range);
   };
 }

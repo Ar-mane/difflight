@@ -53,11 +53,17 @@ export interface Thread {
   side: 'old' | 'new';
   line: number | null;
   /** For a thread on several lines: `line` is the last one. */
-  firstLine: number | null;
+  first: { side: 'old' | 'new'; line: number } | null;
   isResolved: boolean;
   isOutdated: boolean;
   canResolve: boolean;
   comments: Comment[];
+}
+
+export interface ThreadList {
+  threads: Thread[];
+  /** The last commit of the change now. */
+  headSha: string;
 }
 
 export interface Comment {
@@ -69,6 +75,17 @@ export interface Comment {
   date: string;
   canEdit: boolean;
   suggestions: Suggestion[];
+  reactions: Reaction[];
+  canReact: boolean;
+}
+
+/** An emoji that people put on a comment. */
+export interface Reaction {
+  name: string;
+  emoji: string;
+  /** The user is “You”. */
+  people: string[];
+  isMine: boolean;
 }
 
 export interface Suggestion {
@@ -89,12 +106,17 @@ export interface ChangeSource {
 }
 
 export interface Discussion {
-  readThreads: () => Promise<Thread[]>;
-  start: (thread: NewThread) => Promise<unknown>;
-  reply: (thread: Thread, text: string) => Promise<unknown>;
+  readThreads: () => Promise<ThreadList>;
+  /** Gives the id of the new comment, if the site made one. */
+  start: (thread: NewThread) => Promise<string | undefined>;
+  reply: (thread: Thread, text: string) => Promise<string | undefined>;
   setResolved: (thread: Thread, isResolved: boolean) => Promise<unknown>;
   editComment: (thread: Thread, comment: Comment, text: string) => Promise<unknown>;
   deleteComment: (thread: Thread, comment: Comment) => Promise<unknown>;
+  /** Adds the reaction of the user, or takes it away. */
+  toggleReaction: (comment: Comment, name: string) => Promise<unknown>;
+  /** The HTML that the site makes of a comment. */
+  preview: (text: string) => Promise<string>;
   /** Adds a commit to the change. */
   applySuggestion: (suggestion: Suggestion) => Promise<unknown>;
 }

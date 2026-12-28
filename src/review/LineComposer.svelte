@@ -12,6 +12,7 @@
   }
   let { review, file, range, line }: Props = $props();
 
+  const place = $derived(linePlaceOf(file, line));
   const firstLine = $derived(range[0] ?? line);
 </script>
 
@@ -21,9 +22,9 @@
   {/if}
   <Composer
     {review}
-    place={linePlaceOf(file, line)}
+    {place}
     label="Comment"
     suggestedLines={readNewTexts(range)}
-    onSend={(text) => review.startThread({ file, line, firstLine, text })}
+    onSend={(text) => review.startThread(place, { file, line, firstLine, text })}
   />
 </div>

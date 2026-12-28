@@ -174,6 +174,8 @@ test('edits the colour that is clicked in the preview', async () => {
   await click('.preview .idiff.deletion');
   expect(find('[name=color]:checked').value).toBe('removedBg');
   expect(find('.hex input').value).toBe('#ffd0a3');
+  await click('.preview .resolved');
+  expect(find('[name=color]:checked').value).toBe('resolved');
 });
 
 test('changes a colour with the sliders', async () => {

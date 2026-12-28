@@ -1,12 +1,24 @@
 <script lang="ts">
+  import { tick } from 'svelte';
+  import Icon from './Icon.svelte';
   import { applyEdit, EMOJIS, FORMATS, suggestChange, type WritingTool } from './writing-tools';
 
   interface Props {
     field?: HTMLTextAreaElement;
     suggestedLines?: string[];
     disabled: boolean;
+    isEmpty: boolean;
+    isPreviewing: boolean;
   }
-  let { field, suggestedLines, disabled }: Props = $props();
+  let { field, suggestedLines, disabled, isEmpty, isPreviewing = $bindable() }: Props = $props();
+
+  const isLocked = $derived(disabled || isPreviewing);
+
+  async function togglePreview() {
+    isPreviewing = !isPreviewing;
+    await tick();
+    field?.focus();
+  }
 
   function use({ edit }: WritingTool) {
     if (field) {
@@ -31,22 +43,18 @@
 
 <div class="tools" role="toolbar" aria-label="Writing tools">
   {#if suggestedLines}
-    <button {disabled} onclick={() => suggest(suggestedLines)}>Suggest change</button>
+    <button disabled={isLocked} onclick={() => suggest(suggestedLines)}>Suggest change</button>
   {/if}
   {#each FORMATS as format (format.name)}
     <button
       class="tool {format.name.toLowerCase()}"
       title={format.name}
       aria-label={format.name}
-      {disabled}
+      disabled={isLocked}
       onclick={() => use(format)}
     >
       {#if format.name === 'Link'}
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path
-            d="M6 10l4-4M7 4.5l1.5-1.5a3.2 3.2 0 0 1 4.5 4.5L11.5 9M9 11.5l-1.5 1.5a3.2 3.2 0 0 1-4.5-4.5L4.5 7"
-          />
-        </svg>
+        <Icon name="link" />
       {:else}
         {format.name === 'Code' ? '<>' : format.name[0]}
       {/if}
@@ -54,7 +62,12 @@
   {/each}
   <div class="emojis">
     {#each EMOJIS as { emoji, meaning } (emoji)}
-      <button title={meaning} {disabled} onclick={() => insertEmoji(emoji)}>{emoji}</button>
+      <button title={meaning} disabled={isLocked} onclick={() => insertEmoji(emoji)}>
+        {emoji}
+      </button>
     {/each}
   </div>
+  <button class="preview" disabled={disabled || isEmpty} onclick={togglePreview}>
+    {isPreviewing ? 'Write' : 'Preview'}
+  </button>
 </div>

@@ -10,13 +10,18 @@ export interface WritingTool {
   edit: (selected: string) => TextEdit;
 }
 
+/** The ones for a reaction, with the names that GitLab gives them. */
+export const REACTIONS = [
+  { emoji: '👍', meaning: 'Agreed', name: 'thumbsup' },
+  { emoji: '🎉', meaning: 'Well done', name: 'tada' },
+  { emoji: '❤️', meaning: 'Love it', name: 'heart' },
+  { emoji: '🚀', meaning: 'Ready to ship', name: 'rocket' },
+  { emoji: '😄', meaning: 'Funny', name: 'smile' },
+  { emoji: '👀', meaning: 'Have a look', name: 'eyes' },
+];
+
 export const EMOJIS = [
-  { emoji: '👍', meaning: 'Agreed' },
-  { emoji: '🎉', meaning: 'Well done' },
-  { emoji: '❤️', meaning: 'Love it' },
-  { emoji: '🚀', meaning: 'Ready to ship' },
-  { emoji: '😄', meaning: 'Funny' },
-  { emoji: '👀', meaning: 'Have a look' },
+  ...REACTIONS,
   { emoji: '🤔', meaning: 'Not sure' },
   { emoji: '💡', meaning: 'Idea' },
   { emoji: '⚠️', meaning: 'Careful' },

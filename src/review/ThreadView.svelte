@@ -2,39 +2,31 @@
   import type { Thread } from '../hosts/types';
   import CommentView from './CommentView.svelte';
   import Composer from './Composer.svelte';
-  import { describeThread } from './describe-thread';
-  import { replyPlaceOf, type Review } from './review.svelte';
+  import { describePlace } from './describe-thread';
+  import { replyPlaceOf, resolvePlaceOf, type Review } from './review.svelte';
 
   interface Props {
     review: Review;
     thread: Thread;
+    isOnItsLine?: boolean;
     suggestedLines?: string[];
   }
-  let { review, thread, suggestedLines }: Props = $props();
+  let { review, thread, isOnItsLine = true, suggestedLines }: Props = $props();
 
-  let error = $state('');
-  let isSending = $state(false);
-
+  const { conversation } = $derived(review);
+  const resolvePlace = $derived(resolvePlaceOf(thread));
+  const error = $derived(conversation.errorAt(resolvePlace));
+  const isSending = $derived(conversation.isBusy(resolvePlace));
   const place = $derived(replyPlaceOf(thread));
   const isReplying = $derived(review.drafts.has(place));
+  const where = $derived(describePlace(thread, isOnItsLine));
   const canComment = $derived(review.change?.canComment ?? false);
-
-  async function toggleResolved() {
-    isSending = true;
-    error = '';
-    await review
-      .setResolved(thread, !thread.isResolved)
-      .catch((reason) => (error = reason.message));
-    isSending = false;
-  }
 </script>
 
-<!-- A resolved thread starts folded: its one line tells who spoke -->
-<details
-  class={['thread', { resolved: thread.isResolved }]}
-  open={!thread.isResolved || isReplying}
->
-  <summary>{describeThread(thread)}</summary>
+<div class={['thread', { resolved: thread.isResolved }]}>
+  {#if where}
+    <p class="range">{where}</p>
+  {/if}
   {#each thread.comments as comment (comment.id)}
     <CommentView {review} {thread} {comment} />
   {/each}
@@ -48,15 +40,19 @@
     />
   {:else if canComment || thread.canResolve}
     <div class="actions">
-      <span class="error" role="alert">{error}</span>
       {#if canComment}
-        <button onclick={() => review.write(place)}>Reply</button>
+        <button class="reply" onclick={() => review.write(place)}>Reply…</button>
       {/if}
+      <span class="error" role="alert">{error}</span>
       {#if thread.canResolve}
-        <button class={{ good: !thread.isResolved }} disabled={isSending} onclick={toggleResolved}>
+        <button
+          class={{ good: !thread.isResolved }}
+          disabled={isSending}
+          onclick={() => review.setResolved(thread, !thread.isResolved)}
+        >
           {thread.isResolved ? 'Reopen' : 'Resolve'}
         </button>
       {/if}
     </div>
   {/if}
-</details>
+</div>

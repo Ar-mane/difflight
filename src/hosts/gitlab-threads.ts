@@ -1,6 +1,12 @@
 import type { ChangeAddress } from '../lib/change-address';
-import { askGitlab, fetchEveryPage, queryGitlab, type InMergeRequest } from './gitlab-api';
-import type { Comment, Discussion, Line, NewThread, Thread } from './types';
+import {
+  askGitlab,
+  fetchEveryPage,
+  queryGitlab,
+  readMergeRequest,
+  type InMergeRequest,
+} from './gitlab-api';
+import type { Comment, Discussion, Line, NewThread, Reaction, Thread, ThreadList } from './types';
 
 interface GitlabAuthor {
   username: string;
@@ -16,6 +22,12 @@ interface GitlabPosition {
   diffRefs: { headSha: string };
 }
 
+interface GitlabReaction {
+  name: string;
+  emoji: string;
+  user: { username: string; name: string };
+}
+
 interface GitlabNote {
   id: string;
   system: boolean;
@@ -23,7 +35,8 @@ interface GitlabNote {
   bodyHtml: string;
   createdAt: string;
   author: GitlabAuthor | null;
-  userPermissions: { adminNote: boolean };
+  userPermissions: { adminNote: boolean; awardEmoji: boolean };
+  awardEmoji: { nodes: GitlabReaction[] };
   position: GitlabPosition | null;
 }
 
@@ -42,6 +55,12 @@ type ThreadsData = InMergeRequest<{
   };
 }> & { currentUser: { username: string } | null };
 
+interface LineRangeEnd {
+  type?: 'old' | 'new' | null;
+  old_line?: number | null;
+  new_line?: number | null;
+}
+
 // What only the older API of GitLab tells about a comment
 interface NoteDetails {
   id: number;
@@ -53,7 +72,7 @@ interface NoteDetails {
     appliable: boolean;
   }[];
   position?: {
-    line_range?: { start: { old_line?: number | null; new_line?: number | null } } | null;
+    line_range?: { start: LineRangeEnd } | null;
   };
 }
 
@@ -76,7 +95,8 @@ const THREADS_QUERY = `query ($project: ID!, $iid: String!, $after: String) {
               bodyHtml
               createdAt
               author { username name avatarUrl }
-              userPermissions { adminNote }
+              userPermissions { adminNote awardEmoji }
+              awardEmoji { nodes { name emoji user { username name } } }
               position { newPath oldPath newLine oldLine diffRefs { headSha } }
             }
           }
@@ -84,6 +104,10 @@ const THREADS_QUERY = `query ($project: ID!, $iid: String!, $after: String) {
       }
     }
   }
+}`;
+
+const TOGGLE_REACTION_QUERY = `mutation ($id: AwardableID!, $name: String!) {
+  awardEmojiToggle(input: { awardableId: $id, name: $name }) { errors }
 }`;
 
 // "gid://gitlab/DiffNote/12" is 12 for the older API
@@ -109,6 +133,16 @@ function removeSuggestions(html: string) {
   return body.innerHTML;
 }
 
+function readReactions(reactions: GitlabReaction[], username?: string): Reaction[] {
+  return [...Map.groupBy(reactions, ({ name }) => name)].map(([name, same]) => ({
+    name,
+    // The emojis that a team made itself are only pictures
+    emoji: same[0]?.emoji || `:${name}:`,
+    people: same.map(({ user }) => (user.username === username ? 'You' : user.name)),
+    isMine: same.some(({ user }) => user.username === username),
+  }));
+}
+
 function readComment(note: GitlabNote, { origin, username, details }: Reading): Comment {
   const id = readId(note.id);
   const suggestions = details.get(id)?.suggestions ?? [];
@@ -126,6 +160,8 @@ function readComment(note: GitlabNote, { origin, username, details }: Reading): 
       isApplied: suggestion.applied,
       canApply: suggestion.appliable,
     })),
+    reactions: readReactions(note.awardEmoji.nodes, username),
+    canReact: note.userPermissions.awardEmoji,
   };
 }
 
@@ -141,10 +177,17 @@ function readPlace(position: GitlabPosition, headSha: string): Place {
   };
 }
 
-function readFirstLine(note: GitlabNote, { side, line }: Place, { details }: Reading) {
-  const start = details.get(readId(note.id))?.position?.line_range?.start;
-  const firstLine = start?.[`${side}_line`] ?? null;
-  return firstLine === line ? null : firstLine;
+function findRangeStart(start: LineRangeEnd, lastSide: Thread['side']): Thread['first'] {
+  // An unchanged line has both numbers: the one of the last line's side is easier to compare
+  const side = start[`${lastSide}_line`] ? lastSide : (start.type ?? lastSide);
+  const line = start[`${side}_line`];
+  return line ? { side, line } : null;
+}
+
+function readFirst(note: GitlabNote, last: Place, { details }: Reading): Thread['first'] {
+  const range = details.get(readId(note.id))?.position?.line_range;
+  const first = range ? findRangeStart(range.start, last.side) : null;
+  return first?.side === last.side && first.line === last.line ? null : first;
 }
 
 function readThread(discussion: GitlabDiscussion, reading: Reading): Thread[] {
@@ -161,7 +204,7 @@ function readThread(discussion: GitlabDiscussion, reading: Reading): Thread[] {
     {
       id: readId(id),
       ...place,
-      firstLine: readFirstLine(first, place, reading),
+      first: readFirst(first, place, reading),
       isResolved: resolved,
       canResolve: userPermissions.resolveNote,
       comments: comments.map((note) => readComment(note, reading)),
@@ -175,7 +218,7 @@ async function fetchDiscussions({ origin, project, id }: ChangeAddress) {
   for (;;) {
     const variables: Record<string, string | null> = { project, iid: id, after };
     const data: ThreadsData = await queryGitlab(origin, THREADS_QUERY, variables);
-    const { diffRefs, discussions } = data.project.mergeRequest;
+    const { diffRefs, discussions } = readMergeRequest(data);
     nodes.push(...discussions.nodes);
     if (!discussions.pageInfo.hasNextPage) {
       return { nodes, headSha: diffRefs.headSha, username: data.currentUser?.username };
@@ -188,14 +231,14 @@ async function fetchDiscussions({ origin, project, id }: ChangeAddress) {
 const fetchDetails = (requestUrl: string) =>
   fetchEveryPage<NoteDetails>(`${requestUrl}/notes`).catch(() => []);
 
-async function readThreads(address: ChangeAddress, requestUrl: string): Promise<Thread[]> {
+async function readThreads(address: ChangeAddress, requestUrl: string): Promise<ThreadList> {
   const [{ nodes, headSha, username }, notes] = await Promise.all([
     fetchDiscussions(address),
     fetchDetails(requestUrl),
   ]);
   const details = new Map(notes.map((note) => [String(note.id), note]));
   const reading = { origin: address.origin, headSha, username, details };
-  return nodes.flatMap((node) => readThread(node, reading));
+  return { threads: nodes.flatMap((node) => readThread(node, reading)), headSha };
 }
 
 const toLineNumbers = ({ oldLine, newLine }: Line) => ({
@@ -221,24 +264,52 @@ const toPosition = ({ file, firstLine, line, version }: NewThread) => ({
   }),
 });
 
+async function toggleReaction(origin: string, commentId: string, name: string) {
+  const variables = { id: `gid://gitlab/Note/${commentId}`, name };
+  const { awardEmojiToggle: result } = await queryGitlab<{
+    awardEmojiToggle: { errors: string[] };
+  }>(origin, TOGGLE_REACTION_QUERY, variables);
+  const [error] = result.errors;
+  if (error) {
+    throw new Error(error);
+  }
+}
+
+async function preview({ origin, project }: ChangeAddress, text: string) {
+  const { html } = await askGitlab<{ html: string }>(`${origin}/api/v4/markdown`, {
+    method: 'POST',
+    body: { text, project, gfm: true },
+  });
+  return html;
+}
+
 export function createGitlabDiscussion(address: ChangeAddress, projectUrl: string): Discussion {
   const requestUrl = `${projectUrl}/merge_requests/${address.id}`;
   const url = `${requestUrl}/discussions`;
   const noteUrl = (thread: Thread, comment: Comment) => `${url}/${thread.id}/notes/${comment.id}`;
   return {
     readThreads: () => readThreads(address, requestUrl),
-    start: (thread) =>
-      askGitlab(url, {
+    async start(thread) {
+      const { notes = [] } = await askGitlab<{ notes?: { id: number }[] }>(url, {
         method: 'POST',
         body: { body: thread.text, position: toPosition(thread) },
-      }),
-    reply: ({ id }, text) =>
-      askGitlab(`${url}/${id}/notes`, { method: 'POST', body: { body: text } }),
+      });
+      return notes[0] && String(notes[0].id);
+    },
+    async reply({ id }, text) {
+      const note = await askGitlab<{ id?: number }>(`${url}/${id}/notes`, {
+        method: 'POST',
+        body: { body: text },
+      });
+      return note.id === undefined ? undefined : String(note.id);
+    },
     setResolved: ({ id }, isResolved) =>
       askGitlab(`${url}/${id}`, { method: 'PUT', body: { resolved: isResolved } }),
     editComment: (thread, comment, text) =>
       askGitlab(noteUrl(thread, comment), { method: 'PUT', body: { body: text } }),
     deleteComment: (thread, comment) => askGitlab(noteUrl(thread, comment), { method: 'DELETE' }),
+    toggleReaction: ({ id }, name) => toggleReaction(address.origin, id, name),
+    preview: (text) => preview(address, text),
     applySuggestion: ({ id }) =>
       askGitlab(`${address.origin}/api/v4/suggestions/${id}/apply`, { method: 'PUT' }),
   };

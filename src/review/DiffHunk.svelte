@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import type { Hunk, Line, Thread } from '../hosts/types';
   import { findHunkChanges } from './changed-words';
   import {
@@ -65,10 +66,13 @@
     (range) => {
       const [first, last] = [range[0], range.at(-1)];
       if (first && last) {
-        review.write(linePlaceOf(file, last), { from: linePlaceOf(file, first) });
+        const from = first === last ? undefined : linePlaceOf(file, first);
+        review.write(linePlaceOf(file, last), { from });
       }
     },
   );
+  onDestroy(selection.stop);
+
   const chosenLines = $derived(
     new Set([...selection.range, ...hunk.lines.filter(isWriting).flatMap(findDraftRange)]),
   );
@@ -87,7 +91,9 @@
         title="Comment on line {number}, or drag to choose several"
         aria-label="Comment on line {number}"
         onpointerdown={({ button }) => button === 0 && selection.start(line, side)}
-        onclick={() => review.write(linePlaceOf(file, line))}
+        onclick={({ detail: clickCount }) =>
+          // A click of the mouse is the end of a drag. This one comes from the keyboard
+          clickCount === 0 && review.write(linePlaceOf(file, line))}
       >
         +
       </button>{/if}
@@ -144,7 +150,7 @@
     </colgroup>
     <tbody>
       {#each rows as { row, discussions }, index (index)}
-        <tr onpointerenter={() => selection.extendTo(row)}>
+        <tr onpointerenter={(event) => selection.extendTo(row, event)}>
           {#if row.length === 1}
             <!-- One button per line is enough -->
             {@render numberCell(row[0], row[0].oldLine, { hasButton: row[0].newLine === null })}

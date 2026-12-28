@@ -1,7 +1,11 @@
 import type { ChangedFile, Line, Thread } from '../hosts/types';
+import { hashText } from './hash-text';
 
-export const linePlaceOf = ({ path }: Pick<ChangedFile, 'path'>, { oldLine, newLine }: Line) =>
-  `line:${path}:${oldLine}:${newLine}`;
+/** With its text: after a new commit, another line can have the same numbers. */
+export const linePlaceOf = (
+  { path }: Pick<ChangedFile, 'path'>,
+  { oldLine, newLine, text }: Line,
+) => `line:${path}:${oldLine}:${newLine}:${hashText(text)}`;
 
 /** The lines between two others, whichever comes first. Without a first one, only the last. */
 export function findRange(lines: Line[], last: Line, first = last): Line[] {
@@ -9,8 +13,8 @@ export function findRange(lines: Line[], last: Line, first = last): Line[] {
   return lines.slice(Math.min(...indexes), Math.max(...indexes) + 1);
 }
 
-export const findFirstLine = (lines: Line[], { side, firstLine }: Thread) =>
-  lines.find((line) => firstLine !== null && line[`${side}Line`] === firstLine);
+export const findFirstLine = (lines: Line[], { first }: Thread) =>
+  first ? lines.find((line) => line[`${first.side}Line`] === first.line) : undefined;
 
 const SIGNS = { added: '+', removed: '−', same: '' };
 const describeLine = ({ kind, oldLine, newLine }: Line) => `${SIGNS[kind]}${newLine ?? oldLine}`;

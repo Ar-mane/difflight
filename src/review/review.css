@@ -33,6 +33,7 @@ textarea {
 button,
 summary {
   cursor: pointer;
+  user-select: none;
 }
 :focus-visible {
   outline: 2px solid var(--difflight-accent);
@@ -163,7 +164,7 @@ kbd {
   background: var(--difflight-stop-soft);
   color: var(--difflight-removed);
 }
-:is(.bar .decision, .proposal) .confirm {
+:is(.bar .decision, .proposal, .composer) .confirm {
   background: var(--difflight-attention);
   color: var(--difflight-on-attention);
 }
@@ -460,6 +461,32 @@ ul ul > li::before {
 .error {
   color: var(--difflight-removed);
 }
+.message .show-all {
+  margin-top: 16px;
+}
+.notice {
+  display: flex;
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  z-index: 3;
+  align-items: center;
+  gap: 12px;
+  max-width: 420px;
+  padding: 8px 8px 8px 16px;
+  border-radius: var(--difflight-popup-corner);
+  background: var(--difflight-attention);
+  box-shadow: var(--difflight-popup-shadow);
+  color: var(--difflight-on-attention);
+  font-weight: 500;
+}
+.notice button {
+  flex: none;
+  height: var(--difflight-control);
+  padding: 0 12px;
+  background: var(--difflight-surface);
+  color: var(--difflight-ink);
+}
 .file {
   padding-bottom: 50vh;
 }
@@ -662,22 +689,17 @@ tr:hover > td > .add,
   scroll-margin: 60px;
 }
 .thread.resolved {
-  border-left-color: var(--difflight-good);
+  border-left-color: var(--resolved);
 }
 .thread.new {
   border-left-color: var(--difflight-accent);
 }
-summary {
-  padding: 4px 12px;
-  color: var(--difflight-muted);
-  font-size: var(--difflight-small);
-}
 .comment {
   display: grid;
-  grid-template-columns: 20px auto 1fr;
+  grid-template-columns: 20px minmax(0, auto) 1fr auto;
   gap: 4px 8px;
   align-items: center;
-  padding: 4px 12px 8px;
+  padding: 8px 12px;
 }
 .comment + .comment {
   padding-top: 8px;
@@ -685,6 +707,19 @@ summary {
 }
 .comment > strong {
   font-weight: 600;
+}
+.facts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.tag {
+  padding: 0 8px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--resolved) 16%, transparent);
+  font-size: var(--difflight-small);
+  line-height: 18px;
 }
 .comment time {
   color: var(--difflight-muted);
@@ -775,24 +810,81 @@ summary {
   border-radius: var(--difflight-corner);
 }
 .own {
+  position: relative;
   display: flex;
+  min-height: var(--difflight-control);
   justify-self: end;
   gap: 4px;
-  opacity: 0;
-}
-.comment:is(:hover, :focus-within) .own {
-  opacity: 1;
 }
 .own button {
+  min-width: var(--difflight-control);
+  height: var(--difflight-control);
   padding: 0 4px;
-  color: var(--difflight-muted);
   font-size: var(--difflight-small);
 }
-.own button:hover {
-  color: var(--difflight-ink);
+.own :is(.edit, .delete) {
+  color: var(--difflight-muted);
 }
-.own .delete:is(:hover, .confirm) {
+.own .edit:hover {
+  background: var(--difflight-selected);
+  color: var(--difflight-accent);
+}
+.own .delete:hover {
+  background: var(--difflight-stop-soft);
   color: var(--difflight-removed);
+}
+/* Over the date when the box is narrow */
+.picker {
+  position: absolute;
+  top: 0;
+  right: calc(100% + 4px);
+  display: flex;
+  border-radius: var(--difflight-corner);
+  background: var(--difflight-surface);
+  box-shadow: 0 0 0 1px var(--difflight-line);
+  opacity: 0;
+  pointer-events: none;
+}
+.comment:hover .picker,
+.picker:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+.own .picker button {
+  padding: 0;
+  font-size: var(--difflight-text);
+}
+.own .picker button:hover {
+  background: var(--difflight-hover);
+}
+.reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.reactions button {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 11px;
+  box-shadow: 0 0 0 1px var(--difflight-line);
+  font-size: var(--difflight-small);
+  font-variant-numeric: tabular-nums;
+}
+.reactions button:enabled:hover {
+  background: var(--difflight-hover);
+}
+.reactions [aria-pressed='true'] {
+  box-shadow: 0 0 0 1px var(--difflight-accent);
+  background: var(--difflight-selected);
+  color: var(--difflight-accent);
+}
+.reactions > * + * {
+  margin-top: 0;
+}
+.own .delete.confirm {
+  padding: 0 8px;
+  background: var(--difflight-stop);
+  color: var(--difflight-on-strong);
 }
 .written {
   white-space: pre-wrap;
@@ -818,7 +910,8 @@ summary {
   gap: 8px;
   padding: 8px 12px;
 }
-.thread > .actions {
+.thread > .actions,
+.comment + .composer {
   border-top: 1px solid var(--difflight-line);
 }
 .thread > .actions:not(:has(button:not([hidden]))) {
@@ -826,6 +919,17 @@ summary {
 }
 .actions .error {
   flex: 1;
+}
+.actions .error:empty {
+  position: absolute;
+}
+.actions .reply {
+  flex: 1;
+  background: var(--difflight-side);
+  color: var(--difflight-muted);
+  font-weight: 400;
+  text-align: left;
+  cursor: text;
 }
 .actions .primary {
   box-shadow: none;
@@ -874,13 +978,14 @@ summary {
 .tools .code {
   font-family: var(--difflight-code-font);
 }
-.tools svg {
-  width: 12px;
+.line-icon {
+  width: 14px;
   vertical-align: middle;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.5;
+  stroke-width: 1.1;
   stroke-linecap: round;
+  stroke-linejoin: round;
 }
 /* In a narrow box, the last ones wrap out of sight */
 .emojis {
@@ -888,8 +993,10 @@ summary {
   flex: 1;
   flex-wrap: wrap;
   height: 100%;
-  margin-left: 8px;
+  margin: 0 8px 0 12px;
+  padding-left: 12px;
   overflow: hidden;
+  border-left: 1px solid var(--difflight-line);
   opacity: 0.6;
 }
 .emojis:is(:hover, :focus-within) {
@@ -898,6 +1005,19 @@ summary {
 .emojis button {
   min-width: 20px;
   padding: 0;
+}
+.tools .preview {
+  color: var(--difflight-accent);
+}
+.tools :disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.previewed {
+  min-height: 72px;
+  max-height: 40vh;
+  padding: 8px 12px;
+  overflow: auto;
 }
 .composer textarea {
   display: block;

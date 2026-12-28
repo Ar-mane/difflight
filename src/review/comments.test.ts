@@ -8,6 +8,7 @@ import {
   GITLAB_URL,
   gitlabFile,
   gitlabThread,
+  inMergeRequest,
 } from '../test/hosts';
 import { clickReviewButton, openReview } from '../test/review-page';
 
@@ -63,15 +64,44 @@ test('gives back an unsent comment whose line is gone', async () => {
   expect(review.has('.written, .draft')).toBe(false);
 });
 
-test('keeps the button in place while it is pressed, so that one click comments on one line', async () => {
+test('comments on one line with one press, even released next to the button', async () => {
   const review = await openGitlab();
   press(review.find('.number.added .add'));
-  await settle();
-  expect(review.has('.dragging')).toBe(false);
+  window.dispatchEvent(new Event('blur'));
   window.dispatchEvent(new Event('pointerup'));
-  await review.click('.number.added .add');
+  await settle();
   expect(review.has('.composer')).toBe(true);
   expect(review.has('.range')).toBe(false);
+});
+
+test('forgets a drag when the user presses Escape', async () => {
+  const review = await openGitlab();
+  press(review.find('.number.added .add'));
+  const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true });
+  review.find('.number.added .add').dispatchEvent(escape);
+  window.dispatchEvent(new Event('pointerup'));
+  await settle();
+  expect(review.has('.composer, .chosen')).toBe(false);
+});
+
+test('leaves no trail of empty boxes, but keeps what is written', async () => {
+  const review = await openGitlab();
+  await review.click('.number.added .add');
+  await review.click('.number.same .add');
+  expect(review.findAll('.composer')).toHaveLength(1);
+  await review.type('Written');
+  await review.click('.number.added .add');
+  expect(review.findAll('.composer')).toHaveLength(2);
+});
+
+test('asks before it throws away what is written', async () => {
+  const review = await openGitlab();
+  await review.click('.number.added .add');
+  await review.type('Long comment');
+  await review.click('.composer button', 'Cancel');
+  expect(readTyped(review)).toBe('Long comment');
+  await review.click('.composer button', 'Discard it?');
+  expect(review.has('.composer')).toBe(false);
 });
 
 test('comments on the lines between the two ends of a drag, whichever comes first', async () => {
@@ -93,9 +123,14 @@ test('comments on the lines between the two ends of a drag, whichever comes firs
 });
 
 test('tells which lines a thread is about', async () => {
-  const notes = [{ id: '1a1', position: { line_range: { start: { new_line: 1 } } } }];
-  const review = await openGitlab({ threads: [gitlabThread({})], notes });
-  expect(review.readText('.thread summary')).toMatch(/lines 1 to 2/);
+  const readRange = async (start: object) => {
+    const notes = [{ id: '1a1', position: { line_range: { start } } }];
+    const review = await openGitlab({ threads: [gitlabThread({})], notes });
+    return review.readTexts('.thread .range').join();
+  };
+  expect(await readRange({ type: 'new', new_line: 1 })).toBe('Lines 1 to 2');
+  expect(await readRange({ type: 'old', old_line: 2 })).toBe('Lines −2 to +2');
+  expect(await readRange({ type: 'new', new_line: 2 })).toBe('');
 });
 
 const SUGGESTION = { id: 5, from_content: 'old\n', to_content: 'new\n', applied: false };
@@ -116,26 +151,38 @@ test('shows what a suggestion replaces, and commits it after a second click', as
   applied = true;
   await review.click('.proposal button', 'Commit it?');
   expect(review.findSent('PUT', '/suggestions/5/apply').length).toBe(1);
-  expect(review.readText('.applied')).toMatch(/Reload the page/);
-  await review.click('.bar button', 'Leave');
-  await clickReviewButton();
   expect(review.readText('.applied')).toBe('✓ Applied.');
+  expect(review.readText('.notice')).toMatch(/There are new commits/);
 });
 
 test('edits and deletes only the comments of the user', async () => {
   const other = await openGitlab({ threads: [gitlabThread({})] });
-  expect(other.has('.own')).toBe(false);
+  expect(other.has('.edit, .delete')).toBe(false);
 
-  const review = await openGitlab({ threads: [gitlabThread({ author: 'me' })] });
+  let html = 'Why?';
+  const review = await openGitlab({
+    'discussions(first': () =>
+      inMergeRequest(
+        {
+          diffRefs: { headSha: 'head' },
+          discussions: {
+            pageInfo: { hasNextPage: false },
+            nodes: [gitlabThread({ author: 'me', html })],
+          },
+        },
+        { currentUser: { username: 'me' } },
+      ),
+  });
   await review.click('.own button', 'Edit');
   expect(readTyped(review)).toBe('Why?');
-  await review.type('Why not?');
+  html = 'Why not?';
+  await review.type(html);
   await review.click('.composer .primary', 'Save');
-  expect(review.findSent('PUT', '/discussions/a1/notes/1a1')[0]?.body).toEqual({
-    body: 'Why not?',
-  });
+  expect(review.findSent('PUT', '/discussions/a1/notes/1a1')[0]?.body).toEqual({ body: html });
   await clickTwice(review, '.own button', ['Delete', 'Delete it?']);
   expect(review.findSent('DELETE', '/discussions/a1/notes/1a1').length).toBe(1);
+  // GitLab still sends it for a moment
+  expect(review.has('.thread')).toBe(false);
 });
 
 const FAR_PATCH = '@@ -4,2 +4,2 @@\n-old\n+new\n é5\n';
@@ -165,4 +212,36 @@ test('shows the hidden lines of a file of GitHub, and says when it cannot', asyn
   body = { content, encoding: 'base64' };
   await review.click('.hidden-lines button');
   expect(review.readTexts('td.code')[0]).toBe('é1');
+});
+
+test('reacts to a comment, and takes the reaction back', async () => {
+  let reactions = [{ name: 'tada', emoji: '🎉', user: { username: 'sam', name: 'Sam' } }];
+  const review = await openGitlab({
+    'discussions(first': () =>
+      inMergeRequest(
+        {
+          diffRefs: { headSha: 'head' },
+          discussions: {
+            pageInfo: { hasNextPage: false },
+            nodes: [gitlabThread({ reactions })],
+          },
+        },
+        { currentUser: { username: 'me' } },
+      ),
+    awardEmojiToggle: ({ variables: { name } }: { variables: { name: string } }) => {
+      const mine = { name, emoji: '🎉', user: { username: 'me', name: 'Me' } };
+      const others = reactions.filter(({ user }) => user.username !== 'me');
+      reactions = others.length < reactions.length ? others : [...reactions, mine];
+      return { body: { data: { awardEmojiToggle: { errors: [] } } } };
+    },
+  });
+  const readReaction = () => {
+    const { textContent, title, ariaPressed } = review.find('.reactions button');
+    return [textContent?.replace(/\s+/g, ' ').trim(), title, ariaPressed];
+  };
+  expect(readReaction()).toEqual(['🎉 1', 'Sam', 'false']);
+  await review.click('.picker button', '🎉');
+  expect(readReaction()).toEqual(['🎉 2', 'Sam, You', 'true']);
+  await review.click('.reactions button', '🎉');
+  expect(readReaction()).toEqual(['🎉 1', 'Sam', 'false']);
 });

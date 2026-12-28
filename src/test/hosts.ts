@@ -47,39 +47,46 @@ const GITLAB_FILES = [
   gitlabFile('pnpm-lock.yaml'),
 ];
 
-export const gitlabThread = ({
-  id = 'a1',
-  line = 2,
-  resolved = false,
-  html = 'Why?',
-  head = 'head',
-  author = 'sam',
-  system = false,
-}) => ({
-  id: `gid://gitlab/DiffDiscussion/${id}`,
-  resolved,
-  userPermissions: { resolveNote: true },
-  notes: {
-    nodes: [
-      {
-        id: `gid://gitlab/DiffNote/1${id}`,
-        system,
-        body: html,
-        bodyHtml: html,
-        createdAt: '2026-01-01T10:00:00Z',
-        author: { username: author, name: 'Sam', avatarUrl: '/uploads/sam.png' },
-        userPermissions: { adminNote: true },
-        position: {
-          newPath: 'src/cart.js',
-          oldPath: 'src/cart.js',
-          newLine: line,
-          oldLine: null,
-          diffRefs: { headSha: head },
+const THREAD = {
+  id: 'a1',
+  line: 2,
+  resolved: false,
+  html: 'Why?',
+  head: 'head',
+  author: 'sam',
+  system: false,
+  reactions: [] as object[],
+};
+
+export function gitlabThread(options: Partial<typeof THREAD>) {
+  const { id, line, resolved, html, head, author, system, reactions } = { ...THREAD, ...options };
+  return {
+    id: `gid://gitlab/DiffDiscussion/${id}`,
+    resolved,
+    userPermissions: { resolveNote: true },
+    notes: {
+      nodes: [
+        {
+          id: `gid://gitlab/DiffNote/1${id}`,
+          system,
+          body: html,
+          bodyHtml: html,
+          createdAt: '2026-01-01T10:00:00Z',
+          author: { username: author, name: 'Sam', avatarUrl: '/uploads/sam.png' },
+          userPermissions: { adminNote: true, awardEmoji: true },
+          awardEmoji: { nodes: reactions },
+          position: {
+            newPath: 'src/cart.js',
+            oldPath: 'src/cart.js',
+            newLine: line,
+            oldLine: null,
+            diffRefs: { headSha: head },
+          },
         },
-      },
-    ],
-  },
-});
+      ],
+    },
+  };
+}
 
 const MERGE_REQUEST = {
   title: 'Add taxes',
@@ -99,7 +106,7 @@ function readThreadPage(threads: object[], start: number) {
   };
 }
 
-const inMergeRequest = (mergeRequest: object, data?: object) => ({
+export const inMergeRequest = (mergeRequest: object, data?: object) => ({
   body: { data: { project: { mergeRequest }, ...data } },
 });
 
@@ -135,6 +142,7 @@ export function createGitlabAnswers({
       },
       { currentUser: { username: me } },
     ),
+    awardEmojiToggle: { body: { data: { awardEmojiToggle: { errors: [] } } } },
     mergeRequestRequestChanges: { body: { data: { mergeRequestRequestChanges: { errors: [] } } } },
     ...(rest as Answers),
   };

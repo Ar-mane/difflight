@@ -35,7 +35,7 @@ The files that rarely need a careful read wait at the end, in **Quick look**, wh
 | | GitLab | GitHub |
 | --- | --- | --- |
 | Read the changes and the threads | Yes | Yes |
-| Comment, suggest, reply, resolve | Merge requests | Not yet |
+| Comment, suggest, reply, react, resolve | Merge requests | Not yet |
 | Approve, request changes | Merge requests | Not yet |
 
 To comment, hover a line and click the `+` next to its number. Drag from that `+` to another line to comment on several lines. `Ctrl` + `Enter` sends it. Until then, the text is kept in your browser, even if you leave or reload the page. You can edit and delete your own comments, and **Apply** a suggestion, which adds a commit. A comment is sent at once: there are no pending reviews yet. **Request changes** and **Approve** ask for a second click, because GitLab tells the others at once. If new commits arrived since you opened the review, GitLab refuses the approval.

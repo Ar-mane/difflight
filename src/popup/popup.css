@@ -253,6 +253,20 @@ input[type='range']::-webkit-slider-thumb {
   font: inherit;
   white-space: pre-wrap;
 }
+.preview .resolved {
+  padding: 4px 12px;
+  border: 1px solid var(--difflight-line);
+  border-left: 3px solid var(--resolved);
+  border-radius: var(--difflight-corner);
+  background: var(--difflight-surface);
+  color: var(--difflight-ink);
+  cursor: pointer;
+}
+.preview .resolved span {
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--resolved) 16%, transparent);
+}
 .preview .keyword {
   color: var(--difflight-accent);
 }
@@ -347,19 +361,20 @@ main {
 
 .changes {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  grid-template-columns: 3fr 3fr 1.2fr;
+  gap: 12px;
 }
 .change {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: 4px;
 }
 .change h2 {
-  grid-column: 1 / -1;
+  flex: 1 0 100%;
 }
 .change label {
   position: relative;
+  flex: 1;
   font-size: var(--difflight-small);
   text-align: center;
 }

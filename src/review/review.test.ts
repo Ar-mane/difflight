@@ -55,9 +55,12 @@ test('groups the replies of GitHub, and puts old comments first', async () => {
   ]);
 });
 
-test('folds the threads that GitHub says are resolved', async () => {
+test('marks the threads that GitHub says are resolved', async () => {
   const { findAll } = await openGithub({ hasToken: true });
-  expect(findAll<HTMLDetailsElement>('.thread').map(({ open }) => open)).toEqual([true, false]);
+  expect(findAll('.thread').map(({ classList }) => classList.contains('resolved'))).toEqual([
+    false,
+    true,
+  ]);
 });
 
 test('says how to read a private repository', async () => {
@@ -167,12 +170,15 @@ test('comments on added, removed and unchanged lines', async () => {
 
 test('keeps a comment that was not sent, even in another file', async () => {
   const review = await openGitlab({
-    [`POST ${GITLAB_API}/discussions`]: { status: 500, body: { message: 'Broken' } },
+    [`POST ${GITLAB_API}/discussions`]: {
+      status: 400,
+      body: { message: { note: ['is too long'] } },
+    },
   });
   await review.click('.add');
   await review.type('Long comment');
   await review.click('.composer .primary');
-  expect(review.readText('.composer .error')).toMatch(/Not sent: Broken/);
+  expect(review.readText('.composer .error')).toMatch(/note is too long/);
   await review.press('n');
   expect(review.has('textarea')).toBe(false);
   await review.press('b');
@@ -198,7 +204,7 @@ test('counts only the open threads', async () => {
   ];
   const review = await openGitlab({ threads });
   expect(review.readText('.threads')).toBe('2');
-  expect(review.readText('.thread summary')).toMatch(/older version/);
+  expect(review.readText('.thread .range')).toBe('On an older version');
 });
 
 test('follows the colours of the profile', async () => {

@@ -43,3 +43,22 @@ test('suggests nothing on a removed line, but does in a reply', async () => {
   const reply = await openComposer('.thread .actions button', [gitlabThread({})]);
   expect(reply.review.readTexts('.tools button')).toContain('Suggest change');
 });
+
+test('previews what the site makes of the text, then goes back to it', async () => {
+  const html =
+    '<p><strong>Hi</strong><script>bad()</script></p><pre class="language-suggestion">one\ntwo\n</pre>';
+  const review = await openReview(
+    GITLAB_URL,
+    createGitlabAnswers({ '/api/v4/markdown': { body: { html } } }),
+  );
+  await review.click('.number.added .add');
+  await review.type('**Hi**');
+  await review.click('.tools button', 'Preview');
+  expect(review.findSent('POST', '/markdown')[0]?.body.text).toBe('**Hi**');
+  expect(review.readText('.previewed strong')).toBe('Hi');
+  expect(review.readTexts('.previewed .suggestion .added')).toEqual(['one', 'two']);
+  expect(review.has('.previewed script')).toBe(false);
+  await review.click('.tools button', 'Write');
+  expect(review.has('.previewed')).toBe(false);
+  expect(review.find<HTMLTextAreaElement>('textarea').value).toBe('**Hi**');
+});

@@ -6,7 +6,7 @@
 
 <div class="thread new">
   <div class="comment">
-    <strong class="content">Not sent: its line is not shown now</strong>
+    <strong class="content">Not sent: its line changed, or is hidden</strong>
     <p class="content written">{review.drafts.get(place)?.text}</p>
   </div>
   <div class="actions">

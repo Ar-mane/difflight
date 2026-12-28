@@ -191,3 +191,31 @@ Next, group B: pending reviews, comments that are not on a line, the description
 - Difflight went public on GitHub. The user chose to keep their email address in the commits.
 - The store texts are in English, and tell about GitHub, the unsent comments and the token. For questions, they point to the issues of the repository.
 - The pictures are new, with English titles. The merge request in the review mode pictures is invented, so no real person is in them. The diffs in the before and after pictures are real, from `gitlab-org/cli`.
+
+### 23. Ready for a wide release
+
+Tried on a private project made for this (`difflight-release-test`, 62 changed files), with real mouse events, then with the network cut and answers that are late or broken. What was wrong, and is fixed:
+
+- **Edit and Delete** were drawn in the column of the avatar, half cut off, and only while the mouse was over the comment. They are now on the right, always visible, as two icons: a blue pencil and a red bin.
+- **A resolved thread** has a green edge and a small green tag, “✓ Resolved”. The rest keeps the normal colours: a card that is green everywhere was too much. The user picks this colour in the pop-up, under **Resolved**.
+- **Choosing lines**: pressing "+" and letting go beside it opened nothing. Each "+" left one more empty box. A range from a removed line to an added one was shown as one line. Escape now forgets a range that is being chosen.
+- **Sending**: a comment that was sent, but could not be read back, was called "not sent", so it could be sent twice. Now it is sent once, the comments are read again until the new one is there, and a notice says when it is not. Going to another file while sending changes nothing.
+- **Throwing away**: a double click on Delete no longer deletes, and Cancel asks first when something is written.
+- **New commits** are announced, with a button that loads them in place.
+- **Threads of a file that left the change** are still shown.
+- **Errors** say what to do: no connection, signed out, too many requests, GitLab in trouble, no access. When loading fails, there is a **Try again** button.
+- **Storage** of the site that is full, blocked or broken no longer stops the review.
+- **An update of the extension** while a page is open no longer leaves two buttons, or one that does nothing.
+
+To know:
+
+- jsdom does not draw, so no test can see a button in the wrong place. Look at the screen, or ask the browser which element is under the mouse.
+- A draft belongs to the text of its line, not only to its number. Drafts written before this step are shown at the top of their file.
+
+### 24. Reactions, preview and a reply field
+
+- **Reactions**: six emojis show up when the mouse is over a comment. Those already given are under the text, with who gave them. A click on one adds or removes the user's own, at once: if GitLab refuses, it is taken back with the reason. GitLab only: GitHub is still read only.
+- **Preview** next to the writing tools shows the comment as GitLab will. A suggestion is shown as green lines.
+- **A reply field** is always at the bottom of a thread, as on GitLab and GitHub. A click opens the whole box.
+- The pencil and the bin are thin and grey, and take their colour under the mouse. A line separates the writing tools from the emojis.
+- **No strip above a thread any more**: it repeated the name and the line. A thread is never folded. Its place is written only when the lines around do not show it: several lines, an older version, or a line that is not on the screen.

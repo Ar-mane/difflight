@@ -10,6 +10,7 @@ export const DEFAULT_SETTINGS = {
   addedLineOpacity: 8,
   removedLine: '#da3633',
   removedLineOpacity: 7,
+  resolved: '#2ea043',
   bold: true,
   underline: false,
   plainText: false,

@@ -82,4 +82,7 @@
       </tr>
     </tbody>
   </table>
+  <p class="resolved" style:--resolved={popup.settings.resolved}>
+    <span>✓ Resolved</span>
+  </p>
 </section>

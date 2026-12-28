@@ -3,6 +3,7 @@ import {
   askGitlab,
   fetchEveryPage,
   queryGitlab,
+  readMergeRequest,
   readGitlabText,
   type InMergeRequest,
 } from './gitlab-api';
@@ -74,13 +75,12 @@ interface MergeRequestSource {
 async function loadMergeRequest(source: MergeRequestSource): Promise<Change> {
   const { address, requestUrl, discussion } = source;
   const { origin, project, id } = address;
-  const [data, files, threads] = await Promise.all([
+  const [data, files, { threads }] = await Promise.all([
     queryGitlab<MergeRequestData>(origin, MERGE_REQUEST_QUERY, { project, iid: id }),
     fetchEveryPage<GitlabFile>(`${requestUrl}/diffs`),
     discussion.readThreads(),
   ]);
-  const { title, sourceBranch, targetBranch, diffRefs, userPermissions } =
-    data.project.mergeRequest;
+  const { title, sourceBranch, targetBranch, diffRefs, userPermissions } = readMergeRequest(data);
   return {
     title,
     reference: `!${id}`,

@@ -28,6 +28,7 @@
         ['removedLine', 'Line'],
       ],
     },
+    { title: 'Resolved', choices: [['resolved', 'Comment']] },
   ];
   const SLIDERS: { name: keyof Hsl; label: string; max: number }[] = [
     { name: 'hue', label: 'Hue', max: 360 },
@@ -127,7 +128,7 @@
         onblur={() => (typedCode = null)}
       />
     </label>
-    {#if !popup.editedColor.endsWith('Line')}
+    {#if /Bg|Fg/.test(popup.editedColor)}
       <span class={['contrast', { hard: !isReadable }]}>
         Contrast {contrast.toFixed(1)}, {isReadable ? 'easy to read' : 'hard to read'}
       </span>

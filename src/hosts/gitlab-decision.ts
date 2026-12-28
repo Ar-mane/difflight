@@ -1,23 +1,24 @@
 import type { ChangeAddress } from '../lib/change-address';
-import { askGitlab, GitlabError, queryGitlab } from './gitlab-api';
+import {
+  askGitlab,
+  GitlabError,
+  queryGitlab,
+  readMergeRequest,
+  type InMergeRequest,
+} from './gitlab-api';
 import type { Decision, DecisionState } from './types';
 
 interface User {
   username: string;
 }
 
-interface DecisionData {
-  currentUser: User | null;
-  project: {
-    mergeRequest: {
-      state: string;
-      author: User | null;
-      userPermissions: { canApprove: boolean };
-      approvedBy: { nodes: User[] };
-      reviewers: { nodes: (User & { mergeRequestInteraction: { reviewState: string } })[] };
-    };
-  };
-}
+type DecisionData = InMergeRequest<{
+  state: string;
+  author: User | null;
+  userPermissions: { canApprove: boolean };
+  approvedBy: { nodes: User[] };
+  reviewers: { nodes: (User & { mergeRequestInteraction: { reviewState: string } })[] };
+}> & { currentUser: User | null };
 
 const DECISION_QUERY = `query ($project: ID!, $iid: String!) {
   currentUser { username }
@@ -38,9 +39,9 @@ const REQUEST_CHANGES_QUERY = `mutation ($project: ID!, $iid: String!) {
 
 const NEWER_COMMITS = 409;
 
-function readState({ currentUser, project }: DecisionData): DecisionState {
-  const { state, author, userPermissions, approvedBy, reviewers } = project.mergeRequest;
-  const isMe = ({ username }: User) => username === currentUser?.username;
+function readState(data: DecisionData): DecisionState {
+  const { state, author, userPermissions, approvedBy, reviewers } = readMergeRequest(data);
+  const isMe = ({ username }: User) => username === data.currentUser?.username;
   const myReview = reviewers.nodes.find(isMe)?.mergeRequestInteraction;
   const isMine = author !== null && isMe(author);
   return {

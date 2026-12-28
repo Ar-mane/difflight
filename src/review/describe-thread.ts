@@ -18,16 +18,20 @@ export function describeAge(date: string): string {
   return unit && size ? AGE_FORMAT.format(Math.round(seconds / size), unit) : 'now';
 }
 
-export function describeThread({
-  isResolved,
-  isOutdated,
-  line,
-  firstLine,
-  comments,
-}: Thread): string {
-  const names = [...new Set(comments.map(({ author }) => author.name))].join(', ');
-  const lines = firstLine ? `lines ${firstLine} to ${line}` : `line ${line}`;
-  const place = isOutdated ? 'on an older version' : lines;
-  const state = isResolved ? '✓ Resolved' : 'Open';
-  return `${state} · ${names}${line ? ` · ${place}` : ''}`;
+const SIGNS = { old: '−', new: '+' };
+
+/** Only what the lines around the thread do not already show. */
+export function describePlace({ side, line, first, isOutdated }: Thread, isOnItsLine: boolean) {
+  if (!line) {
+    return '';
+  }
+  if (isOutdated) {
+    return 'On an older version';
+  }
+  if (!first) {
+    return isOnItsLine ? '' : `Line ${line}`;
+  }
+  return first.side === side
+    ? `Lines ${first.line} to ${line}`
+    : `Lines ${SIGNS[first.side]}${first.line} to ${SIGNS[side]}${line}`;
 }

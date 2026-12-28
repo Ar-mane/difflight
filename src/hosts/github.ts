@@ -19,6 +19,7 @@ interface GithubComment {
   line: number | null;
   original_line: number | null;
   start_line?: number | null;
+  start_side?: 'LEFT' | 'RIGHT' | null;
   side: 'LEFT' | 'RIGHT';
   user: { login: string; avatar_url: string } | null;
   body_html: string;
@@ -73,6 +74,9 @@ function explainError({ status, answer, hasToken }: GithubAnswer): string {
     const { message } = (answer ?? {}) as { message?: string };
     return message ?? `GitHub answered with error ${status}`;
   }
+  if (status >= 500) {
+    return `GitHub has a problem (error ${status}). Try again later.`;
+  }
   return status === 404
     ? 'This repository is private. Add a GitHub token in the Sites tab of the pop-up.'
     : 'GitHub limits reading without a token. Add one in the Sites tab of the pop-up, or wait an hour.';
@@ -81,7 +85,7 @@ function explainError({ status, answer, hasToken }: GithubAnswer): string {
 async function ask(question: GithubQuestion): Promise<GithubAnswer> {
   const result = await askBackground({ type: 'github-request', question });
   if (!result) {
-    throw new Error('GitHub cannot be reached.');
+    throw new Error('GitHub cannot be reached. Check your connection, or reload the page.');
   }
   return result;
 }
@@ -136,14 +140,20 @@ const readComment = ({ id, user, body_html: html, created_at: date }: GithubComm
   date,
   canEdit: false,
   suggestions: [],
+  reactions: [],
+  canReact: false,
 });
+
+const readSide = (side: GithubComment['start_side']) => (side === 'LEFT' ? 'old' : 'new');
 
 const readThread = (first: GithubComment, all: GithubComment[], isResolved: boolean): Thread => ({
   id: String(first.id),
   path: first.path,
-  side: first.side === 'LEFT' ? 'old' : 'new',
+  side: readSide(first.side),
   line: first.line ?? first.original_line,
-  firstLine: first.start_line ?? null,
+  first: first.start_line
+    ? { side: readSide(first.start_side ?? first.side), line: first.start_line }
+    : null,
   isResolved,
   isOutdated: first.line === null,
   canResolve: false,

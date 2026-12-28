@@ -17,7 +17,10 @@ interface Answers {
 
 export type Message = Requests[keyof Requests];
 
-/** The answer is `null` when the background failed. */
+/** The answer is `null` when the background failed, or when Chrome just updated the extension. */
 export const askBackground = <Type extends keyof Requests>(
   message: Requests[Type] & { type: Type },
-): Promise<Answers[Type] | null> => browser.runtime.sendMessage(message);
+): Promise<Answers[Type] | null> =>
+  Promise.resolve()
+    .then(() => browser.runtime.sendMessage(message))
+    .catch(() => null);

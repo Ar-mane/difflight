@@ -1,7 +1,7 @@
 // Comments are written by other people: only harmless tags and links are kept.
 
 const KEPT_TAGS = new Set(
-  `A B BLOCKQUOTE BR CODE DEL DETAILS EM H1 H2 H3 H4 H5 H6 HR I IMG LI OL P PRE S STRONG SUB SUMMARY SUP
+  `A B BLOCKQUOTE BR CODE DEL DETAILS EM H1 H2 H3 H4 H5 H6 HR I IMG INPUT LI OL P PRE S STRONG SUB SUMMARY SUP
    TABLE TBODY TD TH THEAD TR UL`.split(/\s+/),
 );
 const DROPPED_TAGS = new Set(
@@ -46,9 +46,32 @@ function createSuggestion(table: HTMLElement) {
   return suggestion;
 }
 
+// GitLab shows a suggestion as a block of code
+function createSuggestedCode(block: HTMLElement) {
+  const suggestion = document.createElement('pre');
+  suggestion.className = 'suggestion';
+  for (const text of (block.textContent ?? '').replace(/\n$/, '').split('\n')) {
+    const line = document.createElement('span');
+    line.className = 'added';
+    line.textContent = text;
+    suggestion.append(line);
+  }
+  return suggestion;
+}
+
+// Of a list of tasks
+function createTick({ checked }: HTMLInputElement): HTMLElement {
+  const tick = document.createElement('span');
+  tick.textContent = checked ? '☑ ' : '☐ ';
+  return tick;
+}
+
 function copyElement(element: HTMLElement): HTMLElement {
   if (element instanceof HTMLImageElement) {
     return createPicture(element);
+  }
+  if (element instanceof HTMLInputElement) {
+    return createTick(element);
   }
   const copy =
     element.tagName === 'A' ? createLink(element) : document.createElement(element.tagName);
@@ -64,6 +87,8 @@ function copyChildren(source: HTMLElement, target: ParentNode) {
       continue;
     } else if (node.matches('table:has(.blob-code-inner)')) {
       target.append(createSuggestion(node));
+    } else if (node.matches('pre.language-suggestion')) {
+      target.append(createSuggestedCode(node));
     } else if (KEPT_TAGS.has(node.tagName)) {
       target.append(copyElement(node));
     } else {

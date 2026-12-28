@@ -47,7 +47,7 @@
     <p class="note">{note}</p>
   {/if}
   {#each findUnplacedThreads(file.hunks, file.threads) as thread (thread.id)}
-    <ThreadView {review} {thread} />
+    <ThreadView {review} {thread} isOnItsLine={false} />
   {/each}
   {#each lostDrafts as place (place)}
     <LostDraft {review} {place} />

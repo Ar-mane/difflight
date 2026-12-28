@@ -1,14 +1,19 @@
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import type {
   Change,
+  ChangedFile,
   ChangeSource,
   Comment,
+  Discussion,
   Hunk,
   NewThread,
+  Reaction,
   Suggestion,
   Thread,
 } from '../hosts/types';
 import { cleanSettings, loadState } from '../lib/settings';
+import { readStored, writeStored } from '../lib/site-storage';
+import { Conversation, type IsShown } from './conversation.svelte';
 import { readDrafts, saveDraft, type Draft } from './drafts';
 import { revealLines, type Direction } from './hidden-lines';
 import { findQuickReason } from './quick-look';
@@ -18,11 +23,19 @@ import { readReviewedKeys, reviewKeyOf, saveReviewed } from './reviewed-files';
 export type Layout = 'unified' | 'split';
 
 const LAYOUT_STORAGE_KEY = 'difflight-layout';
-const readLayout = (): Layout =>
-  localStorage.getItem(LAYOUT_STORAGE_KEY) === 'split' ? 'split' : 'unified';
+const isLayout = (value: unknown): value is Layout => value === 'split' || value === 'unified';
 
 export const replyPlaceOf = ({ id }: Thread) => `reply:${id}`;
 export const editPlaceOf = ({ id }: Comment) => `edit:${id}`;
+export const deletePlaceOf = ({ id }: Comment) => `delete:${id}`;
+export const resolvePlaceOf = ({ id }: Thread) => `resolve:${id}`;
+export const applyPlaceOf = ({ id }: Suggestion) => `apply:${id}`;
+
+// Some comments are only an order for the site, which then keeps no comment
+const showsComment =
+  (id?: string): IsShown =>
+  (threads) =>
+    id === undefined || threads.some(({ comments }) => comments.some((one) => one.id === id));
 
 // As on the screen: those of an older version come first
 const compareThreads = (one: Thread, other: Thread) =>
@@ -32,12 +45,32 @@ const findFileToReview = (files: ReviewFile[]) =>
   files.find((file) => !file.isReviewed && !file.quickReason) ??
   files.find((file) => !file.isReviewed);
 
+// A later commit can take a file out of the change, with what people said about it
+function findMissingFiles(files: ChangedFile[], threads: Thread[]): ChangedFile[] {
+  const paths = new Set(files.flatMap(({ path, oldPath }) => [path, oldPath]));
+  const missing = threads.filter(({ path, isResolved }) => !isResolved && !paths.has(path));
+  return [...new Set(missing.map(({ path }) => path))].map((path) => ({
+    path,
+    oldPath: path,
+    name: path.slice(path.lastIndexOf('/') + 1),
+    folder: path.slice(0, path.lastIndexOf('/') + 1),
+    status: 'modified',
+    patch: '',
+    hunks: [],
+    note: 'This file is not in the change any more, but it still has open threads.',
+    isGenerated: false,
+    added: 0,
+    removed: 0,
+  }));
+}
+
 /** Everything the review screen shows, and everything the user can do there. */
 export class Review {
   change = $state.raw<Change | null>(null);
   error = $state('');
   settings = $state.raw(cleanSettings());
-  layout = $state(readLayout());
+  layout = $state(readStored(LAYOUT_STORAGE_KEY, isLayout) ?? 'unified');
+  isLoading = $state(false);
   filter = $state('');
   currentPath = $state('');
   readonly foldedFolders = new SvelteSet([QUICK_LOOK_PATH]);
@@ -48,14 +81,20 @@ export class Review {
   /** Where the screen must go next. The part concerned clears it once it is there. */
   placeToFocus = $state('');
 
-  #threads = $state.raw<Thread[]>([]);
   #reviewedKeys = $state.raw(readReviewedKeys());
+  // The commit on screen when a suggestion was applied: there is a newer one since
+  #appliedOn = $state('');
+  readonly conversation = new Conversation(
+    async () => (await this.source.discussion?.readThreads()) ?? { threads: [], headSha: '' },
+  );
   readonly #revealedHunks = new SvelteMap<string, Hunk[]>();
 
   // Apart from what is reviewed, so that ticking a file does not draw its diff again
   #contents = $derived(
-    (this.change?.files ?? []).map((file) => {
-      const threads = this.#threads.filter(({ path }) => path === file.path).sort(compareThreads);
+    this.#listFiles().map((file) => {
+      const threads = this.conversation.threads
+        .filter(({ path }) => path === file.path || path === file.oldPath)
+        .sort(compareThreads);
       return {
         ...file,
         hunks: this.#revealedHunks.get(file.path) ?? file.hunks,
@@ -79,6 +118,12 @@ export class Review {
     this.openFile !== undefined && this.#reviewedKeys.has(this.openFile.reviewKey),
   );
 
+  hasNewCommits = $derived.by(() => {
+    const headSha = this.change?.headSha;
+    const { latestSha } = this.conversation;
+    return headSha !== undefined && (this.#appliedOn === headSha || latestSha !== headSha);
+  });
+
   constructor(
     readonly id: string,
     readonly source: ChangeSource,
@@ -86,18 +131,29 @@ export class Review {
     this.drafts = new SvelteMap(readDrafts(id));
   }
 
-  async load() {
+  /** Also reads everything again, and stays on the same file. */
+  load = async () => {
+    this.isLoading = true;
+    this.error = '';
     try {
       const change = await this.source.load();
-      this.#threads = change.threads;
+      this.conversation.show(change);
+      this.texts.clear();
+      this.#revealedHunks.clear();
       this.change = change;
       const firstFile = findFileToReview(this.files) ?? this.files[0];
-      if (firstFile) {
+      if (firstFile && !this.openFile) {
         this.open(firstFile);
       }
     } catch (error) {
       this.error = (error as Error).message;
     }
+    this.isLoading = false;
+  };
+
+  #listFiles(): ChangedFile[] {
+    const files = this.change?.files ?? [];
+    return [...files, ...findMissingFiles(files, this.conversation.threads)];
   }
 
   followSettings = async () => {
@@ -138,8 +194,7 @@ export class Review {
 
   toggleReviewed(files: ReviewFile[]) {
     const keys = files.map(({ reviewKey }) => reviewKey);
-    saveReviewed(keys, !files.every(({ isReviewed }) => isReviewed));
-    this.#reviewedKeys = readReviewedKeys();
+    this.#reviewedKeys = saveReviewed(keys, !files.every(({ isReviewed }) => isReviewed));
   }
 
   finishFile() {
@@ -159,18 +214,28 @@ export class Review {
   }
 
   setLayout(layout: Layout) {
-    localStorage.setItem(LAYOUT_STORAGE_KEY, layout);
+    writeStored(LAYOUT_STORAGE_KEY, layout);
     this.layout = layout;
   }
 
   /** Opens a comment box, or goes back to the one that is already open. */
   write(place: string, { text, from }: Partial<Draft> = {}) {
+    this.#closeEmptyLines(place);
     const current = this.drafts.get(place);
     this.drafts.set(place, {
       text: current?.text ?? text ?? '',
       from: from ?? current?.from,
     });
     this.placeToFocus = place;
+  }
+
+  // Clicking here and there must not leave a trail of empty boxes
+  #closeEmptyLines(keptPlace: string) {
+    [...this.drafts]
+      .filter(
+        ([place, { text }]) => place.startsWith('line:') && place !== keptPlace && !text.trim(),
+      )
+      .forEach(([place]) => this.drafts.delete(place));
   }
 
   changeDraft(place: string, text: string) {
@@ -206,32 +271,77 @@ export class Review {
     return text.replace(/\n$/, '').split(/\r?\n/);
   }
 
-  startThread = (thread: Omit<NewThread, 'version'>) => {
+  startThread(place: string, thread: Omit<NewThread, 'version'>) {
     const version = this.change?.version;
-    return this.#discuss((discussion) => version && discussion.start({ ...thread, version }));
-  };
+    return this.#sendDraft(place, async ({ start }) =>
+      showsComment(version && (await start({ ...thread, version }))),
+    );
+  }
 
   reply = (thread: Thread, text: string) =>
-    this.#discuss((discussion) => discussion.reply(thread, text));
-
-  setResolved = (thread: Thread, isResolved: boolean) =>
-    this.#discuss((discussion) => discussion.setResolved(thread, isResolved));
+    this.#sendDraft(replyPlaceOf(thread), async (discussion) =>
+      showsComment(await discussion.reply(thread, text)),
+    );
 
   editComment = (thread: Thread, comment: Comment, text: string) =>
-    this.#discuss((discussion) => discussion.editComment(thread, comment, text));
+    this.#sendDraft(editPlaceOf(comment), async (discussion) => {
+      await discussion.editComment(thread, comment, text);
+      return (threads) =>
+        threads.some(({ comments }) =>
+          comments.some((one) => one.id === comment.id && one.text.trim() === text.trim()),
+        );
+    });
 
   deleteComment = (thread: Thread, comment: Comment) =>
-    this.#discuss((discussion) => discussion.deleteComment(thread, comment));
+    this.#send(deletePlaceOf(comment), async (discussion) => {
+      await discussion.deleteComment(thread, comment);
+      this.conversation.hideComment(comment.id);
+      return () => true;
+    });
 
-  applySuggestion = (suggestion: Suggestion) =>
-    this.#discuss((discussion) => discussion.applySuggestion(suggestion));
-
-  async #discuss(send: (discussion: NonNullable<ChangeSource['discussion']>) => unknown) {
+  async toggleReaction(comment: Comment, reaction: Pick<Reaction, 'name' | 'emoji'>) {
     const { discussion } = this.source;
     if (discussion) {
-      await send(discussion);
-      this.#threads = await discussion.readThreads();
+      await this.conversation.toggleReaction(comment, reaction, () =>
+        discussion.toggleReaction(comment, reaction.name),
+      );
     }
+  }
+
+  preview = async (text: string) => (await this.source.discussion?.preview(text)) ?? '';
+
+  setResolved = (thread: Thread, isResolved: boolean) =>
+    this.#send(resolvePlaceOf(thread), async (discussion) => {
+      await discussion.setResolved(thread, isResolved);
+      return (threads) =>
+        threads.some((one) => one.id === thread.id && one.isResolved === isResolved);
+    });
+
+  applySuggestion = (suggestion: Suggestion) =>
+    this.#send(applyPlaceOf(suggestion), async (discussion) => {
+      await discussion.applySuggestion(suggestion);
+      this.#appliedOn = this.change?.headSha ?? '';
+      return (threads) =>
+        threads
+          .flatMap(({ comments }) => comments.flatMap(({ suggestions }) => suggestions))
+          .some(({ id, isApplied }) => id === suggestion.id && isApplied);
+    });
+
+  async #sendDraft(place: string, action: (discussion: Discussion) => Promise<IsShown>) {
+    const isSent = await this.#send(place, async (discussion) => {
+      const isShown = await action(discussion);
+      // Before anything else: a page that closes now must not offer to send it again
+      saveDraft(this.id, place);
+      return isShown;
+    });
+    if (isSent) {
+      this.drafts.delete(place);
+    }
+  }
+
+  async #send(place: string, action: (discussion: Discussion) => Promise<IsShown>) {
+    const { discussion } = this.source;
+    return discussion ? this.conversation.send(place, () => action(discussion)) : false;
   }
 }
 

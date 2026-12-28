@@ -37,7 +37,8 @@ const createFetch =
       ok: answer.status < 400,
       status: answer.status,
       json: async () => structuredClone(answer.body),
-      text: async () => String(answer.body),
+      text: async () =>
+        typeof answer.body === 'string' ? answer.body : JSON.stringify(answer.body),
       headers: new Headers({ 'x-next-page': answer.nextPage }),
     };
   };
@@ -129,7 +130,7 @@ async function press(key: string) {
 
 async function click(selector: string, text = '') {
   findAll(selector)
-    .find((element) => element.textContent?.includes(text))
+    .find((element) => (element.ariaLabel ?? element.textContent)?.includes(text))
     ?.click();
   await settle();
 }

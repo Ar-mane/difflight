@@ -1,3 +1,5 @@
+import { readStored, writeStored } from '../lib/site-storage';
+
 // Keeps the comments that were not sent, in the storage of the site itself.
 
 export interface Draft {
@@ -11,8 +13,10 @@ const MAX_REMEMBERED_CHANGES = 50;
 
 type DraftsByChange = Record<string, Record<string, Draft>>;
 
-const readAllDrafts = (): DraftsByChange =>
-  JSON.parse(localStorage.getItem(DRAFTS_STORAGE_KEY) ?? '{}');
+const isObject = (value: unknown): value is DraftsByChange =>
+  typeof value === 'object' && value !== null;
+
+const readAllDrafts = () => readStored(DRAFTS_STORAGE_KEY, isObject) ?? {};
 
 export const readDrafts = (changeId: string): [string, Draft][] =>
   Object.entries(readAllDrafts()[changeId] ?? {});
@@ -31,5 +35,5 @@ export function saveDraft(changeId: string, place: string, draft?: Draft) {
     allDrafts[changeId] = drafts;
   }
   const lastChanges = Object.entries(allDrafts).slice(-MAX_REMEMBERED_CHANGES);
-  localStorage.setItem(DRAFTS_STORAGE_KEY, JSON.stringify(Object.fromEntries(lastChanges)));
+  writeStored(DRAFTS_STORAGE_KEY, Object.fromEntries(lastChanges));
 }

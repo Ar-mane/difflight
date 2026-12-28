@@ -26,7 +26,7 @@ test('reads every page of files from GitHub', async () => {
     'files?per_page=100&page=2': { body: [{ ...file, filename: 'last.js' }] },
   });
   const review = await openReview(GITHUB_URL, answers);
-  expect(review.readText('.progress')).toMatch(/of 2 reviewed/);
+  expect(review.readTexts('.open strong')).toEqual(expect.arrayContaining(['first.js', 'last.js']));
 });
 
 test('reads every page of threads from GitLab', async () => {

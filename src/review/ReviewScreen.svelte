@@ -2,6 +2,7 @@
   import type { Settings } from '../lib/settings';
   import DiffView from './DiffView.svelte';
   import FileList from './FileList.svelte';
+  import Notice from './Notice.svelte';
   import Resizer from './Resizer.svelte';
   import type { Review } from './review.svelte';
   import TitleBar from './TitleBar.svelte';
@@ -20,6 +21,7 @@
     '--removed-word-text': settings.removedFg,
     '--added-line': fade(settings.addedLine, settings.addedLineOpacity),
     '--removed-line': fade(settings.removedLine, settings.removedLineOpacity),
+    '--resolved': settings.resolved,
     '--word-weight': settings.bold ? '600' : 'inherit',
     '--word-line': settings.underline ? 'underline' : 'none',
     '--zoom': settings.zoom / 100,
@@ -38,10 +40,15 @@
   <!-- A new element for each file starts at the top -->
   {#key review.currentPath}
     <main class="diff" tabindex="-1">
-      {#if review.error}
-        <p class="message error">{review.error}</p>
-      {:else if !review.change}
-        <p class="message">Loading the changes…</p>
+      {#if !review.change}
+        {#if review.error}
+          <div class="message" role="alert">
+            <p class="error">{review.error}</p>
+            <button class="show-all" onclick={review.load}>Try again</button>
+          </div>
+        {:else}
+          <p class="message">Loading the changes…</p>
+        {/if}
       {:else if review.openFile}
         <DiffView {review} file={review.openFile} />
       {:else}
@@ -49,5 +56,8 @@
       {/if}
     </main>
   {/key}
+  {#if review.change}
+    <Notice {review} />
+  {/if}
   <Resizer bind:width={filesWidth} />
 </div>

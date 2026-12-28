@@ -24,7 +24,7 @@ GitLab colours the whole line and barely marks the words that changed. Difflight
 • The changed words stand out, both added and removed.
 • New sentences and lines are marked, even where GitLab marks nothing.
 • Review mode, on GitLab and GitHub: only the diff, one file at a time, with the list of what is left to review.
-• On GitLab, comment on one or several lines, suggest a change, reply, resolve, approve or request changes without leaving review mode.
+• On GitLab, comment on one or several lines, suggest a change, reply, react, resolve, approve or request changes without leaving review mode.
 • Side-by-side and inline views.
 • Six palettes, and every colour changes with a click in the preview.
 • Profiles to save, copy and import, so that a team shares the same settings.
