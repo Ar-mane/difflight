@@ -86,7 +86,7 @@ test('moves with the keys, and remembers what was reviewed', async () => {
   await review.press('n');
   expect(readCurrentFile(review)).toBe('src/new.js');
   await review.press('b');
-  expect(review.readText('.finish')).toMatch(/not reviewed/);
+  expect(review.readText('.finish')).toMatch(/Undo/);
   await review.click('.bar button', 'Leave');
   await clickReviewButton();
   expect(review.readText('.progress')).toMatch(/1 of 3 reviewed/);
@@ -248,4 +248,17 @@ test('says when a long file is cut, and shows the rest on demand', async () => {
   expect(review.findAll('td.code').length).toBe(3);
   await review.click('.show-all', 'Show all 4 lines');
   expect(review.findAll('td.code').length).toBe(4);
+});
+
+test('shows the files with or without their folders, in the same order, and remembers it', async () => {
+  const review = await openGitlab();
+  expect(review.readTexts('.folder strong')).toEqual(['src', 'Quick look']);
+  const names = review.readTexts('.open strong');
+  await review.click('.find [aria-label="Files only"]');
+  expect(review.readTexts('.folder strong')).toEqual(['Quick look']);
+  expect(review.readTexts('.open strong')).toEqual(names);
+  expect(review.readText('.open .where')).toBe('src');
+  await review.click('.bar button', 'Leave');
+  await clickReviewButton();
+  expect(review.has('.open .where')).toBe(true);
 });

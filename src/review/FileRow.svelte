@@ -23,6 +23,8 @@
     <strong>{file.name}</strong>
     {#if file.quickReason}
       <span>{file.quickReason}</span>
+    {:else if review.fileView === 'list'}
+      <span class="where">{file.folder.slice(0, -1)}</span>
     {/if}
     {#if review.hasDraft(file)}
       <span class="draft" title="A comment was not sent">✎</span>

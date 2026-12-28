@@ -17,13 +17,23 @@ import { Conversation, type IsShown } from './conversation.svelte';
 import { readDrafts, saveDraft, type Draft } from './drafts';
 import { revealLines, type Direction } from './hidden-lines';
 import { findQuickReason } from './quick-look';
-import { buildReviewTree, QUICK_LOOK_PATH, type Folder, type ReviewFile } from './review-tree';
+import {
+  buildReviewTree,
+  flattenTree,
+  QUICK_LOOK_PATH,
+  type Folder,
+  type ReviewFile,
+} from './review-tree';
 import { readReviewedKeys, reviewKeyOf, saveReviewed } from './reviewed-files';
 
 export type Layout = 'unified' | 'split';
+export type FileView = 'tree' | 'list';
 
 const LAYOUT_STORAGE_KEY = 'difflight-layout';
 const isLayout = (value: unknown): value is Layout => value === 'split' || value === 'unified';
+
+const FILE_VIEW_STORAGE_KEY = 'difflight-file-view';
+const isFileView = (value: unknown): value is FileView => value === 'tree' || value === 'list';
 
 export const replyPlaceOf = ({ id }: Thread) => `reply:${id}`;
 export const editPlaceOf = ({ id }: Comment) => `edit:${id}`;
@@ -70,6 +80,7 @@ export class Review {
   error = $state('');
   settings = $state.raw(cleanSettings());
   layout = $state(readStored(LAYOUT_STORAGE_KEY, isLayout) ?? 'unified');
+  fileView = $state(readStored(FILE_VIEW_STORAGE_KEY, isFileView) ?? 'tree');
   isLoading = $state(false);
   filter = $state('');
   currentPath = $state('');
@@ -162,7 +173,9 @@ export class Review {
 
   findTree(): Folder {
     const filter = this.filter.trim().toLowerCase();
-    return buildReviewTree(this.files.filter(({ path }) => path.toLowerCase().includes(filter)));
+    const files = this.files.filter(({ path }) => path.toLowerCase().includes(filter));
+    const tree = buildReviewTree(files);
+    return this.fileView === 'list' ? flattenTree(tree) : tree;
   }
 
   // A folded folder must not hide what the user searches
@@ -216,6 +229,11 @@ export class Review {
   setLayout(layout: Layout) {
     writeStored(LAYOUT_STORAGE_KEY, layout);
     this.layout = layout;
+  }
+
+  setFileView(fileView: FileView) {
+    writeStored(FILE_VIEW_STORAGE_KEY, fileView);
+    this.fileView = fileView;
   }
 
   /** Opens a comment box, or goes back to the one that is already open. */

@@ -40,7 +40,15 @@ summary {
   outline-offset: -1px;
 }
 kbd {
-  font: inherit;
+  display: inline-block;
+  min-width: 18px;
+  padding: 0 4px;
+  border: 1px solid var(--difflight-line);
+  border-radius: 4px;
+  background: var(--difflight-surface);
+  color: var(--difflight-muted);
+  font: 500 var(--difflight-small) / 16px var(--difflight-font);
+  text-align: center;
 }
 .screen {
   display: grid;
@@ -176,8 +184,14 @@ kbd {
 .bar .finish:not(.done):hover {
   background: var(--difflight-accent-hover);
 }
-.finish kbd {
-  margin-left: 8px;
+.bar .finish {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 4px;
+}
+.finish .line-icon {
+  stroke-width: 2;
 }
 
 .files {
@@ -247,10 +261,25 @@ kbd {
     transition: none;
   }
 }
-.files input {
+.find {
+  display: flex;
   flex: none;
+  gap: 8px;
+  padding: 8px;
+}
+.find button {
+  width: 28px;
   height: var(--difflight-control);
-  margin: 8px;
+  padding: 0;
+  color: var(--difflight-muted);
+}
+.find button .line-icon {
+  vertical-align: middle;
+}
+.files input {
+  flex: 1;
+  min-width: 0;
+  height: var(--difflight-control);
   padding: 0 8px;
   border: 1px solid var(--difflight-line);
   background: var(--difflight-surface);
@@ -280,6 +309,11 @@ ul ul > li::before {
   position: absolute;
   inset: 0 auto 0 -8px;
   border-left: 1px solid var(--difflight-line);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.list:hover ul ul > li::before {
+  opacity: 1;
 }
 
 .row {
@@ -309,7 +343,7 @@ ul ul > li::before {
   align-items: center;
   gap: 6px;
   width: 100%;
-  height: var(--difflight-control);
+  height: 26px;
   padding: 0 4px 0 24px;
   color: var(--difflight-muted);
   font-size: var(--difflight-small);
@@ -329,13 +363,24 @@ ul ul > li::before {
   font-weight: 400;
   text-overflow: ellipsis;
 }
-.reviewed strong {
+.reviewed strong,
+.row.folder strong {
   color: var(--difflight-muted);
+}
+/* The folder gives way first, then the name */
+.row .where {
+  flex: 1 1000 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row strong:has(+ .where) {
+  flex: 0 1 auto;
 }
 .fold::before {
   content: '';
   position: absolute;
-  top: 9px;
+  top: 10px;
   left: 4px;
   width: 5px;
   height: 5px;
@@ -344,7 +389,7 @@ ul ul > li::before {
   transform: rotate(-45deg);
 }
 .fold[aria-expanded='true']::before {
-  top: 8px;
+  top: 9px;
   transform: rotate(45deg);
 }
 
@@ -366,7 +411,7 @@ ul ul > li::before {
   display: grid;
   place-items: center;
   width: 22px;
-  height: var(--difflight-control);
+  height: 26px;
   padding: 0;
 }
 .folder .check {
@@ -398,15 +443,14 @@ ul ul > li::before {
 .check[aria-checked='mixed']::before {
   content: '–';
 }
-.row :is(.added, .removed),
 .file-header :is(.added, .removed) {
   font-weight: 500;
 }
-.row .added,
+.row:is(:hover, .current) .added,
 .file-header .added {
   color: var(--difflight-added);
 }
-.row .removed,
+.row:is(:hover, .current) .removed,
 .file-header .removed {
   color: var(--difflight-removed);
 }
@@ -416,8 +460,8 @@ ul ul > li::before {
 .threads {
   padding: 0 6px;
   border-radius: 8px;
-  background: var(--difflight-attention);
-  color: var(--difflight-on-attention);
+  background: color-mix(in srgb, var(--difflight-attention) 35%, transparent);
+  color: var(--difflight-ink);
   font-weight: 600;
   line-height: 16px;
 }
@@ -439,11 +483,6 @@ ul ul > li::before {
 }
 .shortcuts kbd {
   margin-right: 4px;
-  padding: 0 4px;
-  border-radius: 4px;
-  background: var(--difflight-line);
-  color: var(--difflight-ink);
-  font-weight: 500;
 }
 
 .diff {

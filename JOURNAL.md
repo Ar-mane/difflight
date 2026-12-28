@@ -219,3 +219,5 @@ To know:
 - **A reply field** is always at the bottom of a thread, as on GitLab and GitHub. A click opens the whole box.
 - The pencil and the bin are thin and grey, and take their colour under the mouse. A line separates the writing tools from the emojis.
 - **No strip above a thread any more**: it repeated the name and the line. A thread is never folded. Its place is written only when the lines around do not show it: several lines, an older version, or a line that is not on the screen.
+- **The list of files has two modes**: folders, or files only with their folder after the name. The order is the same, so N and B do not change. The choice is remembered.
+- The list is calmer: the numbers of lines take their colours under the mouse only, a folder shows its number of files until one is reviewed, and its guide lines show under the mouse.

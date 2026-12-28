@@ -1,8 +1,9 @@
 <script lang="ts">
   import FileTree from './FileTree.svelte';
+  import Icon from './Icon.svelte';
   import { plural } from './plural';
   import type { ReviewFile } from './review-tree';
-  import type { Review } from './review.svelte';
+  import type { FileView, Review } from './review.svelte';
 
   let { review }: { review: Review } = $props();
 
@@ -10,6 +11,11 @@
     ['N', 'next'],
     ['B', 'previous'],
     ['X', 'reviewed'],
+  ];
+
+  const FILE_VIEWS: { view: FileView; label: string }[] = [
+    { view: 'tree', label: 'Folders' },
+    { view: 'list', label: 'Files only' },
   ];
 
   const tree = $derived(review.findTree());
@@ -38,12 +44,26 @@
   {:else}
     <p class="progress"></p>
   {/if}
-  <input
-    type="text"
-    placeholder="Find a file"
-    aria-label="Find a file"
-    bind:value={review.filter}
-  />
+  <div class="find">
+    <input
+      type="text"
+      placeholder="Find a file"
+      aria-label="Find a file"
+      bind:value={review.filter}
+    />
+    <div class="group" role="group" aria-label="Show the files as">
+      {#each FILE_VIEWS as { view, label } (view)}
+        <button
+          title={label}
+          aria-label={label}
+          aria-pressed={review.fileView === view}
+          onclick={() => review.setFileView(view)}
+        >
+          <Icon name={view} />
+        </button>
+      {/each}
+    </div>
+  </div>
   <div class="list">
     {#if tree.files.length > 0}
       <FileTree {review} nodes={tree.children} />

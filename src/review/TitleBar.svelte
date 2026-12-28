@@ -1,6 +1,7 @@
 <script lang="ts">
   import { NUMBER_LIMITS } from '../lib/settings';
   import DecisionButtons from './DecisionButtons.svelte';
+  import Icon from './Icon.svelte';
   import type { Layout, Review } from './review.svelte';
   import { changeZoom, resetZoom } from './zoom';
 
@@ -66,9 +67,16 @@
   {#if review.openFile}
     <button
       class={['finish', { done: review.isOpenFileReviewed }]}
+      title={review.isOpenFileReviewed
+        ? 'Mark this file as not reviewed. Shortcut: X'
+        : 'Mark this file as reviewed and open the next one. Shortcut: X'}
       onclick={() => review.finishFile()}
     >
-      {review.isOpenFileReviewed ? 'Mark as not reviewed' : 'Reviewed, next'}<kbd>X</kbd>
+      {#if !review.isOpenFileReviewed}
+        <Icon name="check" />
+      {/if}
+      {review.isOpenFileReviewed ? 'Undo' : 'Reviewed'}
+      <kbd>X</kbd>
     </button>
   {/if}
 </header>

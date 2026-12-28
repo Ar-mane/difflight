@@ -78,3 +78,12 @@ export function buildReviewTree(files: ReviewFile[]): Folder {
     files: [...tree.files, ...quickLook.files],
   };
 }
+
+/** The same files in the same order, without their folders. */
+export const flattenTree = (tree: Folder): Folder => ({
+  ...tree,
+  children: [
+    ...tree.files.filter(({ quickReason }) => !quickReason),
+    ...tree.children.filter(({ path }) => path === QUICK_LOOK_PATH),
+  ],
+});

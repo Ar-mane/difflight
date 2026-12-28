@@ -20,7 +20,7 @@ GitLab colours the whole line and barely marks the words that changed. Difflight
 
 ## Review mode
 
-On a merge request, a pull request or a commit, click **Review mode** at the bottom right of the page, or in the pop-up. Difflight opens its own screen above the page: the diff of one file, a title bar and a tree of the files. It is the same on GitLab and on GitHub. Tick a file once you reviewed it, or a folder to tick all its files. If a file changes later, its tick goes away. Drag the edge of the tree to widen it.
+On a merge request, a pull request or a commit, click **Review mode** at the bottom right of the page, or in the pop-up. Difflight opens its own screen above the page: the diff of one file, a title bar and a tree of the files. It is the same on GitLab and on GitHub. Tick a file once you reviewed it, or a folder to tick all its files. If a file changes later, its tick goes away. Two buttons above the tree switch between folders and a plain list of files. Drag the edge of the tree to widen it.
 
 The files that rarely need a careful read wait at the end, in **Quick look**, where one click ticks them all: lock files, snapshots, generated or third-party code, files that only moved, and whitespace changes. A file with a comment, or where indentation matters, such as Python or YAML, stays with the others.
 

@@ -32,7 +32,7 @@
       <TreeIcon kind="folder" {name} {isOpen} />
     {/if}
     <strong>{name}</strong>
-    <span>{reviewedCount}/{files.length}</span>
+    <span>{reviewedCount > 0 ? `${reviewedCount}/${files.length}` : files.length}</span>
   </button>
 </div>
 {#if isOpen}
