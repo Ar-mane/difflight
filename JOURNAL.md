@@ -14,7 +14,7 @@ What was done, in order, why, and where we stopped. Read "Where we are" first, a
 2. Comments that are not on a line, the description of the change, images, and attached files.
 3. On GitHub: comment, reply, resolve, approve and request changes. It needs a token that can write.
 4. Run `pnpm check` on GitHub at every push.
-5. Send version 1.0.1 to the Chrome Web Store: `store/LISTING.md` has every text and picture.
+5. Wait for the answer of the Chrome Web Store on version 1.0.1, sent on 2026-12-28. Once approved, it goes online by itself, unlisted: only people with the link find it.
 
 ### Never tried
 
@@ -225,3 +225,4 @@ To know:
 - The name is now **Difflight**: it also works on GitHub. The version is **1.0.1**, written in `package.json` only.
 - The texts tell about reactions, the preview and the two lists of files. The pictures show the new look, and one is about comments. It replaces the one about new lines, as the store takes five.
 - Before the user adds a site, the pop-up says what Difflight reads there, as the store asks for it.
+- **Sent to the store on 2026-12-28**, free, unlisted, in all regions. Its ID is `bdnlhcnjgjcmfppbdhcmehnjbboahnnc`. The data ticked: identity, sign-in, personal messages and website content.
