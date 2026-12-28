@@ -1,6 +1,7 @@
 <script lang="ts">
   import { browser } from 'wxt/browser';
   import { toSite } from '../lib/sites';
+  import DataNotice from './DataNotice.svelte';
   import type { PopupState } from './popup-state.svelte';
   import { allowedSites, allowSite } from './site-access.svelte';
 
@@ -49,3 +50,6 @@
     </button>
   {/if}
 </section>
+{#if site && !isActive}
+  <DataNotice />
+{/if}

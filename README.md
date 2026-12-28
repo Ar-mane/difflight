@@ -61,7 +61,7 @@ You can also paste a link to your GitLab, or `github.com`, in the **Sites** tab 
 
 ## Privacy
 
-Difflight collects nothing. It only talks to the sites you add: your GitLab, with your session, and GitHub's API, with your token if you gave one. That token stays in this browser, and web pages cannot read it. Difflight sends something only when you comment, preview, edit or delete a comment, react, apply a suggestion, reply, resolve, approve or request changes. It only runs on the sites you add, and your settings stay in Chrome's storage, which Google syncs if you turned sync on. See the [privacy policy](store/PRIVACY.md).
+The author receives no data from you. Difflight only talks to the sites you add: your GitLab, with your session, and GitHub's API, with your token if you gave one. That token stays in this browser, and web pages cannot read it. Difflight sends something only when you comment, preview, edit or delete a comment, react, apply a suggestion, reply, resolve, approve or request changes. It only runs on the sites you add, and your settings stay in Chrome's storage, which Google syncs if you turned sync on. See the [privacy policy](store/PRIVACY.md).
 
 ## Limits
 

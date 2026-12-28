@@ -15,7 +15,7 @@ If you turned Chrome sync on, Google copies them to your other devices, under Go
 
 In this browser only (`chrome.storage.local`):
 
-- your GitHub token, if you give one. It is only sent to GitHub's API, and web pages cannot read it.
+- your GitHub token, if you give one. It is only sent to GitHub's API, and web pages cannot read it. The extension does not encrypt it: someone who can open your Chrome profile could read it. Use a token that only reads.
 
 In this browser only, in the storage of the GitLab or GitHub site where you use review mode. That site's own pages can read it:
 
@@ -35,6 +35,12 @@ In review mode, it asks the open site for the changed files and the comments, fo
 It sends something to your GitLab only when you ask for it: to preview, send, edit or delete a comment, react, reply, resolve or reopen a thread, apply a suggestion, approve or request changes.
 
 Comments can contain pictures, such as the photo of their author. Your browser loads them from the address that the site gives, as it does on the site itself.
+
+If the address of your GitLab starts with `http://`, what you read and send is not encrypted on the network, as when you use that site without the extension.
+
+## How this data is used
+
+Difflight's use of your data follows the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/policies), including the Limited Use requirements. The data only serves to show and review code changes.
 
 ## Delete your data
 

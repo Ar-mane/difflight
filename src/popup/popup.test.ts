@@ -105,6 +105,13 @@ test('activates the site of the current tab in one click', async () => {
   expect(readText('.current-site button')).toBe('Review mode');
 });
 
+test('says what it reads before the user turns a site on', async () => {
+  await openPopup({ tabs: [{ id: 1, url: SITE }] });
+  expect(readText('.current-site + .hint')).toMatch(/reads the code changes and comments/);
+  await click('.current-site button', 'Turn on');
+  expect(document.querySelector('.current-site + .hint')).toBeNull();
+});
+
 test('has already saved the site when Chrome asks, as the pop-up may close', async () => {
   await openPopup();
   Object.assign(fakeBrowser.permissions, { request: () => new Promise(() => {}) });

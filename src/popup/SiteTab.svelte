@@ -1,5 +1,6 @@
 <script lang="ts">
   import { toSite } from '../lib/sites';
+  import DataNotice from './DataNotice.svelte';
   import GithubToken from './GithubToken.svelte';
   import type { PopupState } from './popup-state.svelte';
   import { allowedSites, allowSite, removeSite } from './site-access.svelte';
@@ -32,6 +33,7 @@
   />
   <button class="primary">Add</button>
 </form>
+<DataNotice />
 <ul>
   {#each popup.sites as site (site)}
     <li>
