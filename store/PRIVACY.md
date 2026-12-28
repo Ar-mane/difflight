@@ -1,6 +1,6 @@
 # Privacy policy of Difflight
 
-Last updated: 27 December 2026
+Last updated: 28 December 2026
 
 The author of Difflight receives no data from you, and sells none. The extension only talks to the sites you add: your GitLab, or GitHub and its API. It has no ads and no tracking.
 
@@ -21,7 +21,7 @@ In this browser only, in the storage of the GitLab or GitHub site where you use 
 
 - the files you marked as reviewed;
 - the comments you started and did not send;
-- the layout of the diff and the width of the file list.
+- the layout of the diff, and how the file list is shown.
 
 ## What the extension reads
 
@@ -32,7 +32,7 @@ In this browser only, in the storage of the GitLab or GitHub site where you use 
 
 In review mode, it asks the open site for the changed files and the comments, for the whole file when you show hidden lines, and asks GitLab whether you can approve. On GitLab, it uses your session. On GitHub, it uses your token if you gave one, and it only reads.
 
-It sends something to your GitLab only when you ask for it: to send, edit or delete a comment, reply, resolve or reopen a thread, apply a suggestion, approve or request changes.
+It sends something to your GitLab only when you ask for it: to preview, send, edit or delete a comment, react, reply, resolve or reopen a thread, apply a suggestion, approve or request changes.
 
 Comments can contain pictures, such as the photo of their author. Your browser loads them from the address that the site gives, as it does on the site itself.
 

@@ -12,7 +12,7 @@ Then choose **New item**, upload the zip file, and fill in the tabs below.
 
 ## Store listing
 
-**Title and summary**: taken from the manifest, in `wxt.config.ts`.
+**Title and summary**: the name and the description in `wxt.config.ts`.
 
 **Description**:
 
@@ -23,8 +23,8 @@ GitLab colours the whole line and barely marks the words that changed. Difflight
 
 • The changed words stand out, both added and removed.
 • New sentences and lines are marked, even where GitLab marks nothing.
-• Review mode, on GitLab and GitHub: only the diff, one file at a time, with the list of what is left to review.
-• On GitLab, comment on one or several lines, suggest a change, reply, react, resolve, approve or request changes without leaving review mode.
+• Review mode, on GitLab and GitHub: only the diff, one file at a time, with the list of what is left to review, as folders or as plain files.
+• On GitLab, comment on one or several lines, suggest a change, preview it, reply, react with an emoji, resolve, approve or request changes without leaving review mode.
 • Side-by-side and inline views.
 • Six palettes, and every colour changes with a click in the preview.
 • Profiles to save, copy and import, so that a team shares the same settings.
@@ -46,11 +46,11 @@ Difflight is an independent project, not affiliated with GitLab Inc. or GitHub, 
 | Field | File |
 |---|---|
 | Store icon | `icon-128.png` |
-| Screenshots | `1-before-after.png`, `2-review-mode.png`, `3-new-lines.png`, `4-colours.png`, `5-profiles.png` |
+| Screenshots | `1-before-after.png`, `2-review-mode.png`, `3-comments.png`, `4-colours.png`, `5-profiles.png` |
 | Small promo tile | `promo-440x280.png` |
 | Marquee promo tile | `marquee-1400x560.png` |
 
-The merge request in the review mode pictures is invented.
+The merge request in the pictures of review mode and comments is invented.
 
 ## Privacy
 
@@ -109,4 +109,4 @@ No account is needed.
 
 ## Publish an update
 
-Raise `version` in `wxt.config.ts`, make the zip file again and upload it in the console.
+Raise `version` in `package.json`, make the zip file again and upload it in the console.

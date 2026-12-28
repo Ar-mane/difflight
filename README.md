@@ -1,4 +1,4 @@
-# Difflight for GitLab
+# Difflight
 
 A Chrome extension that makes the real changes stand out in GitLab diffs, with its own review screen for GitLab and GitHub.
 
@@ -38,7 +38,7 @@ The files that rarely need a careful read wait at the end, in **Quick look**, wh
 | Comment, suggest, reply, react, resolve | Merge requests | Not yet |
 | Approve, request changes | Merge requests | Not yet |
 
-To comment, hover a line and click the `+` next to its number. Drag from that `+` to another line to comment on several lines. `Ctrl` + `Enter` sends it. Until then, the text is kept in your browser, even if you leave or reload the page. You can edit and delete your own comments, and **Apply** a suggestion, which adds a commit. A comment is sent at once: there are no pending reviews yet. **Request changes** and **Approve** ask for a second click, because GitLab tells the others at once. If new commits arrived since you opened the review, GitLab refuses the approval.
+To comment, hover a line and click the `+` next to its number. Drag from that `+` to another line to comment on several lines. **Preview** shows it as GitLab will. `Ctrl` + `Enter` sends it. Until then, the text is kept in your browser, even if you leave or reload the page. Hover a comment to react with an emoji. You can edit and delete your own comments, and **Apply** a suggestion, which adds a commit. A comment is sent at once: there are no pending reviews yet. **Request changes** and **Approve** ask for a second click, because GitLab tells the others at once. If new commits arrived since you opened the review, GitLab refuses the approval.
 
 On GitHub, public repositories work without an account, for a few pull requests per hour. For private ones, or to see which threads are resolved, add a token that only reads in the **Sites** tab of the pop-up.
 
@@ -61,7 +61,7 @@ You can also paste a link to your GitLab, or `github.com`, in the **Sites** tab 
 
 ## Privacy
 
-Difflight collects nothing. It only talks to the sites you add: your GitLab, with your session, and GitHub's API, with your token if you gave one. That token stays in this browser, and web pages cannot read it. Difflight sends something only when you comment, edit or delete a comment, apply a suggestion, reply, resolve, approve or request changes. It only runs on the sites you add, and your settings stay in Chrome's storage, which Google syncs if you turned sync on. See the [privacy policy](store/PRIVACY.md).
+Difflight collects nothing. It only talks to the sites you add: your GitLab, with your session, and GitHub's API, with your token if you gave one. That token stays in this browser, and web pages cannot read it. Difflight sends something only when you comment, preview, edit or delete a comment, react, apply a suggestion, reply, resolve, approve or request changes. It only runs on the sites you add, and your settings stay in Chrome's storage, which Google syncs if you turned sync on. See the [privacy policy](store/PRIVACY.md).
 
 ## Limits
 

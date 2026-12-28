@@ -14,9 +14,7 @@ What was done, in order, why, and where we stopped. Read "Where we are" first, a
 2. Comments that are not on a line, the description of the change, images, and attached files.
 3. On GitHub: comment, reply, resolve, approve and request changes. It needs a token that can write.
 4. Run `pnpm check` on GitHub at every push.
-5. Before the Chrome Web Store:
-   - choose a name: "Difflight for GitLab" is now too narrow;
-   - choose the new version number: the manifest still says 3.1.
+5. Send version 4.0.0 to the Chrome Web Store: `store/LISTING.md` has every text and picture.
 
 ### Never tried
 
@@ -221,3 +219,8 @@ To know:
 - **No strip above a thread any more**: it repeated the name and the line. A thread is never folded. Its place is written only when the lines around do not show it: several lines, an older version, or a line that is not on the screen.
 - **The list of files has two modes**: folders, or files only with their folder after the name. The order is the same, so N and B do not change. The choice is remembered.
 - The list is calmer: the numbers of lines take their colours under the mouse only, a folder shows its number of files until one is reviewed, and its guide lines show under the mouse.
+
+### 25. Ready for the Chrome Web Store
+
+- The name is now **Difflight**: it also works on GitHub. The version is **4.0.0**, written in `package.json` only.
+- The texts tell about reactions, the preview and the two lists of files. The pictures show the new look, and one is about comments. It replaces the one about new lines, as the store takes five.

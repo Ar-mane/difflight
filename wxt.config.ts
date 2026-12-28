@@ -8,10 +8,9 @@ export default defineConfig({
   // Readable in the browser, and for the people who review the extension
   vite: () => ({ build: { minify: false } }),
   manifest: {
-    name: 'Difflight for GitLab',
+    name: 'Difflight',
     description:
       'Makes added and removed text stand out in GitLab diffs, with a review screen for GitLab and GitHub.',
-    version: '3.1',
     minimum_chrome_version: '123',
     action: { default_title: 'Difflight' },
     permissions: ['activeTab', 'scripting', 'storage'],
