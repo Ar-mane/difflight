@@ -85,6 +85,76 @@ test('says how many files were reviewed', async () => {
   expect(review.readTexts('.mark.done')).toEqual(['✓ 1 reviewed']);
 });
 
+const gitlabStatus = (iid: string, options?: object) => ({
+  iid,
+  approved: true,
+  conflicts: false,
+  resolvableDiscussionsCount: 0,
+  resolvedDiscussionsCount: 0,
+  approvedBy: { nodes: [] as object[] },
+  reviewers: { nodes: [] as object[] },
+  ...options,
+});
+
+const readStatuses = ({ findAll }: Review) =>
+  findAll('.requests a').map((row) =>
+    [...row.querySelectorAll('.status-label')].map((label) => label.textContent?.trim()),
+  );
+
+test('says where each GitLab review stands', async () => {
+  const nodes = [
+    gitlabStatus('7', { approvedBy: { nodes: [{}] }, resolvableDiscussionsCount: 5 }),
+    gitlabStatus('8', { resolvableDiscussionsCount: 2, resolvedDiscussionsCount: 2 }),
+    gitlabStatus('9', {
+      conflicts: true,
+      reviewers: { nodes: [{ mergeRequestInteraction: { reviewState: 'REQUESTED_CHANGES' } }] },
+    }),
+  ];
+  const review = await openReview(GITLAB_URL, {
+    resolvableDiscussionsCount: { body: { data: { project: { mergeRequests: { nodes } } } } },
+    ...answers,
+  });
+  await review.click('.switch');
+  expect(readStatuses(review)).toEqual([
+    ['Approved', '5 to resolve'],
+    ['Not approved', '2 resolved'],
+    ['Changes requested', 'Conflicts'],
+  ]);
+});
+
+const githubRequest = (number: number) => ({
+  number,
+  title: 'Add',
+  user: null,
+  created_at: '2026-01-01T10:00:00Z',
+  head: { ref: 'add' },
+});
+
+const githubStatus = (number: number, reviewDecision: string | null, states: string[]) => ({
+  number,
+  mergeable: number === 9 ? 'CONFLICTING' : 'MERGEABLE',
+  reviewDecision,
+  latestOpinionatedReviews: { nodes: states.map((state) => ({ state })) },
+  reviewThreads: { nodes: [{ isResolved: true }, { isResolved: number !== 7 }] },
+});
+
+test('says where each GitHub review stands, even where no review is required', async () => {
+  const nodes = [
+    githubStatus(7, null, ['APPROVED']),
+    githubStatus(8, 'REVIEW_REQUIRED', ['APPROVED']),
+    githubStatus(9, null, ['APPROVED', 'CHANGES_REQUESTED']),
+  ];
+  const review = await openReview('https://github.com/team/shop/pulls', {
+    'pulls?state=open': { body: [7, 8, 9].map(githubRequest) },
+    graphql: { body: { data: { repository: { pullRequests: { nodes } } } } },
+  });
+  expect(readStatuses(review)).toEqual([
+    ['Approved', '1 to resolve'],
+    ['Not approved', '2 resolved'],
+    ['Changes requested', '2 resolved', 'Conflicts'],
+  ]);
+});
+
 test('goes to the chosen one, whose page then opens its review', async () => {
   const review = await openReview(GITLAB_URL, answers);
   await review.click('.switch');
@@ -102,15 +172,7 @@ test.each([
     'https://github.com/team/shop/pulls',
     {
       'pulls?state=open': {
-        body: [
-          {
-            number: 7,
-            title: 'Add',
-            user: null,
-            created_at: '2026-01-01T10:00:00Z',
-            head: { ref: 'add' },
-          },
-        ],
+        body: [githubRequest(7)],
       },
     },
     1,

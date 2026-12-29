@@ -1,15 +1,17 @@
 <script lang="ts">
-  import type { OpenRequest } from '../hosts/types';
+  import type { OpenRequest, RequestStatus } from '../hosts/types';
   import { describeAge, describeDate } from './describe-thread';
   import Face from './Face.svelte';
+  import RequestStatuses from './RequestStatuses.svelte';
   import { countReviewedFiles } from './reviewed-files';
 
   interface Props {
     request: OpenRequest;
+    status: RequestStatus | undefined;
     isCurrent: boolean;
     onChoose: (event: MouseEvent) => void;
   }
-  let { request, isCurrent, onChoose }: Props = $props();
+  let { request, status, isCurrent, onChoose }: Props = $props();
 
   const reviewedCount = $derived(countReviewedFiles(request.changeId));
 </script>
@@ -33,4 +35,5 @@
     {#if request.isDraft}<span class="mark">Draft</span>{/if}
     {#if reviewedCount > 0}<span class="mark done">✓ {reviewedCount} reviewed</span>{/if}
   </span>
+  {#if status}<RequestStatuses {status} />{/if}
 </a>

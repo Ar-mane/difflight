@@ -86,7 +86,8 @@ test('activates the site of the current tab in one click', async () => {
   await click('.current-site button', 'Turn on');
   expect((await readStored()).sites).toEqual([SITE]);
   expect(allowed.has(`${SITE}/*`)).toBe(true);
-  expect(readText('.current-site button')).toBe('Review mode');
+  expect(readText('.current-site')).toMatch(/is active here/);
+  expect(document.querySelector('.current-site button')).toBeNull();
 });
 
 test('says what it reads before the user turns a site on', async () => {
@@ -248,17 +249,6 @@ test('saves a change that is still pending when the pop-up closes', async () => 
   expect(await readStored()).toEqual({});
   window.dispatchEvent(new Event('pagehide'));
   expect((await readStored()).settings.zoom).toBe(120);
-});
-
-const activeTab = { id: 7, url: `${SITE}/merge_requests/1/diffs` };
-
-test('starts a review in the open tab, then gets out of the way', async () => {
-  const answer = vi.fn(() => true);
-  await openPopup({ ...allowedSite, tabs: [{ ...activeTab, answer }] });
-  const close = vi.spyOn(window, 'close').mockImplementation(() => {});
-  await click('.current-site button', 'Review mode');
-  expect(answer).toHaveBeenCalledWith('enter-review');
-  expect(close).toHaveBeenCalledOnce();
 });
 
 const GITHUB = { stored: { sites: ['https://github.com'] } };

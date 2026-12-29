@@ -128,11 +128,21 @@ export interface OpenRequest {
   isMine: boolean;
 }
 
+/** Where the review of an open request stands. */
+export interface RequestStatus {
+  decision: 'approved' | 'changes' | 'pending';
+  threadCount: number;
+  openThreadCount: number;
+  hasConflicts: boolean;
+}
+
 /** What a site has to offer. Without `discussion` or `decision`, the review only reads. */
 export interface ChangeSource {
   load: () => Promise<Change>;
   /** What is open in the project, the most recent first. */
   listRequests: () => Promise<OpenRequest[]>;
+  /** By reference, for the same ones. */
+  readStatuses: () => Promise<Map<string, RequestStatus>>;
   /** A whole file, as it is after the change. */
   readFile: (change: Change, path: string) => Promise<string>;
   /** The page address of a whole file. */

@@ -6,6 +6,8 @@ GitLab colours the whole line and barely marks the words that changed. Difflight
 
 ![The same diff in GitLab alone, then with Difflight: the changed words stand out in strong green and red](store/images/1-before-after.png)
 
+**[Download Difflight](https://github.com/Ar-mane/difflight/releases/latest/download/difflight-chrome.zip)**, then see [how to install it](#install).
+
 ## What it does
 
 - Brings out the changed words, both added and removed.
@@ -19,7 +21,7 @@ GitLab colours the whole line and barely marks the words that changed. Difflight
 
 ## Review mode
 
-On a merge request, a pull request or a commit, click **Review with Difflight**, beside the tabs of the page, or **Review mode** in the pop-up. Difflight opens its own screen above the page: the diff of one file, a title bar and a tree of the files. It is the same on GitLab and on GitHub. Tick a file once you reviewed it, or a folder to tick all its files. If a file changes later, its tick goes away. Two buttons above the tree switch between folders and a plain list of files. Drag the edge of the tree to widen it. Click the title at the top to slide in the list of what is open in the project, the newest first: search a number, a title, a person or a branch, or keep only yours, or those of one person. Next to it, the branches and their commits are links. **Exit** on the right leaves the review. The same button on the list of merge requests or pull requests starts there. Images show before and after the change, and **Preview** does the same for Markdown and SVG files: side by side in **Split**.
+On a merge request, a pull request or a commit, click **Review with Difflight**, beside the tabs of the page. Difflight opens its own screen above the page: the diff of one file, a title bar and a tree of the files. It is the same on GitLab and on GitHub. Tick a file once you reviewed it, or a folder to tick all its files. If a file changes later, its tick goes away. Two buttons above the tree switch between folders and a plain list of files. Drag the edge of the tree to widen it. Click the title at the top to slide in the list of what is open in the project, the newest first: search a number, a title, a person or a branch, or keep only yours, or those of one person. Each one says if it is approved, how many threads are left to resolve, and if it has conflicts. On GitHub, this needs a token. Next to it, the branches and their commits are links. **Exit** on the right leaves the review. The same button on the list of merge requests or pull requests starts there. Images show before and after the change, and **Preview** does the same for Markdown and SVG files: side by side in **Split**.
 
 The files that rarely need a careful read wait at the end, in **Quick look**, where one click ticks them all: lock files, snapshots, generated or third-party code, files that only moved, and whitespace changes. A file with a comment, or where indentation matters, such as Python or YAML, stays with the others.
 
@@ -63,16 +65,20 @@ How Difflight uses and protects it:
 - You decide what it can do: choose the repositories, give only the permissions above, and an expiry date. The link in the pop-up proposes 90 days. You can revoke it on GitHub at any time.
 - Chrome keeps it in your profile without encrypting it, as it does for the data of every extension. Someone who can open your computer session could read it, so lock your computer.
 
-## Install from source
+## Install
 
-You need Chrome 123 or later, [Node.js](https://nodejs.org) 22 or later and [pnpm](https://pnpm.io).
+You need Chrome 123 or later.
 
-1. Download this repository, open a terminal in it, and run `pnpm install`, then `pnpm build`.
+1. [Download the latest version](https://github.com/Ar-mane/difflight/releases/latest/download/difflight-chrome.zip) and unzip it in a folder that you keep: Chrome reads the extension from there.
 2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and choose the `.output/chrome-mv3` folder. Keep it: Chrome reads the extension from there.
+3. Click **Load unpacked** and choose that folder.
 4. Open your GitLab, click the Difflight icon, then **Turn on**, and accept Chrome's request.
 
 You can also paste the link of a GitLab or of a GitHub in its part of the **Sites** tab.
+
+Chrome does not update an extension installed this way. For a newer version, replace what is in the folder, then click the reload arrow of Difflight in `chrome://extensions`.
+
+To build it yourself, you need [Node.js](https://nodejs.org) 22 or later and [pnpm](https://pnpm.io). Run `pnpm install`, then `pnpm build`, and choose the `.output/chrome-mv3` folder in step 3.
 
 ## Privacy
 

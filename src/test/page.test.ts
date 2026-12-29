@@ -1,4 +1,4 @@
-import { expect, test, vi } from 'vitest';
+import { expect, test } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { fakeHighlights, prepareBrowser, settle } from './browser';
 import { recent } from './gitlab-pages';
@@ -34,11 +34,4 @@ test('runs once, even when the background starts it again', async () => {
   const style = readStyle();
   await startPageScript();
   expect(readStyle()).toBe(style);
-});
-
-test('tells the pop-up whether there is something to review', async () => {
-  await openDiffPage();
-  const answer = vi.fn();
-  await fakeBrowser.runtime.onMessage.trigger('enter-review', {}, answer);
-  expect(answer).toHaveBeenCalledWith(false);
 });

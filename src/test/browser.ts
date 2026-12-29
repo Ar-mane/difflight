@@ -8,7 +8,6 @@ export interface FakeTab {
   isErrorPage?: boolean;
   /** Set once a script ran there. */
   isRunning?: boolean;
-  answer?: (message: unknown) => unknown;
 }
 
 interface BrowserOptions {
@@ -55,17 +54,6 @@ function createScripting(tabs: FakeTab[], registered: Script[]) {
   };
 }
 
-const createTabs = (tabs: FakeTab[]) => ({
-  query: async () => tabs,
-  sendMessage: async (tabId: number, message: unknown) => {
-    const tab = tabs.find(({ id }) => id === tabId);
-    if (!tab?.answer) {
-      throw new Error('Receiving end does not exist');
-    }
-    return tab.answer(message);
-  },
-});
-
 /** Completes WXT's fake browser with the other parts that Difflight uses. */
 export async function prepareBrowser(options: BrowserOptions = {}) {
   const { stored = {}, allowedPatterns = [], tabs = [] } = options;
@@ -75,7 +63,7 @@ export async function prepareBrowser(options: BrowserOptions = {}) {
   const openPopup = vi.fn(async () => {});
   Object.assign(fakeBrowser.permissions, createPermissions(allowed));
   Object.assign(fakeBrowser.scripting, createScripting(tabs, registered));
-  Object.assign(fakeBrowser.tabs, createTabs(tabs));
+  Object.assign(fakeBrowser.tabs, { query: async () => tabs });
   Object.assign(fakeBrowser.action, { openPopup });
   Object.assign(fakeBrowser.storage.local, { setAccessLevel: vi.fn(async () => {}) });
   await fakeBrowser.storage.sync.set(stored);

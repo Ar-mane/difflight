@@ -47,7 +47,7 @@ kbd {
   border-radius: 4px;
   background: var(--difflight-surface);
   color: var(--difflight-muted);
-  font: 500 var(--difflight-small) / 16px var(--difflight-font);
+  font: var(--difflight-small) / 16px var(--difflight-font);
   text-align: center;
 }
 .screen {
@@ -78,7 +78,7 @@ kbd {
 }
 .bar h1 strong {
   overflow: hidden;
-  font-weight: 600;
+  font-weight: 400;
   text-overflow: ellipsis;
 }
 .branches,
@@ -99,13 +99,8 @@ kbd {
   align-items: center;
   gap: 6px;
   min-width: 0;
-  box-shadow: 0 0 0 1px var(--difflight-control-line);
-}
-.bar .switch:hover {
-  box-shadow: 0 0 0 1px var(--difflight-accent);
 }
 .bar .switch[aria-expanded='true'] {
-  box-shadow: 0 0 0 1px var(--difflight-accent);
   background: var(--difflight-selected);
 }
 .switch b {
@@ -164,7 +159,7 @@ kbd {
   background: var(--difflight-surface);
   box-shadow: 0 0 0 1px var(--difflight-line);
   color: var(--difflight-ink);
-  font: 12px / 22px var(--difflight-code-font);
+  font: var(--difflight-text) / 22px var(--difflight-code-font);
 }
 .branch a {
   padding: 0 6px;
@@ -205,7 +200,6 @@ kbd {
   padding: 0 8px;
   background: var(--difflight-surface);
   box-shadow: 0 0 0 1px var(--difflight-line);
-  font-weight: 500;
   white-space: nowrap;
 }
 :is(.bar, .actions) button:hover,
@@ -344,7 +338,7 @@ kbd {
 .progress strong {
   flex: none;
   color: var(--difflight-ink);
-  font-weight: 600;
+  font-weight: 400;
 }
 @media (prefers-reduced-motion: reduce) {
   .progress::after {
@@ -425,7 +419,6 @@ ul ul > li::before {
 }
 .row.current strong {
   color: var(--difflight-ink);
-  font-weight: 600;
 }
 .open,
 .fold {
@@ -453,9 +446,6 @@ ul ul > li::before {
 .reviewed strong,
 .row.folder strong {
   color: var(--difflight-muted);
-}
-.row.folder strong {
-  font-weight: 600;
 }
 .row.folder:hover strong {
   color: var(--difflight-ink);
@@ -545,9 +535,6 @@ ul ul > li::before {
 }
 .check[aria-checked='mixed']::before {
   content: '–';
-}
-.file-header :is(.added, .removed) {
-  font-weight: 500;
 }
 .row:is(:hover, .current) .added,
 .file-header .added {
@@ -649,7 +636,6 @@ ul ul > li::before {
   background: var(--difflight-attention);
   box-shadow: var(--difflight-popup-shadow);
   color: var(--difflight-on-attention);
-  font-weight: 500;
 }
 .notice button {
   flex: none;
@@ -679,13 +665,11 @@ ul ul > li::before {
   display: flex;
   min-width: 0;
   color: var(--difflight-ink);
-  font-weight: 600;
 }
 /* The folder gives way, the name stays */
 .file-header h2 span {
   overflow: hidden;
   color: var(--difflight-muted);
-  font-weight: 400;
   text-overflow: ellipsis;
 }
 .file-header .icon {
@@ -714,7 +698,6 @@ ul ul > li::before {
   border-radius: 9px;
   background: var(--difflight-hover);
   font-size: var(--difflight-small);
-  font-weight: 500;
   line-height: 18px;
   text-overflow: ellipsis;
 }
@@ -739,7 +722,6 @@ ul ul > li::before {
   gap: 6px;
   height: var(--difflight-control);
   padding: 0 10px 0 8px;
-  font-weight: 500;
 }
 .comment-file {
   box-shadow: 0 0 0 1px var(--difflight-line);
@@ -768,7 +750,6 @@ ul ul > li::before {
 .file-header .group button {
   height: 24px;
   padding: 0 8px;
-  font-weight: 500;
 }
 .file-preview {
   display: grid;
@@ -787,7 +768,6 @@ ul ul > li::before {
 .version h3 {
   margin-bottom: 12px;
   color: var(--difflight-muted);
-  font-weight: 600;
 }
 .version.picture {
   text-align: center;
@@ -1220,6 +1200,7 @@ tr:hover > td > .add,
   justify-content: flex-end;
   gap: 8px;
   padding: 8px 12px;
+  font: var(--difflight-text) / 1.5 var(--difflight-font);
 }
 .thread > .actions,
 .comment + .composer {
@@ -1238,7 +1219,6 @@ tr:hover > td > .add,
   flex: 1;
   background: var(--difflight-side);
   color: var(--difflight-muted);
-  font-weight: 400;
   text-align: left;
   cursor: text;
 }
@@ -1463,7 +1443,6 @@ mark[class] {
 .filters .group button {
   height: var(--difflight-control);
   padding: 0 8px;
-  font-weight: 500;
   white-space: nowrap;
 }
 .filters .count {
@@ -1485,10 +1464,9 @@ mark[class] {
   border-radius: var(--difflight-corner);
   appearance: none;
   background: var(--difflight-surface);
-  box-shadow: 0 0 0 1px var(--difflight-control-line);
+  box-shadow: 0 0 0 1px var(--difflight-line);
   color: inherit;
   font: inherit;
-  font-weight: 500;
   text-overflow: ellipsis;
   cursor: pointer;
 }
@@ -1525,7 +1503,6 @@ mark[class] {
 }
 .requests a[aria-current] {
   background: var(--difflight-selected);
-  box-shadow: inset 3px 0 var(--difflight-accent);
 }
 .requests .avatar {
   width: 20px;
@@ -1539,7 +1516,7 @@ mark[class] {
   -webkit-line-clamp: 2;
 }
 .headline strong {
-  font-weight: 500;
+  font-weight: 400;
 }
 .request-number {
   margin-right: 2px;
@@ -1555,6 +1532,31 @@ mark[class] {
   font-size: var(--difflight-small);
   white-space: nowrap;
 }
+.statuses {
+  display: flex;
+  grid-column: 2;
+  gap: 12px;
+  color: var(--difflight-muted);
+  font-size: var(--difflight-small);
+  white-space: nowrap;
+}
+.status-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.status-label.approved {
+  color: var(--difflight-added);
+}
+.status-label.changes {
+  color: var(--difflight-removed);
+}
+.status-label.open-threads {
+  color: var(--difflight-ink);
+}
+.open-threads .line-icon {
+  fill: var(--difflight-attention);
+}
 .author {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1563,7 +1565,6 @@ mark[class] {
   padding: 0 6px;
   border-radius: 8px;
   background: var(--difflight-hover);
-  font-weight: 500;
   line-height: 16px;
 }
 .mark.done {

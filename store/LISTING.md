@@ -27,6 +27,7 @@ A normal diff colours the whole line and barely marks the words that changed. Di
 • New sentences and lines are marked too.
 • Review mode: only the diff, one file at a time, with the list of what is left to review, as folders or as plain files.
 • Comment on a line, several lines or a whole file, suggest a change, preview it, reply, react with an emoji and resolve, without leaving review mode. On GitLab, also approve or request changes.
+• The list of open requests says which are approved, how many comments are left to resolve, and which have conflicts. On GitHub, this needs a token.
 • Side-by-side and inline views.
 • A gallery of twelve combinations of colours, and your own: every colour changes with a click in the preview.
 • Works with gitlab.com, self-hosted GitLab and github.com.

@@ -13,8 +13,7 @@ What was done, in order, why, and where we stopped. Read "Where we are" first, a
 1. Pending reviews: write several comments, then send them together. Today, each one is sent at once.
 2. Comments on the whole change, its description, and attached files.
 3. On GitHub: approve and request changes.
-4. Run `pnpm check` on GitHub at every push.
-5. Make the extension public in the Chrome Web Store. Version 1.0.1 is approved and online, but unlisted: the search of the store does not show it. To change in the dashboard: Distribution, Visibility, Public, then submit again. Version 1.0.2 is ready but not sent: upload `.output/difflight-1.0.2-chrome.zip`, made by `pnpm zip`, then copy the texts and pictures of `store/`.
+4. Make the extension public in the Chrome Web Store. Version 1.0.1 is approved and online, but unlisted: the search of the store does not show it. To change in the dashboard: Distribution, Visibility, Public, then submit again. Version 1.0.2 is ready but not sent: upload `.output/difflight-1.0.2-chrome.zip`, made by `pnpm zip`, then copy the texts and pictures of `store/`. Remove the picture of the profiles there.
 
 ### Never tried
 
@@ -344,3 +343,25 @@ The first one was a plain list with three tabs, often at zero, and it went away 
 ### 42. Version 1.0.2
 
 - The store pictures all show this version, with the colours it starts with. Review mode and comments are photographed on an invented merge request.
+
+### 43. Lighter text and borders
+
+- The user liked how the branches and commits look in the title bar: small and regular. The texts of the review and of the pop-up now have the same size, and titles, file names and buttons are no longer bold. The number of a request still is.
+- The font of the code was tried for these texts too, but it spread them out. Only the code, the branches and the commits have it.
+- The title button, the list of people and the current request lost their strong borders.
+
+### 44. One way into the review
+
+- **Review mode** in the pop-up did the same as **Review with Difflight** on the page, and showed even where there was nothing to review. It is gone. Turning off the button of the page now hides review mode, and the option says so.
+
+### 45. Where each review stands, in the list
+
+- Each open request says if it is approved, how many threads are left to resolve, and if it has conflicts. One question to the site brings them all, after the list, which does not wait for them.
+- Without a token, GitHub does not tell: the list stays as it was. The checks (CI) are not there: on GitHub, they would need more permissions on the token.
+- **Not approved** also covers a request with fewer approvals than the project wants.
+
+### 46. A release at every push
+
+- A push on `main` runs every check on GitHub, then publishes the zip as a release. The README links to the last one, so anybody can install Difflight without the store.
+- No other store works for Chrome: outside of its own, an extension is loaded by hand and does not update itself.
+- The pictures of the store show the lighter texts, still for version 1.0.2, which was not sent yet.

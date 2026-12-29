@@ -8,6 +8,7 @@ import {
   type InMergeRequest,
 } from './gitlab-api';
 import { createGitlabDecision } from './gitlab-decision';
+import { readGitlabStatuses } from './gitlab-statuses';
 import { createGitlabDiscussion } from './gitlab-threads';
 import { encodePath } from './encode-path';
 import { createFile } from './parse-patch';
@@ -173,7 +174,7 @@ async function listRequests(address: ChangeAddress, projectUrl: string) {
   }));
 }
 
-type ProjectReader = Pick<ChangeSource, 'readFile' | 'findAddress' | 'renderFile' | 'listRequests'>;
+type ProjectReader = Omit<ChangeSource, 'load' | 'discussion' | 'decision'>;
 
 function createProjectReader(address: ChangeAddress, projectUrl: string): ProjectReader {
   const { origin, project } = address;
@@ -183,6 +184,7 @@ function createProjectReader(address: ChangeAddress, projectUrl: string): Projec
   };
   return {
     listRequests: () => listRequests(address, projectUrl),
+    readStatuses: () => readGitlabStatuses(address),
     readFile: ({ headSha }, path) =>
       readGitlabText(
         `${projectUrl}/repository/files/${encodeURIComponent(path)}/raw?ref=${headSha}`,

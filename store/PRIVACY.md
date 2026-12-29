@@ -31,7 +31,7 @@ In this browser only, in the storage of the GitLab or GitHub site where you use 
 
 ## What the extension asks GitLab and GitHub
 
-In review mode, it asks the open site for the changed files and the comments, for a whole file when you show hidden lines or its preview, for the list of open merge or pull requests when you open it, and for your user name, to know which comments are yours. It also asks GitLab whether you can approve. On GitLab, it uses your session. On GitHub, it uses the token of that GitHub if you gave one. Without a token, it only reads.
+In review mode, it asks the open site for the changed files and the comments, for a whole file when you show hidden lines or its preview, for the list of open merge or pull requests and where their reviews stand when you open it, and for your user name, to know which comments are yours. It also asks GitLab whether you can approve. On GitLab, it uses your session. On GitHub, it uses the token of that GitHub if you gave one. Without a token, it only reads.
 
 It sends something to GitLab or GitHub only when you ask for it: to preview, send, edit or delete a comment, react, reply, resolve or reopen a thread, and, on GitLab, apply a suggestion, approve or request changes.
 

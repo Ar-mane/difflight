@@ -17,6 +17,10 @@ Difflight is a Chrome extension written in TypeScript. [WXT](https://wxt.dev) bu
     pnpm format       # fixes the layout
     pnpm zip          # the file for the Chrome Web Store
 
+## Releases
+
+Each push on `main` runs `pnpm check`, then puts the zip in the [release](https://github.com/Ar-mane/difflight/releases) of the version written in `package.json`. The same version replaces its release: change the version to keep the previous one. The Chrome Web Store is apart: its zip, texts and pictures are sent by hand.
+
 ## How it works
 
 1. The user adds a site in the pop-up and accepts Chrome's permission request.

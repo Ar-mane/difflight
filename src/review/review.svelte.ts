@@ -103,7 +103,7 @@ export class Review {
   readonly conversation = new Conversation(
     async () => (await this.source.discussion?.readThreads()) ?? { threads: [], headSha: '' },
   );
-  readonly picker = new RequestPicker(() => this.source.listRequests());
+  readonly picker = new RequestPicker(() => this.source);
   readonly #revealedHunks = new SvelteMap<string, Hunk[]>();
 
   // Apart from what is reviewed, so that ticking a file does not draw its diff again

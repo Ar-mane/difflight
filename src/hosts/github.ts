@@ -1,6 +1,7 @@
 import { describeAddress, type ChangeAddress } from '../lib/change-address';
 import { askGithub, readEveryPage } from './ask-github';
 import { encodePath } from './encode-path';
+import { readGithubStatuses } from './github-statuses';
 import { createGithubDiscussion } from './github-threads';
 import { createFile } from './parse-patch';
 import type {
@@ -194,6 +195,7 @@ export function createGithubSource(address: ChangeAddress): ChangeSource {
     load: () => (kind === 'request' ? loadPullRequest(address, readThreads) : loadCommit(address)),
     ...(kind === 'request' && { discussion }),
     listRequests: () => listRequests(address),
+    readStatuses: () => readGithubStatuses(address),
     readFile: (change, path) => readFileText(address, change, path),
     async findAddress(change, { path, side }) {
       const sha = await findSha(change, side);

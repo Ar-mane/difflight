@@ -142,6 +142,7 @@
     {#each picker.shown as request (request.reference)}
       <RequestRow
         {request}
+        status={picker.statuses?.get(request.reference)}
         isCurrent={request.reference === current}
         onChoose={(event) => choose(event, request)}
       />

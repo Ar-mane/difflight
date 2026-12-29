@@ -89,14 +89,6 @@ function updatePage(settings: Settings) {
   }
 }
 
-// The pop-up asks for a review, and wants to know if there is something to review here
-function answerPopup(message: unknown, _sender: unknown, sendResponse: (answer: boolean) => void) {
-  if (message === 'enter-review') {
-    sendResponse(readAddress() !== null);
-    enterReview();
-  }
-}
-
 function addStyle(css = '') {
   const style = document.createElement('style');
   style.className = STYLE_CLASS;
@@ -146,7 +138,6 @@ async function start() {
 
   showSettings();
   observer.observe(document, { childList: true, subtree: true });
-  browser.runtime.onMessage.addListener(answerPopup);
   browser.storage.sync.onChanged.addListener(async () => {
     await readState();
     showSettings();

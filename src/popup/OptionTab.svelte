@@ -46,7 +46,7 @@
   {@render option(
     'reviewButton',
     '“Review with Difflight” button on the page',
-    'Off, open the review from this pop-up',
+    'Off, review mode is hidden',
   )}
 </div>
 <button type="button" class="quiet" onclick={() => popup.changeSettings(DEFAULT_SETTINGS)}>

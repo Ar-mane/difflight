@@ -1,3 +1,5 @@
+import { REQUEST_LIMIT } from './types';
+
 const onThread = (mutation: string) => `mutation ($id: ID!) {
   ${mutation}(input: { threadId: $id }) { clientMutationId }
 }`;
@@ -35,6 +37,23 @@ export const GITHUB_QUERIES = {
             }
           }
         }
+      }
+    }
+  }
+}`,
+  readStatuses: `query ($owner: String!, $name: String!) {
+  repository(owner: $owner, name: $name) {
+    pullRequests(
+      states: OPEN
+      first: ${REQUEST_LIMIT}
+      orderBy: { field: CREATED_AT, direction: DESC }
+    ) {
+      nodes {
+        number
+        mergeable
+        reviewDecision
+        latestOpinionatedReviews(first: 20) { nodes { state } }
+        reviewThreads(first: 100) { nodes { isResolved } }
       }
     }
   }

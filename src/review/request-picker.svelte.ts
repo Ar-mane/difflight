@@ -1,4 +1,4 @@
-import type { OpenRequest } from '../hosts/types';
+import type { ChangeSource, OpenRequest, RequestStatus } from '../hosts/types';
 
 const matches = ({ title, reference, branch, author }: OpenRequest, words: string[]) => {
   const text = `${reference} ${title} ${branch} ${author.name} ${author.username}`.toLowerCase();
@@ -25,6 +25,8 @@ export class RequestPicker {
   /** Of the only person to show, or empty. */
   username = $state('');
   requests = $state.raw<OpenRequest[] | null>(null);
+  /** By reference. Missing when the site does not tell, such as GitHub without a token. */
+  statuses = $state.raw<Map<string, RequestStatus>>();
   error = $state('');
 
   readonly mineCount = $derived((this.requests ?? []).filter(({ isMine }) => isMine).length);
@@ -43,18 +45,26 @@ export class RequestPicker {
     return shown.sort((one, other) => Number(isTyped(other)) - Number(isTyped(one)));
   });
 
-  constructor(readonly readRequests: () => Promise<OpenRequest[]>) {}
+  constructor(readonly getSource: () => ChangeSource) {}
 
   /** Reads the list again each time, and shows the last one until then. */
   open = async () => {
     this.isOpen = true;
     this.error = '';
+    this.#readStatuses();
     try {
-      this.requests = await this.readRequests();
+      this.requests = await this.getSource().listRequests();
     } catch (error) {
       this.error = (error as Error).message;
     }
   };
+
+  // The list does without them
+  async #readStatuses() {
+    this.statuses = await this.getSource()
+      .readStatuses()
+      .catch(() => undefined);
+  }
 
   close = () => {
     this.isOpen = false;
