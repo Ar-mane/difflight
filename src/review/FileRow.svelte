@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { FILE_STATUSES } from './file-status';
   import { plural } from './plural';
   import type { ReviewFile } from './review-tree';
   import type { Review } from './review.svelte';
@@ -8,6 +9,7 @@
   let { review, file }: { review: Review; file: ReviewFile } = $props();
 
   const isCurrent = $derived(file.path === review.currentPath);
+  const status = $derived(FILE_STATUSES[file.status]);
 
   function keepInView(row: Element) {
     if (isCurrent) {
@@ -16,8 +18,10 @@
   }
 </script>
 
-<div class={['row', { current: isCurrent, reviewed: file.isReviewed }]} {@attach keepInView}>
-  <ReviewedCheckbox {review} files={[file]} label={file.path} />
+<div
+  class={['row', `is-${file.status}`, { current: isCurrent, reviewed: file.isReviewed }]}
+  {@attach keepInView}
+>
   <button class="open" title={file.path} aria-current={isCurrent} onclick={() => review.open(file)}>
     <TreeIcon kind="file" name={file.name} />
     <strong>{file.name}</strong>
@@ -36,5 +40,11 @@
     {/if}
     <span class="added">+{file.added}</span>
     <span class="removed">−{file.removed}</span>
+    {#if status.letter}
+      <span class="status" role="img" aria-label={status.label} title={status.label}>
+        {status.letter}
+      </span>
+    {/if}
   </button>
+  <ReviewedCheckbox {review} files={[file]} label={file.path} />
 </div>

@@ -27,19 +27,23 @@ function createHost() {
   return { host, root };
 }
 
-export function openReview({ address, onLeave }: ReviewOptions) {
+export function openReview({ address, onLeave, onChoose }: ReviewOptions) {
   closeCurrent();
   const review = new Review(describeAddress(address), createSource(address));
   const { host, root } = createHost();
   const opened = new AbortController();
-  const screen = mount(ReviewScreen, { target: root, props: { review, onLeave } });
+  const screen = mount(ReviewScreen, { target: root, props: { review, onLeave, onChoose } });
 
   document.documentElement.append(host);
   setPageAside(true);
   takeKeyboard(review, host, opened.signal);
   browser.storage.sync.onChanged.addListener(review.followSettings);
   review.followSettings();
-  review.load();
+  if (address.kind === 'list') {
+    review.picker.open();
+  } else {
+    review.load();
+  }
 
   closeCurrent = () => {
     closeCurrent = () => {};

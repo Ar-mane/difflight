@@ -21,7 +21,7 @@
 {@render option('markRemoved', 'Removed text', 'The same, for removed text')}
 {@render option('markWholeFiles', 'Whole files', 'Entirely new or deleted')}
 <h2>Review</h2>
-{@render option('reviewButton', '“Review mode” button', 'On merge requests and commits')}
+{@render option('reviewButton', '“Review with Difflight” button', 'On merge requests and commits')}
 <h2>Appearance</h2>
 {@render option('bold', 'Changed words in bold')}
 {@render option('underline', 'Underlined changes')}

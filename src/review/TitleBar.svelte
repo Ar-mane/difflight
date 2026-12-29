@@ -1,5 +1,7 @@
 <script lang="ts">
+  import logo from '../../public/icons/icon-small.svg?inline';
   import { NUMBER_LIMITS } from '../lib/settings';
+  import BranchLabel from './BranchLabel.svelte';
   import DecisionButtons from './DecisionButtons.svelte';
   import Icon from './Icon.svelte';
   import type { Layout, Review } from './review.svelte';
@@ -13,6 +15,9 @@
   ];
 
   const change = $derived(review.change);
+  const title = $derived(
+    change?.title ?? (review.isLoading ? 'Loading…' : 'Choose what to review'),
+  );
   const zoom = $derived(review.settings.zoom);
 
   function toggleFullScreen() {
@@ -25,11 +30,24 @@
 </script>
 
 <header class="bar">
-  <button onclick={onLeave}>Leave review</button>
   <h1>
-    <span class="reference">{change?.reference}</span>
-    <strong title={change?.title}>{change?.title}</strong>
-    <span class="branches">{change?.branches}</span>
+    <button
+      class="switch"
+      title="Review another one"
+      aria-expanded={review.picker.isOpen}
+      onclick={review.picker.toggle}
+    >
+      <b>{change?.reference}</b>
+      <strong>{title}</strong>
+      <Icon name="chevron" />
+    </button>
+    {#if change?.branches}
+      <span class="branches">
+        <BranchLabel branch={change.branches.source} />
+        <span aria-label="into">→</span>
+        <BranchLabel branch={change.branches.target} />
+      </span>
+    {/if}
   </h1>
   <div class="group" role="group" aria-label="Layout of the diff">
     {#each LAYOUTS as { layout, label } (layout)}
@@ -57,26 +75,23 @@
       +
     </button>
   </div>
-  <button onclick={toggleFullScreen}>Full screen</button>
+  <button
+    class="full-screen"
+    title="Full screen"
+    aria-label="Full screen"
+    onclick={toggleFullScreen}
+  >
+    <Icon name="expand" />
+  </button>
   {#if change && !change.canComment}
     <span class="read-only">Read only</span>
   {/if}
   {#if change && review.source.decision}
     <DecisionButtons {change} decision={review.source.decision} />
   {/if}
-  {#if review.openFile}
-    <button
-      class={['finish', { done: review.isOpenFileReviewed }]}
-      title={review.isOpenFileReviewed
-        ? 'Mark this file as not reviewed. Shortcut: X'
-        : 'Mark this file as reviewed and open the next one. Shortcut: X'}
-      onclick={() => review.finishFile()}
-    >
-      {#if !review.isOpenFileReviewed}
-        <Icon name="check" />
-      {/if}
-      {review.isOpenFileReviewed ? 'Undo' : 'Reviewed'}
-      <kbd>X</kbd>
-    </button>
-  {/if}
+  <button class="leave" title="Leave Difflight, back to the page" onclick={onLeave}>
+    <img src={logo} alt="" />
+    Exit
+    <Icon name="exit" />
+  </button>
 </header>

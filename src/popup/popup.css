@@ -342,7 +342,8 @@ main {
 .palettes button {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  padding: 0 6px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -350,13 +351,14 @@ main {
   border-color: var(--difflight-accent);
   background: var(--difflight-selected);
 }
-.palettes .slab {
+.palettes .sample {
+  display: flex;
   flex: none;
-  width: 8px;
-  height: 12px;
+  font: 600 var(--difflight-small) / 14px var(--difflight-code-font);
+  text-align: center;
 }
-.palettes .slab + .slab {
-  margin-left: -8px;
+.palettes .sample span {
+  width: 11px;
 }
 
 .changes {

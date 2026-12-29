@@ -1,4 +1,4 @@
-import type { ChangeAddress } from '../lib/change-address';
+import { describeAddress, type ChangeAddress } from '../lib/change-address';
 import {
   askGitlab,
   fetchEveryPage,
@@ -9,8 +9,18 @@ import {
 } from './gitlab-api';
 import { createGitlabDecision } from './gitlab-decision';
 import { createGitlabDiscussion } from './gitlab-threads';
+import { encodePath } from './encode-path';
 import { createFile } from './parse-patch';
-import type { Change, ChangedFile, ChangeSource, Discussion } from './types';
+import { REQUEST_LIMIT } from './types';
+import type {
+  Branch,
+  Change,
+  ChangedFile,
+  ChangeSource,
+  Discussion,
+  FileVersion,
+  OpenRequest,
+} from './types';
 
 interface GitlabFile {
   new_path: string;
@@ -24,13 +34,14 @@ interface GitlabFile {
   generated_file?: boolean | null;
 }
 
-type MergeRequestData = InMergeRequest<{
+interface MergeRequest {
   title: string;
   sourceBranch: string;
   targetBranch: string;
+  sourceProject: { fullPath: string } | null;
   diffRefs: { baseSha: string; headSha: string; startSha: string };
   userPermissions: { createNote: boolean };
-}>;
+}
 
 const MERGE_REQUEST_QUERY = `query ($project: ID!, $iid: String!) {
   project(fullPath: $project) {
@@ -38,6 +49,7 @@ const MERGE_REQUEST_QUERY = `query ($project: ID!, $iid: String!) {
       title
       sourceBranch
       targetBranch
+      sourceProject { fullPath }
       diffRefs { baseSha headSha startSha }
       userPermissions { createNote }
     }
@@ -66,6 +78,20 @@ const readFile = (file: GitlabFile) =>
     isGenerated: file.generated_file === true,
   });
 
+function readBranches({ origin, project }: ChangeAddress, request: MergeRequest) {
+  const { sourceBranch, sourceProject, targetBranch, diffRefs } = request;
+  const readBranch = (name: string, sha: string, owner?: string): Branch => ({
+    name,
+    url: owner && `${origin}/${owner}/-/tree/${encodePath(name)}`,
+    sha,
+    commitUrl: `${origin}/${project}/-/commit/${sha}`,
+  });
+  return {
+    source: readBranch(sourceBranch, diffRefs.headSha, sourceProject?.fullPath),
+    target: readBranch(targetBranch, diffRefs.baseSha, project),
+  };
+}
+
 interface MergeRequestSource {
   address: ChangeAddress;
   requestUrl: string;
@@ -76,17 +102,19 @@ async function loadMergeRequest(source: MergeRequestSource): Promise<Change> {
   const { address, requestUrl, discussion } = source;
   const { origin, project, id } = address;
   const [data, files, { threads }] = await Promise.all([
-    queryGitlab<MergeRequestData>(origin, MERGE_REQUEST_QUERY, { project, iid: id }),
+    queryGitlab<InMergeRequest<MergeRequest>>(origin, MERGE_REQUEST_QUERY, { project, iid: id }),
     fetchEveryPage<GitlabFile>(`${requestUrl}/diffs`),
     discussion.readThreads(),
   ]);
-  const { title, sourceBranch, targetBranch, diffRefs, userPermissions } = readMergeRequest(data);
+  const request = readMergeRequest(data);
+  const { title, diffRefs, userPermissions } = request;
   return {
     title,
     reference: `!${id}`,
-    branches: `${sourceBranch} → ${targetBranch}`,
+    branches: readBranches(address, request),
     version: diffRefs,
     headSha: diffRefs.headSha,
+    baseSha: diffRefs.baseSha,
     canComment: userPermissions.createNote,
     files: files.map(readFile),
     threads,
@@ -95,36 +123,98 @@ async function loadMergeRequest(source: MergeRequestSource): Promise<Change> {
 
 async function loadCommit(commitUrl: string): Promise<Change> {
   const [commit, files] = await Promise.all([
-    askGitlab<{ id: string; title: string; short_id: string }>(commitUrl),
+    askGitlab<{ id: string; title: string; short_id: string; parent_ids: string[] }>(commitUrl),
     fetchEveryPage<GitlabFile>(`${commitUrl}/diff`),
   ]);
   return {
     title: commit.title,
     reference: commit.short_id,
     headSha: commit.id,
-    branches: '',
+    baseSha: commit.parent_ids[0],
     canComment: false,
     files: files.map(readFile),
     threads: [],
   };
 }
 
+interface GitlabUser {
+  name: string;
+  username: string;
+  avatar_url: string | null;
+}
+
+interface GitlabRequest {
+  iid: number;
+  title: string;
+  author: GitlabUser;
+  created_at: string;
+  source_branch: string;
+  draft: boolean;
+}
+
+async function listRequests(address: ChangeAddress, projectUrl: string) {
+  const { origin, project } = address;
+  const filter = `state=opened&order_by=created_at&per_page=${REQUEST_LIMIT}`;
+  const [requests, me] = await Promise.all([
+    askGitlab<GitlabRequest[]>(`${projectUrl}/merge_requests?${filter}`),
+    // Without an account, nothing is mine
+    askGitlab<GitlabUser>(`${origin}/api/v4/user`).catch(() => null),
+  ]);
+  return requests.map(({ iid, title, author, created_at: date, ...request }): OpenRequest => ({
+    changeId: describeAddress({ ...address, kind: 'request', id: String(iid) }),
+    reference: `!${iid}`,
+    title,
+    url: `${origin}/${project}/-/merge_requests/${iid}/diffs`,
+    branch: request.source_branch,
+    author: { name: author.name, username: author.username, picture: author.avatar_url ?? '' },
+    date,
+    isDraft: request.draft,
+    isMine: author.username === me?.username,
+  }));
+}
+
+type ProjectReader = Pick<ChangeSource, 'readFile' | 'findAddress' | 'renderFile' | 'listRequests'>;
+
+function createProjectReader(address: ChangeAddress, projectUrl: string): ProjectReader {
+  const { origin, project } = address;
+  const findPage = (kind: 'raw' | 'blob', change: Change, { path, side }: FileVersion) => {
+    const sha = side === 'old' ? change.baseSha : change.headSha;
+    return `${origin}/${project}/-/${kind}/${sha}/${encodePath(path)}`;
+  };
+  return {
+    listRequests: () => listRequests(address, projectUrl),
+    readFile: ({ headSha }, path) =>
+      readGitlabText(
+        `${projectUrl}/repository/files/${encodeURIComponent(path)}/raw?ref=${headSha}`,
+      ),
+    findAddress: async (change, version) => findPage('raw', change, version),
+    // What the page of the file asks: unlike the API, it needs no account, and finds the pictures
+    async renderFile(change, version) {
+      const page = findPage('blob', change, version);
+      const { html } = await askGitlab<{ html?: string }>(`${page}?format=json&viewer=rich`);
+      if (html === undefined) {
+        throw new Error('GitLab cannot show a preview of this file.');
+      }
+      return html;
+    },
+  };
+}
+
 export function createGitlabSource(address: ChangeAddress): ChangeSource {
   const { origin, project, kind, id } = address;
   const projectUrl = `${origin}/api/v4/projects/${encodeURIComponent(project)}`;
-  const readFileText = ({ headSha }: Change, path: string) =>
-    readGitlabText(`${projectUrl}/repository/files/${encodeURIComponent(path)}/raw?ref=${headSha}`);
+  const projectReader = createProjectReader(address, projectUrl);
   if (kind === 'commit') {
     return {
       load: () => loadCommit(`${projectUrl}/repository/commits/${id}`),
-      readFile: readFileText,
+      ...projectReader,
     };
   }
   const requestUrl = `${projectUrl}/merge_requests/${id}`;
   const discussion = createGitlabDiscussion(address, projectUrl);
   return {
     load: () => loadMergeRequest({ address, requestUrl, discussion }),
-    readFile: readFileText,
+    ...projectReader,
     discussion,
     decision: createGitlabDecision(address, requestUrl),
   };

@@ -92,6 +92,7 @@ const MERGE_REQUEST = {
   title: 'Add taxes',
   sourceBranch: 'taxes',
   targetBranch: 'main',
+  sourceProject: { fullPath: 'sam/shop' },
   diffRefs: { baseSha: 'base', headSha: 'head', startSha: 'start' },
   userPermissions: { createNote: true },
 };
@@ -165,7 +166,7 @@ export const createGithubAnswers = (options: object = {}): Answers => ({
   'pulls/7/files': {
     body: [
       { filename: 'src/cart.js', status: 'modified', changes: 2, patch: PATCH },
-      { filename: 'logo.png', status: 'added', changes: 0 },
+      { filename: 'logo.woff', status: 'added', changes: 0 },
       { filename: 'huge.js', status: 'modified', changes: 90_000 },
     ],
   },
@@ -174,10 +175,15 @@ export const createGithubAnswers = (options: object = {}): Answers => ({
       githubComment(),
       githubComment({ id: 2, in_reply_to_id: 1, body_html: 'Because' }),
       githubComment({ id: 3, line: null, body_html: 'Old one' }),
+      githubComment({ id: 4, line: null, subject_type: 'file', body_html: 'Whole file' }),
     ],
   },
   'pulls/7': {
-    body: { title: 'Add taxes', head: { ref: 'taxes', sha: 'abc' }, base: { ref: 'main' } },
+    body: {
+      title: 'Add taxes',
+      head: { ref: 'taxes', sha: 'abc', repo: null },
+      base: { ref: 'main', sha: 'target', repo: { html_url: 'https://github.com/team/shop' } },
+    },
   },
   graphql: {
     body: {

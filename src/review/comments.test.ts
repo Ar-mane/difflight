@@ -38,7 +38,7 @@ test('keeps an unsent comment after the review is closed, until it is sent', asy
   await review.click('.number.added .add');
   await review.type('Long comment');
   const reopen = async () => {
-    await review.click('.bar button', 'Leave');
+    await review.click('.leave');
     await clickReviewButton();
   };
   await reopen();
@@ -56,7 +56,7 @@ test('gives back an unsent comment whose line is gone', async () => {
   });
   await review.click('.number.added .add');
   await review.type('Long comment');
-  await review.click('.bar button', 'Leave');
+  await review.click('.leave');
   diff = '@@ -8 +8 @@\n-one\n+two\n';
   await clickReviewButton();
   expect(review.readText('.written')).toBe('Long comment');

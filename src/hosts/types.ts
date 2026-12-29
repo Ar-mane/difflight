@@ -2,11 +2,15 @@
 export interface Change {
   title: string;
   reference: string;
-  branches: string;
+  /** A commit has none. */
+  branches?: { source: Branch; target: Branch };
   files: ChangedFile[];
   threads: Thread[];
   /** The last commit on screen. */
   headSha: string;
+  /** The commit it is compared with. A site may only tell where the target branch is now. */
+  baseSha?: string;
+  targetSha?: string;
   canComment: boolean;
   /** The commits on screen, for the sites that need them to place a comment or an approval. */
   version?: Version;
@@ -16,6 +20,14 @@ export interface Version {
   baseSha: string;
   headSha: string;
   startSha: string;
+}
+
+export interface Branch {
+  name: string;
+  /** Missing when the user cannot see the project it comes from. */
+  url?: string;
+  sha: string;
+  commitUrl: string;
 }
 
 export interface ChangedFile {
@@ -96,13 +108,43 @@ export interface Suggestion {
   canApply: boolean;
 }
 
+/** The sites give at most this many at once. */
+export const REQUEST_LIMIT = 100;
+
+/** An open merge request or pull request. */
+export interface OpenRequest {
+  /** From `describeAddress`. */
+  changeId: string;
+  reference: string;
+  title: string;
+  url: string;
+  branch: string;
+  author: { name: string; username: string; picture: string };
+  /** Of its creation. */
+  date: string;
+  isDraft: boolean;
+  isMine: boolean;
+}
+
 /** What a site has to offer. Without `discussion` or `decision`, the review only reads. */
 export interface ChangeSource {
   load: () => Promise<Change>;
+  /** What is open in the project, the most recent first. */
+  listRequests: () => Promise<OpenRequest[]>;
   /** A whole file, as it is after the change. */
   readFile: (change: Change, path: string) => Promise<string>;
+  /** The page address of a whole file. */
+  findAddress: (change: Change, version: FileVersion) => Promise<string>;
+  /** The HTML that the site makes of a Markdown file. */
+  renderFile: (change: Change, version: FileVersion) => Promise<string>;
   discussion?: Discussion;
   decision?: Decision;
+}
+
+/** A file before or after the change. */
+export interface FileVersion {
+  path: string;
+  side: 'old' | 'new';
 }
 
 export interface Discussion {

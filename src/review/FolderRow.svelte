@@ -19,7 +19,6 @@
 <div
   class={['row folder', { 'quick-look': isQuickLook, reviewed: reviewedCount === files.length }]}
 >
-  <ReviewedCheckbox {review} {files} label={isQuickLook ? name : path} />
   <button
     class="fold"
     title={isQuickLook ? QUICK_LOOK_HINT : path}
@@ -34,6 +33,7 @@
     <strong>{name}</strong>
     <span>{reviewedCount > 0 ? `${reviewedCount}/${files.length}` : files.length}</span>
   </button>
+  <ReviewedCheckbox {review} {files} label={isQuickLook ? name : path} />
 </div>
 {#if isOpen}
   <FileTree {review} nodes={folder.children} />

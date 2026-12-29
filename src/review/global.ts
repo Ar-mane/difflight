@@ -1,8 +1,11 @@
+import type { OpenRequest } from '../hosts/types';
 import type { ChangeAddress } from '../lib/change-address';
 
 export interface ReviewOptions {
   address: ChangeAddress;
   onLeave: () => void;
+  /** The user wants to review another one. */
+  onChoose: (request: OpenRequest) => void;
 }
 
 /** What review.js leaves for page.js: Chrome runs them in the same isolated world. */

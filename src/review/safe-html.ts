@@ -8,17 +8,19 @@ const DROPPED_TAGS = new Set(
   'BUTTON IFRAME LINK MATH META NOSCRIPT OBJECT SCRIPT STYLE SVG TEMPLATE TEXTAREA'.split(' '),
 );
 
-function readWebAddress(address: string | null | undefined): string {
-  if (!address || !URL.canParse(address, window.location.href)) {
+function readWebAddress(address: string | null | undefined, base: string): string {
+  if (!address || !URL.canParse(address, base)) {
     return '';
   }
-  const { href, protocol } = new URL(address, window.location.href);
+  const { href, protocol } = new URL(address, base);
   return ['http:', 'https:'].includes(protocol) ? href : '';
 }
 
-function createLink(link: HTMLElement) {
-  const href = readWebAddress(link.getAttribute('href'));
-  if (!href) {
+function createLink(link: HTMLElement, base: string) {
+  const address = link.getAttribute('href');
+  const href = readWebAddress(address, base);
+  // The titles of a page lose their anchors here
+  if (!href || address?.startsWith('#')) {
     return document.createElement('span');
   }
   const copy = document.createElement('a');
@@ -26,9 +28,9 @@ function createLink(link: HTMLElement) {
 }
 
 // GitLab loads its pictures late, and keeps their address in data-src until then
-const createPicture = (image: HTMLImageElement) =>
+const createPicture = (image: HTMLImageElement, base: string) =>
   Object.assign(document.createElement('img'), {
-    src: readWebAddress(image.dataset.src ?? image.getAttribute('src')),
+    src: readWebAddress(image.dataset.src ?? image.getAttribute('src'), base),
     alt: image.alt,
     loading: 'lazy',
   });
@@ -66,20 +68,20 @@ function createTick({ checked }: HTMLInputElement): HTMLElement {
   return tick;
 }
 
-function copyElement(element: HTMLElement): HTMLElement {
+function copyElement(element: HTMLElement, base: string): HTMLElement {
   if (element instanceof HTMLImageElement) {
-    return createPicture(element);
+    return createPicture(element, base);
   }
   if (element instanceof HTMLInputElement) {
     return createTick(element);
   }
   const copy =
-    element.tagName === 'A' ? createLink(element) : document.createElement(element.tagName);
-  copyChildren(element, copy);
+    element.tagName === 'A' ? createLink(element, base) : document.createElement(element.tagName);
+  copyChildren(element, copy, base);
   return copy;
 }
 
-function copyChildren(source: HTMLElement, target: ParentNode) {
+function copyChildren(source: HTMLElement, target: ParentNode, base: string) {
   for (const node of source.childNodes) {
     if (node instanceof Text) {
       target.append(node.data);
@@ -90,15 +92,16 @@ function copyChildren(source: HTMLElement, target: ParentNode) {
     } else if (node.matches('pre.language-suggestion')) {
       target.append(createSuggestedCode(node));
     } else if (KEPT_TAGS.has(node.tagName)) {
-      target.append(copyElement(node));
+      target.append(copyElement(node, base));
     } else {
-      copyChildren(node, target);
+      copyChildren(node, target, base);
     }
   }
 }
 
-export function createSafeContent(html: string): DocumentFragment {
+/** `base` is the address that the links and the pictures start from. */
+export function createSafeContent(html: string, base = window.location.href): DocumentFragment {
   const content = document.createDocumentFragment();
-  copyChildren(new DOMParser().parseFromString(html, 'text/html').body, content);
+  copyChildren(new DOMParser().parseFromString(html, 'text/html').body, content, base);
   return content;
 }

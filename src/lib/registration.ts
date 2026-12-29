@@ -3,7 +3,7 @@ import { loadState } from './settings';
 import { hasSiteAccess, sitePattern } from './sites';
 
 // WXT builds them from entrypoints/page.content.ts and entrypoints/review.ts
-export const PAGE_SCRIPT = '/content-scripts/page.js';
+const PAGE_SCRIPT = '/content-scripts/page.js';
 export const REVIEW_SCRIPT = '/review.js';
 
 const SCRIPT_ID = 'page';

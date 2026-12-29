@@ -180,9 +180,20 @@ test('edits the colour that is clicked in the preview', async () => {
   await openPopup();
   await click('.preview .idiff.deletion');
   expect(find('[name=color]:checked').value).toBe('removedBg');
-  expect(find('.hex input').value).toBe('#ffd0a3');
+  expect(find('.hex input').value).toBe('#ff9d95');
   await click('.preview .resolved');
   expect(find('[name=color]:checked').value).toBe('resolved');
+});
+
+test('changes the words and the lines together with a palette', async () => {
+  await openPopup();
+  await click('.palettes button', 'Blue and orange');
+  await skipDelays();
+  expect((await readStored())['profile:Default']).toMatchObject({
+    addedBg: '#8cc4ff',
+    addedLine: '#1f7ae0',
+    removedLine: '#e8730c',
+  });
 });
 
 test('changes a colour with the sliders', async () => {
@@ -214,7 +225,7 @@ test('takes a colour code with or without its #, and nothing else', async () => 
 test('warns when the text is hard to read on its background', async () => {
   await openPopup();
   expect(readText('.contrast')).toMatch(/easy to read/);
-  await fill('.hex input', '#03401b');
+  await fill('.hex input', '#03351a');
   expect(readText('.contrast')).toBe('Contrast 1.0, hard to read');
 });
 
@@ -284,7 +295,7 @@ test('imports a profile without its invalid settings', async () => {
   await submit(CODE, JSON.stringify({ name: 'x'.repeat(50), settings }));
   expect((await readStored())[`profile:${'x'.repeat(40)}`]).toMatchObject({
     zoom: 140,
-    addedBg: '#86e5a2',
+    addedBg: '#6fdd8b',
   });
 });
 

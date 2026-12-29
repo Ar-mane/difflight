@@ -2,21 +2,29 @@ export interface ChangeAddress {
   host: 'gitlab' | 'github';
   origin: string;
   project: string;
-  kind: 'request' | 'commit';
+  /** On a list, nothing is chosen yet, and there is no id. */
+  kind: 'request' | 'commit' | 'list';
   id: string;
 }
 
 const GITLAB_CHANGE =
-  /^\/(?<project>.+?)\/-\/(?:merge_requests\/(?<request>\d+)|commit\/(?<commit>[\da-f]{7,64}))(?:\/|$)/;
+  /^\/(?<project>.+?)\/-\/(?:merge_requests\/(?<request>\d+)|commit\/(?<commit>[\da-f]{7,64})|(?<list>merge_requests)\/?$)(?:\/|$)/;
 const GITHUB_CHANGE =
-  /^\/(?<project>[^/]+\/[^/]+)\/(?:pull\/(?<request>\d+)|commit\/(?<commit>[\da-f]{7,64}))(?:\/|$)/;
+  /^\/(?<project>[^/]+\/[^/]+)\/(?:pull\/(?<request>\d+)|commit\/(?<commit>[\da-f]{7,64})|(?<list>pulls)\/?$)(?:\/|$)/;
 
 const SITES = {
   gitlab: GITLAB_CHANGE,
   github: GITHUB_CHANGE,
 };
 
-/** Recognises the page of a merge request, a pull request or a commit. */
+function readKind({ request, list }: Record<string, string | undefined>): ChangeAddress['kind'] {
+  if (list) {
+    return 'list';
+  }
+  return request ? 'request' : 'commit';
+}
+
+/** Recognises the page of a merge request, a pull request, a commit, or their list. */
 export function readChangeAddress(page: URL | Location): ChangeAddress | null {
   const host = page.hostname === 'github.com' ? 'github' : 'gitlab';
   const found = SITES[host].exec(page.pathname)?.groups;
@@ -28,7 +36,7 @@ export function readChangeAddress(page: URL | Location): ChangeAddress | null {
     host,
     origin: page.origin,
     project: decodeURIComponent(project),
-    kind: request ? 'request' : 'commit',
+    kind: readKind(found),
     id: request ?? commit,
   };
 }

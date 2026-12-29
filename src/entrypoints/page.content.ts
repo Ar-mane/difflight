@@ -1,10 +1,13 @@
 import { browser } from 'wxt/browser';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import designCss from '../design.css?inline';
+import type { OpenRequest } from '../hosts/types';
 import { describeAddress, readChangeAddress } from '../lib/change-address';
 import { askBackground } from '../lib/messages';
 import { loadState, type Settings } from '../lib/settings';
 import { highlightChangedText, paintDiff } from '../page/paint-diff';
+import { createReviewButton } from '../page/review-button';
+import buttonCss from '../page/review-button.css?inline';
 import '../review/global';
 
 // Both sites load a page bit by bit: wait a little to handle many changes at once
@@ -29,6 +32,12 @@ function rememberReview(id: string) {
   }
 }
 
+// The page of the chosen one opens its review by itself
+function goToRequest({ changeId, url }: OpenRequest) {
+  rememberReview(changeId);
+  window.location.assign(url);
+}
+
 async function enterReview(): Promise<void> {
   const address = readChangeAddress(window.location);
   if (!address || openAddress === describeAddress(address)) {
@@ -42,30 +51,18 @@ async function enterReview(): Promise<void> {
     return;
   }
   if (globalThis.difflightReview) {
-    globalThis.difflightReview.open({ address, onLeave: leaveReview });
+    globalThis.difflightReview.open({
+      address,
+      onLeave: leaveReview,
+      onChoose: goToRequest,
+    });
   } else {
     leaveReview();
-    button.textContent = 'Reload the page to review';
+    reviewButton.explainFailure();
   }
 }
 
-const button = document.createElement('button');
-button.id = 'difflight-review-button';
-button.type = 'button';
-button.textContent = 'Review mode';
-button.style.cssText = `position: fixed; right: 40px; bottom: 32px; z-index: 250; height: 36px;
-  padding: 0 16px; border: 0; border-radius: 8px; cursor: pointer;
-  background: var(--difflight-accent); color: var(--difflight-on-accent);
-  box-shadow: var(--difflight-popup-shadow); font: 600 14px/36px var(--difflight-font);`;
-button.addEventListener('click', enterReview);
-
-function updateButton(isWanted: boolean) {
-  if (!isWanted) {
-    button.remove();
-  } else if (!button.isConnected) {
-    document.body.append(button);
-  }
-}
+const reviewButton = createReviewButton(enterReview);
 
 // Both sites change page without loading a new one
 function followPage(id: string | null) {
@@ -77,10 +74,14 @@ function followPage(id: string | null) {
   }
 }
 
-function updatePage({ reviewButton }: Settings) {
+function updatePage(settings: Settings) {
   if (document.body) {
     const address = readChangeAddress(window.location);
-    updateButton(address !== null && reviewButton);
+    if (address && settings.reviewButton) {
+      reviewButton.show();
+    } else {
+      reviewButton.hide();
+    }
     followPage(address && describeAddress(address));
   }
 }
@@ -115,7 +116,7 @@ async function start() {
   let { settings } = await loadState();
   let timer: ReturnType<typeof setTimeout> | undefined;
   removeOldParts();
-  addStyle(designCss);
+  addStyle(designCss + buttonCss);
   const diffStyle = addStyle();
 
   const showSettings = () => {

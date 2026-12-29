@@ -3,6 +3,7 @@ import type {
   Change,
   ChangedFile,
   ChangeSource,
+  FileVersion,
   Comment,
   Discussion,
   Hunk,
@@ -17,6 +18,7 @@ import { Conversation, type IsShown } from './conversation.svelte';
 import { readDrafts, saveDraft, type Draft } from './drafts';
 import { revealLines, type Direction } from './hidden-lines';
 import { findQuickReason } from './quick-look';
+import { RequestPicker } from './request-picker.svelte';
 import {
   buildReviewTree,
   flattenTree,
@@ -84,6 +86,8 @@ export class Review {
   isLoading = $state(false);
   filter = $state('');
   currentPath = $state('');
+  /** Shows pages and drawings in place of their code. */
+  isPreviewing = $state(false);
   readonly foldedFolders = new SvelteSet([QUICK_LOOK_PATH]);
   /** What is being written, by place: it survives a change of file, and a reload. */
   readonly drafts: SvelteMap<string, Draft>;
@@ -98,6 +102,7 @@ export class Review {
   readonly conversation = new Conversation(
     async () => (await this.source.discussion?.readThreads()) ?? { threads: [], headSha: '' },
   );
+  readonly picker = new RequestPicker(() => this.source.listRequests());
   readonly #revealedHunks = new SvelteMap<string, Hunk[]>();
 
   // Apart from what is reviewed, so that ticking a file does not draw its diff again
@@ -287,6 +292,16 @@ export class Review {
   async #readFile(path: string): Promise<string[]> {
     const text = this.change ? await this.source.readFile(this.change, path) : '';
     return text.replace(/\n$/, '').split(/\r?\n/);
+  }
+
+  async findAddress(version: FileVersion): Promise<string> {
+    return this.change ? this.source.findAddress(this.change, version) : '';
+  }
+
+  async renderFile(version: FileVersion) {
+    const address = await this.findAddress(version);
+    const html = this.change ? await this.source.renderFile(this.change, version) : '';
+    return { html, address };
   }
 
   startThread(place: string, thread: Omit<NewThread, 'version'>) {

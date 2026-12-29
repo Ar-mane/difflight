@@ -67,7 +67,7 @@ test('never offers to send again what was sent, even if it cannot be read back',
   isBroken = false;
   await review.click('.notice button', 'Refresh');
   expect(review.has('.notice')).toBe(false);
-  await review.click('.bar button', 'Leave');
+  await review.click('.leave');
   await clickReviewButton();
   expect(review.has('.composer, .draft')).toBe(false);
 });
@@ -142,7 +142,9 @@ test('offers the new commits, and stays on the same file', async () => {
     'discussions(first': () => listThreads([], headSha),
     sourceBranch: () =>
       inMergeRequest({
-        diffRefs: { headSha },
+        sourceBranch: 'taxes',
+        targetBranch: 'main',
+        diffRefs: { headSha, baseSha: 'base' },
         userPermissions: { createNote: true },
       }),
     'diffs?per_page=100&page=1': () => ({
@@ -173,7 +175,7 @@ test('keeps the open threads of a file that left the change', async () => {
 
 test('opens even when the storage of the site is broken or full', async () => {
   const review = await openGitlab();
-  await review.click('.bar button', 'Leave');
+  await review.click('.leave');
   localStorage.setItem('difflight-drafts', '{broken');
   localStorage.setItem('difflight-reviewed-files', '{"not": "a list"}');
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {

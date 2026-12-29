@@ -1,0 +1,82 @@
+/* On the page of the site: the id is stronger than the rules of the site */
+#difflight-review-button {
+  position: fixed;
+  right: 40px;
+  bottom: 32px;
+  z-index: 250;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px 10px 12px;
+  border: 1px solid var(--difflight-line);
+  border-radius: 12px;
+  background: var(--difflight-surface);
+  box-shadow: var(--difflight-popup-shadow);
+  color: var(--difflight-ink);
+  cursor: pointer;
+  font: 400 12px/16px var(--difflight-font);
+  text-align: left;
+  transition: transform 120ms;
+}
+#difflight-review-button:hover {
+  border-color: var(--difflight-accent);
+  transform: translateY(-2px);
+}
+#difflight-review-button:focus-visible {
+  outline: 2px solid var(--difflight-accent);
+  outline-offset: 2px;
+}
+#difflight-review-button img {
+  width: 30px;
+  height: 30px;
+}
+#difflight-review-button strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}
+#difflight-review-button small {
+  color: var(--difflight-muted);
+  font-size: 12px;
+}
+#difflight-review-button::after {
+  margin-left: 4px;
+  color: var(--difflight-accent);
+  content: '→';
+  font-size: 18px;
+}
+/* Among the tabs of the site: small, but the only one with a colour */
+#difflight-review-button.in-tabs {
+  position: static;
+  flex: none;
+  align-self: center;
+  gap: 6px;
+  height: 32px;
+  margin: 0 8px;
+  padding: 0 12px 0 8px;
+  border-color: transparent;
+  border-radius: 8px;
+  background: var(--difflight-selected);
+  box-shadow: none;
+  color: var(--difflight-accent);
+  white-space: nowrap;
+}
+#difflight-review-button.in-tabs:hover {
+  background: var(--difflight-accent);
+  color: var(--difflight-on-accent);
+  transform: none;
+}
+#difflight-review-button.in-tabs img {
+  width: 18px;
+  height: 18px;
+}
+#difflight-review-button.in-tabs small,
+#difflight-review-button.in-tabs::after {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #difflight-review-button {
+    transition: none;
+  }
+}

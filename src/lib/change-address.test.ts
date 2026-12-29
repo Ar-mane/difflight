@@ -12,6 +12,8 @@ test.each([
   ['https://git.test/a/b/-/commit/0a1b2c3d', 'gitlab a/b commit 0a1b2c3d'],
   ['https://github.com/a/b/pull/12/files', 'github a/b request 12'],
   ['https://github.com/a/b/commit/0a1b2c3d', 'github a/b commit 0a1b2c3d'],
+  ['https://git.test/a/b/-/merge_requests?scope=all', 'gitlab a/b list '],
+  ['https://github.com/a/b/pulls', 'github a/b list '],
   ['https://git.test/a/b/-/merge_requests/new', null],
   ['https://git.test/a/b/-/merge_requests/12.diff', null],
   ['https://github.com/a/b/issues/12', null],

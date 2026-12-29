@@ -20,7 +20,7 @@ GitLab colours the whole line and barely marks the words that changed. Difflight
 
 ## Review mode
 
-On a merge request, a pull request or a commit, click **Review mode** at the bottom right of the page, or in the pop-up. Difflight opens its own screen above the page: the diff of one file, a title bar and a tree of the files. It is the same on GitLab and on GitHub. Tick a file once you reviewed it, or a folder to tick all its files. If a file changes later, its tick goes away. Two buttons above the tree switch between folders and a plain list of files. Drag the edge of the tree to widen it.
+On a merge request, a pull request or a commit, click **Review with Difflight**, beside the tabs of the page, or **Review mode** in the pop-up. Difflight opens its own screen above the page: the diff of one file, a title bar and a tree of the files. It is the same on GitLab and on GitHub. Tick a file once you reviewed it, or a folder to tick all its files. If a file changes later, its tick goes away. Two buttons above the tree switch between folders and a plain list of files. Drag the edge of the tree to widen it. Click the title at the top to slide in the list of what is open in the project, the newest first: search a number, a title, a person or a branch, or keep only yours, or those of one person. Next to it, the branches and their commits are links. **Exit** on the right leaves the review. The same button on the list of merge requests or pull requests starts there. Images show before and after the change, and **Preview** does the same for Markdown and SVG files: side by side in **Split**.
 
 The files that rarely need a careful read wait at the end, in **Quick look**, where one click ticks them all: lock files, snapshots, generated or third-party code, files that only moved, and whitespace changes. A file with a comment, or where indentation matters, such as Python or YAML, stays with the others.
 
@@ -67,7 +67,7 @@ The author receives no data from you. Difflight only talks to the sites you add:
 
 - **Review mode** only uses the official APIs, so it does not depend on how the pages look. It was tried on gitlab.com and github.com. It should work from GitLab 16.11, but **Request changes** needs 19.0. GitHub Enterprise is not supported yet.
 - **Diff colours** on GitLab's own pages work from 16.11. They rely on names inside those pages, which a GitLab update can change. They do not exist on GitHub's own pages.
-- Review mode does not show yet: images, comments that are not on a line, and comments on commits.
+- Review mode does not show yet: comments that are not on a line, and comments on commits.
 
 ## Contributing
 

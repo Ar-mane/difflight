@@ -13,6 +13,7 @@ Difflight is a Chrome extension written in TypeScript. [WXT](https://wxt.dev) bu
     pnpm types        # types
     pnpm test         # tests
     pnpm build        # writes .output/chrome-mv3
+    pnpm try          # opens the build on two real pull requests
     pnpm format       # fixes the layout
     pnpm zip          # the file for the Chrome Web Store
 
@@ -23,7 +24,7 @@ Difflight is a Chrome extension written in TypeScript. [WXT](https://wxt.dev) bu
 3. On GitLab's own diffs, that script does two things:
    - it **recolours** the lines and words that GitLab already marks, with CSS;
    - it **highlights** the changed text that GitLab does not mark, found by `page/changed-text.ts`.
-4. On a merge request, a pull request or a commit, it also shows the **Review mode** button. A click loads `review.ts`, which opens the review.
+4. On a merge request, a pull request, a commit, or their list, it also shows the **Review with Difflight** button. A click loads `review.ts`, which opens the review.
 
 ## Where things are
 
@@ -61,7 +62,7 @@ A state class decides, and the `.svelte` files only draw it. Calculations are in
 - **Add a writing tool**: add it to `review/writing-tools.ts`.
 - **Add a key**: add it to `review/shortcuts.ts`.
 
-The tests use small copies of the sites. After a change in `page/` or `hosts/`, also look at a real merge request.
+The tests use small copies of the sites. After a change in `page/`, `hosts/` or `review/`, also run `pnpm try`: a Chrome without a window opens review mode on the two pull requests of [difflight-release-test](https://github.com/Ar-mane/difflight-release-test), counts the files, the deleted ones, the threads and the broken icons, and writes a picture of each in `.output/`. The first has the cases of real reviews: every kind of file change and of comment. The other has 100 files of 98 types, in up to nine levels of folders. Keep both open, with 100 files at most: if they change, update the numbers in `scripts/try-for-real.js`. For GitLab, look at a real merge request.
 
 ## Code rules
 

@@ -110,7 +110,7 @@ Google announced a new version of this form for January 2027.
 ## Distribution
 
 - **Publish date**: untick the automatic publishing to choose the day yourself, within 30 days of the approval.
-- **Visibility**: Unlisted to begin with. Only the people who have the link find the extension.
+- **Visibility**: Public, so that the search of the store shows it. Version 1.0.1 was first sent as Unlisted, for only the people who have the link.
 - **Price**: free. **Countries**: all.
 
 ## Test instructions

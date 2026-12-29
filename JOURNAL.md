@@ -14,7 +14,7 @@ What was done, in order, why, and where we stopped. Read "Where we are" first, a
 2. Comments that are not on a line, the description of the change, images, and attached files.
 3. On GitHub: comment, reply, resolve, approve and request changes. It needs a token that can write.
 4. Run `pnpm check` on GitHub at every push.
-5. Wait for the answer of the Chrome Web Store on version 1.0.1, sent on 2026-12-28. Once approved, it goes online by itself, unlisted: only people with the link find it.
+5. Make the extension public in the Chrome Web Store. Version 1.0.1 is approved and online, but unlisted: the search of the store does not show it. To change in the dashboard: Distribution, Visibility, Public, then submit again.
 
 ### Never tried
 
@@ -226,3 +226,84 @@ To know:
 - The texts tell about reactions, the preview and the two lists of files. The pictures show the new look, and one is about comments. It replaces the one about new lines, as the store takes five.
 - Before the user adds a site, the pop-up says what Difflight reads there, as the store asks for it.
 - **Sent to the store on 2026-12-28**, free, unlisted, in all regions. Its ID is `bdnlhcnjgjcmfppbdhcmehnjbboahnnc`. The data ticked: identity, sign-in, personal messages and website content.
+
+### 26. Files and colours that are easy to spot
+
+- **The list of files shows what happened to a file**: a deleted one is red and struck through, a new one is green, and a letter says A, D or R, as in VS Code. The title of the open file has the same colours.
+- **The six palettes are new.** Before, a palette changed the marked words but left their line green or red, and four of them had the same pale orange. Now it sets the words and the lines together, and the lines are stronger.
+- The default is now green and red. Blue and orange suits people who do not see red and green well. Two palettes have white text on a strong colour.
+- To do: the pictures of the store and of the README still show the old colours.
+
+### 27. A calmer list of files
+
+- Checkboxes in front of every row, folders too, hid what can be opened. They are now small and on the right, and turn into a green tick.
+- **Only files react to the mouse with a background.** Folders are quiet headings: a click folds them, and their checkbox shows under the mouse only.
+- Reviewed files fade, icon included. A line separates the quick look from the files to read.
+
+### 28. Two real pull requests to test on
+
+- [difflight-release-test](https://github.com/Ar-mane/difflight-release-test) is public, on GitHub. [The first pull request](https://github.com/Ar-mane/difflight-release-test/pull/1) has 81 files with the cases of real reviews: every kind of file change and of comment. And [the second one](https://github.com/Ar-mane/difflight-release-test/pull/2) has 100 files of 98 types, in up to nine levels of folders. Both have comments as in a real review: questions, replies, suggestions, resolved threads and reactions. **Keep both open, with 100 files at most**: the first version had 588, and the browser lagged. Difflight itself stayed fast: about 20 ms to open a file.
+- `pnpm try` opens both in a real Chrome, signed out, and checks what review mode shows. It is not in `pnpm check`, as it needs the network. Signed out, GitHub does not say which threads are resolved, and allows about 60 requests an hour: a few runs, then wait.
+- The same two exist on GitLab, in a private project, to try what only works there: writing, replying, resolving and approving.
+- They found a bug, now fixed: a comment on a whole file of GitHub was shown as one on an older version.
+- Not shown yet, for later: a change of permissions, the reactions of GitHub, and the general conversation of a pull request.
+- To know: Git calls a deleted file "renamed" when a new one looks like it.
+
+### 29. Images, preview of pages, and a clearer button
+
+- Images show before and after the change, with their size. Markdown and SVG files have **Code** and **Preview**. In **Split**, before is on the left and after on the right. In **Unified**, images are one under the other, and a Markdown page only shows after.
+- The site itself turns Markdown into a page, and we only keep harmless tags, as for comments. Images come from the address of the file on the site, so no new permission is needed.
+- GitHub does not say from which commit both branches parted: it costs one more request, asked only when something shows "before".
+- The button on the page is now a card with the logo, **Review with Difflight**, and a line that says what it does.
+- Tried on both sites. To do: the pictures of the store still show the old button.
+
+### 30. The button among the tabs, and a panel to choose what to review
+
+- **Review with Difflight** is now right of **Changes** on GitLab and **Files changed** on GitHub: the corner was too easy to miss. GitLab keeps its tabs in sight while the page scrolls, GitHub does not. A commit or a list has no tabs, so the card stays in the corner there.
+- **Other reviews**, in the title bar, slides a panel in from the left, with what is open in the project. It is closed until asked for. On the list of merge requests or pull requests, the review opens on it.
+- Choosing one loads its page, and the review opens by itself: the address stays right, and so does the Back button. It takes about four seconds on GitLab.
+- Limits: the 100 most recent of one project. On GitHub, **Waiting for you** and **Yours** need the user to be signed in on the site; not tried there yet.
+- To do: the pictures of the store still show the old button and no panel.
+
+### 31. A better panel
+
+The first one was a plain list with three tabs, often at zero, and it went away without sliding.
+
+- It now floats above the review, slides both ways, and follows the mouse: dragged to the left, it closes.
+- The list is in groups instead of tabs: **Waiting for you**, **Yours**, **Everyone else**. The faces under the search show only one person.
+- Each line has the branch, and says if it is a draft, the one open now, or how many of its files were reviewed.
+- The arrows move in the list, Enter opens, Escape closes.
+- A project with nothing open says so. `github.com/pulls`, with every project of the user, has no button.
+
+### 32. The panel against the edge again, with numbers
+
+- It is a sidebar over the whole height, without a gap. It still slides, and still closes when dragged to the left.
+- The groups and the faces are gone: they broke the order of the dates and hid the filters. Now **All**, **Mine**, **Others**, **To review**, and a list of people, always in sight.
+- One list, the newest first, by creation date.
+- The number is big, in front of the title: people ask for a review by number. Typed as 17, #17 or !17, it comes first, and Enter opens it.
+- Limit: a number that is closed, or not among the 100 newest, is not found.
+
+### 33. A lighter sidebar, and two buttons in a better place
+
+- The sidebar covers the files only, under the title bar, and leaves the code in sight. The number is right before the title, and each item takes two lines when its title is short.
+- **All**, **Mine** and the list of people stay. **Others** and **To review** are gone.
+- **Other reviews** is gone: the title of the change opens the list, like a menu. **Leave review** is now a cross at the far right, as for any full screen.
+- The branches are shown as code, with the short ID of their commit. Both are links, and open in a new tab. On GitLab, the ID of the target is the commit where both branches parted; on GitHub, the one GitHub compares with. A deleted fork has no link.
+- The title menu has a visible border, and the cross now says **Exit**.
+
+### 34. A clearer file, and a lighter title bar
+
+- The top of a file shows its icon, its folder in grey, its name in bold, a button to copy the path, and a badge when it is new, deleted or renamed.
+- In the list, the open file has a blue edge on the side of its code.
+- **Full screen** is now an icon, which leaves more room for the title and the branches.
+- While the changes load, grey lines take the place of the code.
+
+### 35. The reviewed button, next to the file
+
+- It was at the top, among the buttons that act on the whole change. It is now on the line of the file, at the right of its name.
+- It says **Mark as reviewed**, then a green **Reviewed**. Before, it said **Undo** with an X, which looked like a button to close. The X key still works.
+- It stays in sight in a long file. A second button at the end of the file was tried and removed: it said the same thing, out of sight.
+
+### 36. An Exit button that says what it leaves
+
+- A white button with a cross said little. **Exit** now has the logo of Difflight and a door with an arrow, in the colours of the button that opens the review: the way out looks like the way in.

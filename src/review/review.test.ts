@@ -35,29 +35,49 @@ test('shows the first file to read, from GitLab', async () => {
 
 test('shows the same screen for GitHub', async () => {
   const review = await openGithub();
-  expect(review.readText('.reference')).toBe('#7');
+  expect(review.readText('.switch b')).toBe('#7');
   expect(readCurrentFile(review)).toBe('src/cart.js');
   expect(review.readTexts('td.code').length).toBe(4);
   expect(review.readText('.read-only')).toBe('Read only');
   expect(review.findAll('.add, .decision button').length).toBe(0);
 });
 
-test('groups the replies of GitHub, and puts old comments first', async () => {
+test('links the branches and their last commits, also from a fork', async () => {
+  const readLinks = ({ findAll }: Review) =>
+    findAll<HTMLAnchorElement>('.branch a').map((link) => link.href);
+  expect(readLinks(await openGitlab())).toEqual([
+    'https://gitlab.test/sam/shop/-/tree/taxes',
+    'https://gitlab.test/team/shop/-/commit/head',
+    'https://gitlab.test/team/shop/-/tree/main',
+    'https://gitlab.test/team/shop/-/commit/base',
+  ]);
+  expect(readLinks(await openGithub())).toEqual([
+    '',
+    'https://github.com/team/shop/commit/abc',
+    'https://github.com/team/shop/tree/main',
+    'https://github.com/team/shop/commit/target',
+  ]);
+});
+
+test('groups the replies of GitHub, and first shows comments that are not on a line', async () => {
   const { findAll } = await openGithub();
   expect(
     findAll('.thread').map((thread) => [
       thread.querySelectorAll('.comment').length,
       thread.closest('tr') !== null,
+      thread.querySelector('.range')?.textContent,
     ]),
   ).toEqual([
-    [1, false],
-    [2, true],
+    [1, false, 'On an older version'],
+    [1, false, undefined],
+    [2, true, undefined],
   ]);
 });
 
 test('marks the threads that GitHub says are resolved', async () => {
   const { findAll } = await openGithub({ hasToken: true });
   expect(findAll('.thread').map(({ classList }) => classList.contains('resolved'))).toEqual([
+    false,
     false,
     true,
   ]);
@@ -68,11 +88,34 @@ test('says how to read a private repository', async () => {
   expect(readText('.message')).toMatch(/private.*token/);
 });
 
+test('says which files are new, deleted or renamed', async () => {
+  const { findAll } = await openGitlab({
+    'GET ': {
+      body: [
+        gitlabFile('changed.js'),
+        gitlabFile('new.js', { new_file: true }),
+        gitlabFile('old.js', { deleted_file: true }),
+        gitlabFile('moved.js', { renamed_file: true }),
+      ],
+    },
+  });
+  const statuses = findAll('.row:not(.folder)').map((row) => [
+    row.querySelector('strong')?.textContent,
+    row.querySelector('.status')?.getAttribute('aria-label'),
+  ]);
+  expect(statuses).toEqual([
+    ['changed.js', undefined],
+    ['new.js', 'New file'],
+    ['old.js', 'Deleted file'],
+    ['moved.js', 'Renamed file'],
+  ]);
+});
+
 test('explains a file without text', async () => {
   const review = await openGithub();
   await review.click('.open', 'huge.js');
   expect(review.readText('.note')).toMatch(/too large/);
-  await review.click('.open', 'logo.png');
+  await review.click('.open', 'logo.woff');
   expect(review.readText('.note')).toMatch(/No text changed/);
 });
 
@@ -86,8 +129,8 @@ test('moves with the keys, and remembers what was reviewed', async () => {
   await review.press('n');
   expect(readCurrentFile(review)).toBe('src/new.js');
   await review.press('b');
-  expect(review.readText('.finish')).toMatch(/Undo/);
-  await review.click('.bar button', 'Leave');
+  expect(review.readText('.finish')).toBe('Reviewed');
+  await review.click('.leave');
   await clickReviewButton();
   expect(review.readText('.progress')).toMatch(/1 of 3 reviewed/);
 });
@@ -95,7 +138,7 @@ test('moves with the keys, and remembers what was reviewed', async () => {
 test('leaves the page as it was', async () => {
   const review = await openGitlab();
   expect(document.body.inert).toBe(true);
-  await review.click('.bar button', 'Leave');
+  await review.click('.leave');
   expect(document.querySelector('difflight-review')).toBe(null);
   expect(document.body.inert).toBe(false);
   expect(document.documentElement.style.overflow).toBe('');
@@ -225,6 +268,16 @@ test('has no button when the profile hides it, or outside a change', async () =>
   expect(document.querySelector('#difflight-review-button')).toBe(null);
 });
 
+test('copies the path of the open file', async () => {
+  const writeText = vi.fn();
+  vi.stubGlobal('navigator', { clipboard: { writeText } });
+  const review = await openGitlab();
+  await review.click('.copy');
+  vi.unstubAllGlobals();
+  expect(writeText).toHaveBeenCalledWith('src/cart.js');
+  expect(review.find('.copy').title).toBe('Copied');
+});
+
 test('asks to read again a file that changed since', async () => {
   let diff = '@@ -1 +1 @@\n-one\n+two\n';
   const review = await openGitlab({
@@ -232,7 +285,7 @@ test('asks to read again a file that changed since', async () => {
   });
   await review.click('.finish');
   expect(review.readText('.progress')).toMatch(/1 of 1 reviewed/);
-  await review.click('.bar button', 'Leave');
+  await review.click('.leave');
   diff = '@@ -1 +1 @@\n-one\n+three\n';
   await clickReviewButton();
   expect(review.readText('.progress')).toMatch(/0 of 1 reviewed/);
@@ -258,7 +311,7 @@ test('shows the files with or without their folders, in the same order, and reme
   expect(review.readTexts('.folder strong')).toEqual(['Quick look']);
   expect(review.readTexts('.open strong')).toEqual(names);
   expect(review.readText('.open .where')).toBe('src');
-  await review.click('.bar button', 'Leave');
+  await review.click('.leave');
   await clickReviewButton();
   expect(review.has('.open .where')).toBe(true);
 });

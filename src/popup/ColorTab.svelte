@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { isColor } from '../lib/settings';
+  import { isColor, type Settings } from '../lib/settings';
   import type { ColorName } from './clicked-color';
   import { measureContrast, toHex, toHsl, type Hsl } from './color';
   import { PALETTES } from './palettes';
@@ -76,21 +76,22 @@
     }
   }
 
-  const isUsed = (palette: (typeof PALETTES)[string]) =>
-    Object.entries(palette).every(([name, value]) => settings[name as ColorName] === value);
+  const isUsed = (palette: Partial<Settings>) =>
+    Object.entries(palette).every(([name, value]) => settings[name as keyof Settings] === value);
 </script>
 
 <div class="palettes" role="group" aria-label="Palettes">
-  {#each Object.entries(PALETTES) as [name, palette] (name)}
+  {#each PALETTES as { name, settings: palette } (name)}
     <button
       type="button"
       aria-pressed={isUsed(palette)}
       onclick={() => popup.changeSettings(palette)}
     >
-      <span class="slab" style:background={palette.removedBg}></span><span
-        class="slab"
-        style:background={palette.addedBg}
-      ></span>{name}
+      <span class="sample" aria-hidden="true">
+        <span style:background={palette.removedBg} style:color={palette.removedFg}>−</span>
+        <span style:background={palette.addedBg} style:color={palette.addedFg}>+</span>
+      </span>
+      {name}
     </button>
   {/each}
 </div>

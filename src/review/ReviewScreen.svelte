@@ -1,13 +1,21 @@
 <script lang="ts">
+  import type { OpenRequest } from '../hosts/types';
   import type { Settings } from '../lib/settings';
   import DiffView from './DiffView.svelte';
   import FileList from './FileList.svelte';
+  import LoadingCode from './LoadingCode.svelte';
   import Notice from './Notice.svelte';
+  import RequestPanel from './RequestPanel.svelte';
   import Resizer from './Resizer.svelte';
   import type { Review } from './review.svelte';
   import TitleBar from './TitleBar.svelte';
 
-  let { review, onLeave }: { review: Review; onLeave: () => void } = $props();
+  interface Props {
+    review: Review;
+    onLeave: () => void;
+    onChoose: (request: OpenRequest) => void;
+  }
+  let { review, onLeave, onChoose }: Props = $props();
 
   let filesWidth = $state(0);
 
@@ -46,8 +54,13 @@
             <p class="error">{review.error}</p>
             <button class="show-all" onclick={review.load}>Try again</button>
           </div>
+        {:else if review.isLoading}
+          <LoadingCode />
         {:else}
-          <p class="message">Loading the changes…</p>
+          <div class="message">
+            <p>Nothing is chosen yet.</p>
+            <button class="show-all" onclick={review.picker.open}>Choose what to review</button>
+          </div>
         {/if}
       {:else if review.openFile}
         <DiffView {review} file={review.openFile} />
@@ -60,4 +73,5 @@
     <Notice {review} />
   {/if}
   <Resizer bind:width={filesWidth} />
+  <RequestPanel picker={review.picker} current={review.change?.reference} {onChoose} />
 </div>

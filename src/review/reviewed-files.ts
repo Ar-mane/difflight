@@ -14,6 +14,12 @@ export const reviewKeyOf = (changeId: string, { path, patch }: ChangedFile) =>
 export const readReviewedKeys = (): Set<string> =>
   new Set(readStored(REVIEWED_STORAGE_KEY, Array.isArray));
 
+/** A file that was reviewed again after a change counts once. */
+export function countReviewedFiles(changeId: string): number {
+  const keys = [...readReviewedKeys()].filter((key) => key.startsWith(`${changeId}#`));
+  return new Set(keys.map((key) => key.slice(0, key.lastIndexOf('#')))).size;
+}
+
 /** Starts from what is stored now, because another tab can review at the same time. */
 export function saveReviewed(keys: string[], isReviewed: boolean): Set<string> {
   const reviewedKeys = readReviewedKeys();
