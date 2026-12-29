@@ -7,7 +7,7 @@ const findPrevious = () =>
 
 async function openPage(url: string, html: string) {
   await resetPage(url, html);
-  await prepareBrowser({});
+  await prepareBrowser({ stored: { sites: [new URL(url).origin] } });
   fakeHighlights();
   await startPageScript();
 }

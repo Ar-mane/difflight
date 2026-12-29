@@ -13,10 +13,8 @@ import {
 import Popup from './Popup.svelte';
 
 const SITE = 'https://gitlab.test';
-const PROFILE = '[aria-label="Name of the new profile"]';
-const CODE = '[aria-label="Received profile"]';
-const ADDRESS = '[aria-label="Link to a site"]';
-const TOKEN = '[aria-label="GitHub token"]';
+const ADDRESS = '[aria-label="Link to a GitLab"]';
+const TOKEN = '[aria-label="Token of https://github.com"]';
 
 let popup: ReturnType<typeof mount> | undefined;
 
@@ -28,16 +26,6 @@ beforeEach(async () => {
   vi.clearAllTimers();
   useFakeTimers();
 });
-
-// jsdom shows no dialog: this one answers as soon as it opens
-function answerDialogs(answer: string) {
-  HTMLDialogElement.prototype.showModal = function showModal() {
-    setImmediate(() => {
-      this.returnValue = answer;
-      this.dispatchEvent(new Event('close'));
-    });
-  };
-}
 
 function find<Found extends HTMLElement = HTMLInputElement>(selector: string): Found {
   const element = document.querySelector<Found>(selector);
@@ -68,12 +56,9 @@ async function submit(selector: string, value: string) {
   await settle();
 }
 
-type PopupOptions = Parameters<typeof prepareBrowser>[0] & { confirms?: boolean };
-
-async function openPopup({ confirms = true, ...options }: PopupOptions = {}) {
+async function openPopup(options: Parameters<typeof prepareBrowser>[0] = {}) {
   const browser = await prepareBrowser(options);
   const highlights = fakeHighlights();
-  answerDialogs(confirms ? 'confirm' : 'cancel');
   popup = mount(Popup, { target: document.body });
   await settle();
   return { ...browser, highlights };
@@ -87,12 +72,11 @@ const refuseToSave = () => [
   vi.spyOn(fakeBrowser.storage.sync, 'remove').mockImplementation(refuse),
 ];
 
-test('shows the stored sites, profiles and settings', async () => {
+test('shows the stored sites and settings', async () => {
   await openPopup({
-    stored: { sites: [SITE], active: 'Team', 'profile:Mine': {}, 'profile:Team': { zoom: 120 } },
+    stored: { sites: [SITE], settings: { zoom: 120 } },
   });
-  expect(readText('[aria-label=Sites] ul')).toMatch(SITE);
-  expect(find('[name=profile]:checked').value).toBe('Team');
+  expect(readText('[aria-label=GitLab] ul')).toMatch('gitlab.test');
   expect(find('[name=zoom]').value).toBe('120');
 });
 
@@ -185,11 +169,13 @@ test('edits the colour that is clicked in the preview', async () => {
   expect(find('[name=color]:checked').value).toBe('resolved');
 });
 
+const openEditor = () => click('.palette.new');
+
 test('changes the words and the lines together with a palette', async () => {
   await openPopup();
-  await click('.palettes button', 'Blue and orange');
+  await click('.palette', 'Blue and orange');
   await skipDelays();
-  expect((await readStored())['profile:Default']).toMatchObject({
+  expect((await readStored()).settings).toMatchObject({
     addedBg: '#8cc4ff',
     addedLine: '#1f7ae0',
     removedLine: '#e8730c',
@@ -198,16 +184,18 @@ test('changes the words and the lines together with a palette', async () => {
 
 test('changes a colour with the sliders', async () => {
   await openPopup();
+  await openEditor();
   await fill('[name=hue]', '0');
   await fill('[name=saturation]', '100');
   await fill('[name=lightness]', '50');
   await skipDelays();
-  expect((await readStored())['profile:Default'].addedBg).toBe('#ff0000');
+  expect((await readStored()).settings.addedBg).toBe('#ff0000');
   expect(find('.hex input').value).toBe('#ff0000');
 });
 
 test('keeps the hue while the colour goes through grey', async () => {
   await openPopup();
+  await openEditor();
   await fill('[name=hue]', '200');
   await fill('[name=saturation]', '0');
   expect(find('[name=hue]').value).toBe('200');
@@ -215,18 +203,43 @@ test('keeps the hue while the colour goes through grey', async () => {
 
 test('takes a colour code with or without its #, and nothing else', async () => {
   await openPopup();
+  await openEditor();
   await fill('.hex input', '112233');
   await fill('.hex input', '#zzz');
   await skipDelays();
-  expect((await readStored())['profile:Default'].addedBg).toBe('#112233');
+  expect((await readStored()).settings.addedBg).toBe('#112233');
   expect(find('.hex input').getAttribute('aria-invalid')).toBe('true');
 });
 
 test('warns when the text is hard to read on its background', async () => {
   await openPopup();
+  await openEditor();
   expect(readText('.contrast')).toMatch(/easy to read/);
   await fill('.hex input', '#03351a');
   expect(readText('.contrast')).toBe('Contrast 1.0, hard to read');
+});
+
+const NAME = '[aria-label="Name of the combination"]';
+const OWN = '[aria-label="Your combinations"]';
+
+test('keeps a combination in the gallery, changes it, then removes it', async () => {
+  await openPopup();
+  await openEditor();
+  await fill('.hex input', '#112233');
+  await submit(NAME, 'Night');
+  expect(readText(`${OWN} [aria-pressed=true]`)).toMatch(/Night$/);
+
+  await click('.preview .idiff.addition');
+  await fill('.hex input', '#445566');
+  expect(find(NAME).value).toBe('Night');
+  await submit(NAME, 'Night');
+  expect((await readStored()).palettes).toMatchObject([
+    { name: 'Night', settings: { addedBg: '#445566' } },
+  ]);
+
+  await click('[aria-label="Remove Night"]');
+  expect((await readStored()).palettes).toEqual([]);
+  expect(readText(`${OWN} [aria-pressed=true]`)).toMatch(/not saved$/);
 });
 
 test('saves a change that is still pending when the pop-up closes', async () => {
@@ -234,76 +247,7 @@ test('saves a change that is still pending when the pop-up closes', async () => 
   await fill('[name=zoom]', '120');
   expect(await readStored()).toEqual({});
   window.dispatchEvent(new Event('pagehide'));
-  expect((await readStored())['profile:Default'].zoom).toBe(120);
-});
-
-test('saves a pending change in its own profile before using another one', async () => {
-  await openPopup({ stored: { 'profile:Mine': {}, 'profile:Team': {} } });
-  await fill('[name=zoom]', '120');
-  await click('[name=profile][value=Team]');
-  expect(await readStored()).toMatchObject({ active: 'Team', 'profile:Mine': { zoom: 120 } });
-  expect(find('[name=zoom]').value).toBe('100');
-});
-
-test('saves the settings as a new profile', async () => {
-  await openPopup();
-  await submit(PROFILE, ' Team ');
-  const stored = await readStored();
-  expect(stored.active).toBe('Team');
-  expect(stored).toHaveProperty(['profile:Default']);
-  expect(find(PROFILE).value).toBe('');
-});
-
-test('replaces a profile only when the user confirms', async () => {
-  await openPopup({ stored: { 'profile:Team': { zoom: 120 } }, confirms: false });
-  await submit(PROFILE, 'Team');
-  expect((await readStored())['profile:Team']).toEqual({ zoom: 120 });
-});
-
-const twoProfiles = { active: 'Team', 'profile:Mine': {}, 'profile:Team': {} };
-
-test('keeps a profile when the user does not confirm', async () => {
-  await openPopup({ stored: twoProfiles, confirms: false });
-  await click('[aria-label="Delete Team"]');
-  expect(await readStored()).toHaveProperty(['profile:Team']);
-});
-
-test('deletes a profile once the user confirms', async () => {
-  await openPopup({ stored: twoProfiles });
-  await fill('[name=zoom]', '120');
-  await click('[aria-label="Delete Team"]');
-  expect(await readStored()).not.toHaveProperty(['profile:Team']);
-  expect(find('[name=profile]:checked').value).toBe('Mine');
-});
-
-test('copies a profile that another person can import', async () => {
-  await openPopup({ stored: { 'profile:Team': { zoom: 120 } } });
-  const writeText = vi.fn<(text: string) => Promise<void>>(async () => {});
-  Object.assign(navigator, { clipboard: { writeText } });
-  await click('button', 'Copy the profile');
-
-  await unmount(popup ?? {});
-  await openPopup();
-  await submit(CODE, writeText.mock.lastCall?.[0] ?? '');
-  expect(await readStored()).toMatchObject({ active: 'Team', 'profile:Team': { zoom: 120 } });
-  expect(find(CODE).value).toBe('');
-});
-
-test('imports a profile without its invalid settings', async () => {
-  await openPopup();
-  const settings = { zoom: 140, addedBg: 'red' };
-  await submit(CODE, JSON.stringify({ name: 'x'.repeat(50), settings }));
-  expect((await readStored())[`profile:${'x'.repeat(40)}`]).toMatchObject({
-    zoom: 140,
-    addedBg: '#6fdd8b',
-  });
-});
-
-test.each(['not json', '{"name":"Team","settings":null}'])('refuses to import %s', async (code) => {
-  await openPopup();
-  await submit(CODE, code);
-  expect(await readStored()).toEqual({});
-  expect(readStatus()).toMatch(/is not a Difflight profile/);
+  expect((await readStored()).settings.zoom).toBe(120);
 });
 
 const activeTab = { id: 7, url: `${SITE}/merge_requests/1/diffs` };
@@ -317,12 +261,65 @@ test('starts a review in the open tab, then gets out of the way', async () => {
   expect(close).toHaveBeenCalledOnce();
 });
 
+const GITHUB = { stored: { sites: ['https://github.com'] } };
+
 test('keeps the GitHub token in this browser, without showing it again', async () => {
-  await openPopup();
+  await openPopup(GITHUB);
   await submit(TOKEN, ' secret ');
-  expect(await readGithubToken()).toBe('secret');
+  expect(await readGithubToken('https://github.com')).toBe('secret');
   expect(JSON.stringify(await readStored())).not.toContain('secret');
-  expect(find(TOKEN).value).toBe('');
-  await click('form:has([type=password]) button', 'Remove');
-  expect(await readGithubToken()).toBe('');
+  expect(document.body.innerHTML).not.toContain('secret');
+  await click('.token button', 'Remove token');
+  expect(await readGithubToken('https://github.com')).toBe('');
+});
+
+test('erases the GitHub token with the site, even if Chrome keeps the access', async () => {
+  await openPopup(GITHUB);
+  await submit(TOKEN, 'secret');
+  const remove = vi.fn(() => new Promise(() => {}));
+  Object.assign(fakeBrowser.permissions, { remove });
+  await click('[aria-label=Sites] li button', 'Remove');
+  expect(remove).toHaveBeenCalledOnce();
+  expect(await readGithubToken('https://github.com')).toBe('');
+});
+
+test('adds several GitHubs, each with its own token', async () => {
+  await openPopup(GITHUB);
+  await submit('[aria-label="Link to a GitHub"]', 'git.acme.test/team/shop');
+  expect(await readStored()).toMatchObject({
+    sites: ['https://github.com', 'https://git.acme.test'],
+    githubs: ['https://github.com', 'https://git.acme.test'],
+  });
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.token a:first-child')];
+  expect(links.map(({ href }) => new URL(href).origin)).toEqual([
+    'https://github.com',
+    'https://git.acme.test',
+  ]);
+  await submit('[aria-label="Token of https://git.acme.test"]', 'acme');
+  expect(await readGithubToken('https://git.acme.test')).toBe('acme');
+  expect(await readGithubToken('https://github.com')).toBe('');
+});
+
+test('refuses a GitHub without encryption, as its token would travel in clear', async () => {
+  await openPopup();
+  await submit('[aria-label="Link to a GitHub"]', 'http://git.acme.test');
+  expect(await readStored()).toEqual({});
+  expect(readStatus()).toMatch(/needs a link in https/);
+});
+
+test.each([
+  ['https://github.acme.test/team/shop', ['https://github.acme.test']],
+  ['https://code.test/team/shop/pull/7', ['https://code.test']],
+  ['https://gitlab.test/team/shop/-/merge_requests/7', []],
+])('turns %s on as the right kind of site', async (url, githubs) => {
+  await openPopup({ tabs: [{ id: 1, url }] });
+  await click('.current-site button', 'Turn on');
+  expect((await readStored()).githubs).toEqual(githubs);
+});
+
+test('does not hide that a site is in the other list', async () => {
+  await openPopup({ stored: { sites: ['https://git.acme.test'] } });
+  await submit('[aria-label="Link to a GitHub"]', 'git.acme.test');
+  expect(readStatus()).toMatch(/is in the other list/);
+  expect((await readStored()).sites).toEqual(['https://git.acme.test']);
 });

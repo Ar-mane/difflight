@@ -49,6 +49,7 @@ The files to know first:
 | `review/ReviewScreen.svelte` | The parts of the screen |
 | `popup/popup-state.svelte.ts` | What the pop-up shows, and saving it |
 | `lib/settings.ts` | Default settings, validation, storage |
+| `hosts/github-api.ts` | The only requests that a GitHub token serves for. The README, the privacy policy, the store text and the pop-up describe them: change them together |
 | `page/gitlab-selectors.ts` | Everything we know about GitLab's HTML |
 
 A state class decides, and the `.svelte` files only draw it. Calculations are in plain `.ts` files, next to their tests.
@@ -58,7 +59,7 @@ A state class decides, and the `.svelte` files only draw it. Calculations are in
 - **Add a site**: see below.
 - **A GitLab update broke the colours**: fix `page/gitlab-selectors.ts`, then update `test/gitlab-pages.ts` to match.
 - **Add a setting**: add its default in `lib/settings.ts` (and its limits if it is a number), then a line in `popup/OptionTab.svelte`. Saving and import then work without more code.
-- **Add a palette**: add it to `popup/palettes.ts`.
+- **Add a combination of colours**: add it to `popup/palettes.ts`. A test refuses text that is hard to read.
 - **Add a writing tool**: add it to `review/writing-tools.ts`.
 - **Add a key**: add it to `review/shortcuts.ts`.
 
@@ -102,7 +103,8 @@ To add a site:
 
 1. recognise its addresses in `lib/change-address.ts`;
 2. write `hosts/<site>.ts`, which gives a `ChangeSource`. Only `load` is needed: the title, the files (made with `createFile`) and the threads;
-3. add it to `hosts/index.ts`.
+3. add it to `hosts/index.ts`;
+4. give it a card in `popup/SiteTab.svelte`.
 
 To let the user write, set `canComment` and add `discussion`. For the two buttons, add `decision`. TypeScript then says what is missing, and `hosts/gitlab.ts` has them all.
 
@@ -111,5 +113,4 @@ To let the user write, set `canComment` and add `discussion`. For the two button
 Chrome closes the pop-up when it loses focus, which its own windows can cause. So in `popup/`:
 
 - save the site before asking for its permission;
-- use `askConfirmation`, not `confirm()`;
-- do not use file or colour inputs: profiles are copied and pasted, and colours have their own editor.
+- do not use `confirm()`, nor file or colour inputs: colours have their own editor.

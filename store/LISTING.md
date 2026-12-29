@@ -26,17 +26,25 @@ A normal diff colours the whole line and barely marks the words that changed. Di
 • The changed words stand out, both added and removed.
 • New sentences and lines are marked too.
 • Review mode: only the diff, one file at a time, with the list of what is left to review, as folders or as plain files.
-• In merge requests, comment on one or several lines, suggest a change, preview it, reply, react with an emoji, resolve, approve or request changes without leaving review mode.
+• Comment on a line, several lines or a whole file, suggest a change, preview it, reply, react with an emoji and resolve, without leaving review mode. On GitLab, also approve or request changes.
 • Side-by-side and inline views.
-• Six palettes, and every colour changes with a click in the preview.
-• Profiles to save, copy and import, so that a team shares the same settings.
-• Works with gitlab.com and self-hosted GitLab.
+• A gallery of twelve combinations of colours, and your own: every colour changes with a click in the preview.
+• Works with gitlab.com, self-hosted GitLab and github.com.
 
 To start: open your site, click the Difflight icon, then Turn on, and accept Chrome's request.
 
 The author receives no data from you. Difflight only talks to the sites you add.
 
-On GitHub, review mode only reads for now, and GitHub's own pages keep their colours. GitHub Enterprise is not supported yet.
+On GitHub, public pull requests open without an account. To comment, or to open private repositories, add your own GitHub access token. It is optional, and this is how it is protected:
+
+• It stays in your browser. Chrome does not sync it, and the author never receives it.
+• Each GitHub has its own token, only sent to the official API of that GitHub, over an encrypted connection.
+• Web pages and other extensions cannot read it, and it is never shown again.
+• Difflight only uses it to read your user name, pull requests, commits and files, and to send the comments, reactions and resolved threads you ask for. It cannot merge, push or change code.
+• You choose its repositories, its permissions and its expiry date. The pop-up tells which ones are needed.
+• Remove it in one click, or remove its GitHub from your sites: it is erased at once.
+
+GitHub's own pages keep their colours. Approving on GitHub is not supported yet. You can add your company's own GitHub, but it was not tested yet.
 
 Difflight is an independent project, not affiliated with GitLab Inc. or GitHub, Inc. GitLab is a trademark of GitLab Inc. and GitHub of GitHub, Inc.
 ```
@@ -48,7 +56,7 @@ Difflight is an independent project, not affiliated with GitLab Inc. or GitHub, 
 | Field | File |
 |---|---|
 | Store icon | `icon-128.png` |
-| Screenshots | `1-before-after.png`, `2-review-mode.png`, `3-comments.png`, `4-colours.png`, `5-profiles.png` |
+| Screenshots | `1-before-after.png`, `2-review-mode.png`, `3-comments.png`, `4-colours.png` |
 | Small promo tile | `promo-440x280.png` |
 | Marquee promo tile | `marquee-1400x560.png` |
 
@@ -81,13 +89,13 @@ Loads the script that colours the diffs and opens review mode, only on the sites
 `storage`
 
 ```text
-Saves the user's sites, colours, profiles and, if the user gives one, a GitHub token that stays in this browser.
+Saves the user's sites, colours, options and, if the user gives them, GitHub access tokens. The tokens stay in this browser: they are not synced, only the extension itself can read them, and each one is only sent to the API of the GitHub that it belongs to.
 ```
 
 Host access (`optional_host_permissions`)
 
 ```text
-The extension works on github.com and on GitLab, which companies host at their own address, so it cannot be known in advance. Some of them use http:// inside their network. Access is optional: the extension has none when it is installed. It asks only for the site that the user chooses, when they click Turn on or Add, and gives it back when they remove the site.
+The extension works on GitLab and GitHub, which companies can host at their own address, so it cannot be known in advance. Some GitLabs use http:// inside their network. Access is optional: the extension has none when it is installed. It asks only for the site that the user chooses, when they click Turn on or Add, and gives it back when they remove the site.
 ```
 
 **Remote code**: No.
@@ -96,7 +104,7 @@ The extension works on github.com and on GitLab, which companies host at their o
 
 | Category | Tick it? | Why |
 |---|---|---|
-| Authentication information | Yes | The GitHub token, and the GitLab session it uses |
+| Authentication information | Yes | The GitHub access tokens, kept in the browser and only sent to the GitHub they belong to, and the GitLab session it uses |
 | Website content | Yes | The diffs it reads, the comments it sends |
 | Personal communications | Read the definition | The review comments |
 | Personally identifiable information | Read the definition | The names and photos beside the comments |
@@ -120,7 +128,7 @@ No account is needed.
 1. Open https://gitlab.com/gitlab-org/cli/-/merge_requests/4698/diffs
 2. Click the Difflight icon, then Turn on, and accept Chrome's request.
 3. Reload the page if needed: the changes are coloured.
-4. Click Review mode, at the bottom right of the page, to open the review screen.
+4. Click Review with Difflight, beside the tabs of the merge request, to open the review screen.
 ```
 
 ## Publish an update

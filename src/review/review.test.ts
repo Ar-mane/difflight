@@ -69,7 +69,7 @@ test('groups the replies of GitHub, and first shows comments that are not on a l
     ]),
   ).toEqual([
     [1, false, 'On an older version'],
-    [1, false, undefined],
+    [1, false, 'On the whole file'],
     [2, true, undefined],
   ]);
 });
@@ -250,18 +250,18 @@ test('counts only the open threads', async () => {
   expect(review.readText('.thread .range')).toBe('On an older version');
 });
 
-test('follows the colours of the profile', async () => {
+test('follows the colours of the settings', async () => {
   const review = await openGitlab();
-  await fakeBrowser.storage.sync.set({ 'profile:Default': { addedBg: '#123456', zoom: 120 } });
+  await fakeBrowser.storage.sync.set({ settings: { addedBg: '#123456', zoom: 120 } });
   await settle();
   const { style } = review.find('.screen');
   expect(style.getPropertyValue('--added-word')).toBe('#123456');
   expect(style.getPropertyValue('--zoom')).toBe('1.2');
 });
 
-test('has no button when the profile hides it, or outside a change', async () => {
+test('has no button when the settings hide it, or outside a change', async () => {
   await openChangePage(GITLAB_URL, createGitlabAnswers(), {
-    stored: { 'profile:Default': { reviewButton: false } },
+    stored: { settings: { reviewButton: false } },
   });
   expect(document.querySelector('#difflight-review-button')).toBe(null);
   await openChangePage('https://gitlab.test/team/shop', {});

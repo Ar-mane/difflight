@@ -2,9 +2,10 @@
   import CopyButton from './CopyButton.svelte';
   import { countLines, findUnplacedThreads, limitHunks, MAX_DRAWN_LINES } from './diff-rows';
   import DiffHunk from './DiffHunk.svelte';
+  import FileComposer from './FileComposer.svelte';
   import FilePreview from './FilePreview.svelte';
   import HiddenLines from './HiddenLines.svelte';
-  import { linePlaceOf } from './line-range';
+  import { filePlaceOf, linePlaceOf } from './line-range';
   import Icon from './Icon.svelte';
   import LostDraft from './LostDraft.svelte';
   import { findPreviewKind } from './preview-kind';
@@ -63,6 +64,16 @@
         </button>
       </div>
     {/if}
+    {#if review.change?.canComment}
+      <button
+        class="comment-file"
+        title="Comment on the whole file"
+        onclick={() => review.write(filePlaceOf(file))}
+      >
+        <Icon name="comment" />
+        Comment
+      </button>
+    {/if}
     <button
       class={['finish', { done: review.isOpenFileReviewed }]}
       title={review.isOpenFileReviewed
@@ -80,6 +91,9 @@
   {#each findUnplacedThreads(file.hunks, file.threads) as thread (thread.id)}
     <ThreadView {review} {thread} isOnItsLine={false} />
   {/each}
+  {#if review.drafts.has(filePlaceOf(file))}
+    <FileComposer {review} {file} />
+  {/if}
   {#each lostDrafts as place (place)}
     <LostDraft {review} {place} />
   {/each}

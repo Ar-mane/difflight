@@ -12,6 +12,8 @@ export interface Change {
   baseSha?: string;
   targetSha?: string;
   canComment: boolean;
+  /** What to do to comment, when it is up to the user. */
+  commentHint?: string;
   /** The commits on screen, for the sites that need them to place a comment or an approval. */
   version?: Version;
 }
@@ -165,9 +167,8 @@ export interface Discussion {
 
 export interface NewThread {
   file: ChangedFile;
-  /** The first line, for a thread on several of them. */
-  firstLine: Line;
-  line: Line;
+  /** Both are the same for a single line. Missing for a thread on the whole file. */
+  lines?: { first: Line; last: Line };
   text: string;
   version: Version;
 }

@@ -1,6 +1,8 @@
 import type { ChangedFile, Line, Thread } from '../hosts/types';
 import { hashText } from './hash-text';
 
+export const filePlaceOf = ({ path }: Pick<ChangedFile, 'path'>) => `file:${path}`;
+
 /** With its text: after a new commit, another line can have the same numbers. */
 export const linePlaceOf = (
   { path }: Pick<ChangedFile, 'path'>,

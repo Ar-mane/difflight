@@ -16,6 +16,7 @@ import { cleanSettings, loadState } from '../lib/settings';
 import { readStored, writeStored } from '../lib/site-storage';
 import { Conversation, type IsShown } from './conversation.svelte';
 import { readDrafts, saveDraft, type Draft } from './drafts';
+import { filePlaceOf } from './line-range';
 import { revealLines, type Direction } from './hidden-lines';
 import { findQuickReason } from './quick-look';
 import { RequestPicker } from './request-picker.svelte';
@@ -243,7 +244,7 @@ export class Review {
 
   /** Opens a comment box, or goes back to the one that is already open. */
   write(place: string, { text, from }: Partial<Draft> = {}) {
-    this.#closeEmptyLines(place);
+    this.#closeEmptyBoxes(place);
     const current = this.drafts.get(place);
     this.drafts.set(place, {
       text: current?.text ?? text ?? '',
@@ -253,10 +254,10 @@ export class Review {
   }
 
   // Clicking here and there must not leave a trail of empty boxes
-  #closeEmptyLines(keptPlace: string) {
+  #closeEmptyBoxes(keptPlace: string) {
     [...this.drafts]
       .filter(
-        ([place, { text }]) => place.startsWith('line:') && place !== keptPlace && !text.trim(),
+        ([place, { text }]) => /^(line|file):/.test(place) && place !== keptPlace && !text.trim(),
       )
       .forEach(([place]) => this.drafts.delete(place));
   }
@@ -273,10 +274,10 @@ export class Review {
   }
 
   hasDraft({ path, threads }: ReviewFile): boolean {
-    const places = threads.flatMap((thread) => [
-      replyPlaceOf(thread),
-      ...thread.comments.map(editPlaceOf),
-    ]);
+    const places = [
+      filePlaceOf({ path }),
+      ...threads.flatMap((thread) => [replyPlaceOf(thread), ...thread.comments.map(editPlaceOf)]),
+    ];
     return [...this.drafts.keys()].some(
       (place) => place.startsWith(`line:${path}:`) || places.includes(place),
     );

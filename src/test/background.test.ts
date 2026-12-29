@@ -54,11 +54,11 @@ test('handles events that come together', async () => {
   expect(registered).toHaveLength(1);
 });
 
-test('moves the settings of version 2.0 into a profile', async () => {
+test('moves the settings of version 2.0 to their new place', async () => {
   await install({ stored: { url: SITE, zoom: 120 } });
   const stored = await readStored();
-  expect(Object.keys(stored).sort()).toEqual(['profile:Default', 'sites']);
-  expect(stored).toMatchObject({ sites: [SITE], 'profile:Default': { zoom: 120 } });
+  expect(Object.keys(stored).sort()).toEqual(['settings', 'sites']);
+  expect(stored).toMatchObject({ sites: [SITE], settings: { zoom: 120 } });
 });
 
 test('opens the pop-up after the install only when there is no site', async () => {
@@ -66,6 +66,26 @@ test('opens the pop-up after the install only when there is no site', async () =
   expect(empty.openPopup).toHaveBeenCalledOnce();
   const ready = await install(ALLOWED);
   expect(ready.openPopup).not.toHaveBeenCalled();
+});
+
+test('answers about GitHub to the pages of the GitHubs in the list only', async () => {
+  await startBackground({ stored: { sites: [SITE, 'https://github.com'] } });
+  const fetch = vi.fn(async () => new Response('[]'));
+  vi.stubGlobal('fetch', fetch);
+  const ask = async (origin: string) => {
+    const question = { path: 'repos/a/b/pulls' };
+    const sender = { origin, tab: { id: 1 } };
+    await fakeBrowser.runtime.onMessage.trigger(
+      { type: 'github-request', question },
+      sender as never,
+      () => {},
+    );
+    await settle();
+    return fetch.mock.calls.length;
+  };
+  expect(await ask(SITE)).toBe(0);
+  expect(await ask('https://git.acme.test')).toBe(0);
+  expect(await ask('https://github.com')).toBe(1);
 });
 
 test('keeps the GitHub token out of reach of the pages', async () => {

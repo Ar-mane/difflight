@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import { saveGithubToken } from '../lib/github-token';
 import { prepareBrowser } from '../test/browser';
-import { requestGithub } from './github-api';
+import { requestGithub, type GithubQuestion } from './github-api';
 import { parsePatch } from './parse-patch';
 
 test('numbers the lines on both sides', () => {
@@ -23,6 +23,8 @@ test('keeps lines that look like a header, and drops the end of file notice', ()
   expect(hunks[0]?.lines.map(({ text }) => text)).toEqual(['-- a title', '@@ -1 +1 @@']);
 });
 
+const GITHUB = 'https://github.com';
+
 type Fetch = (url: string, options: { headers: Record<string, string> }) => Promise<unknown>;
 
 function fakeGithub() {
@@ -38,13 +40,55 @@ function fakeGithub() {
 test('sends the token to GitHub only, and only when there is one', async () => {
   await prepareBrowser();
   const fetch = fakeGithub();
-  await requestGithub({ path: 'repos/a/b' });
+  await requestGithub(GITHUB, { path: 'repos/a/b/pulls' });
   expect(fetch.mock.lastCall?.[1].headers).not.toHaveProperty('Authorization');
 
-  await saveGithubToken('secret');
-  const result = await requestGithub({ path: 'repos/a/b' });
-  expect(fetch.mock.lastCall?.[0]).toBe('https://api.github.com/repos/a/b');
+  await saveGithubToken(GITHUB, 'secret');
+  const result = await requestGithub(GITHUB, { path: 'repos/a/b/pulls' });
+  expect(fetch.mock.lastCall?.[0]).toBe('https://api.github.com/repos/a/b/pulls');
   expect(fetch.mock.lastCall?.[1].headers.Authorization).toBe('Bearer secret');
   expect(result.hasNextPage).toBe(true);
   expect(JSON.stringify(result)).not.toContain('secret');
+});
+
+test('only asks GitHub for what a review needs, whatever a page wants', async () => {
+  await prepareBrowser();
+  await saveGithubToken(GITHUB, 'secret');
+  const fetch = fakeGithub();
+  const refused: GithubQuestion[] = [
+    { path: 'user/repos' },
+    { path: 'repos/a/b/contents/../../../../user' },
+    { path: 'repos/a/b/pulls/1/merge', method: 'POST' },
+    { path: 'repos/a/b/contents/x.js', method: 'DELETE' },
+    { path: 'repos/a/b/issues/comments/1', method: 'PATCH' },
+  ];
+  for (const question of refused) {
+    await expect(requestGithub(GITHUB, question)).rejects.toThrow('does not ask this');
+  }
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+test('gives each GitHub its own token, at its own address', async () => {
+  await prepareBrowser();
+  await saveGithubToken(GITHUB, 'secret');
+  await saveGithubToken('https://git.acme.test', 'acme');
+  const fetch = fakeGithub();
+  const ask = async (site: string, question: GithubQuestion) => {
+    await requestGithub(site, question);
+    const [url, { headers }] = fetch.mock.lastCall!;
+    return [url, headers.Authorization];
+  };
+  const list = { path: 'repos/a/b/pulls?page=2' };
+  expect(await ask('https://git.acme.test', list)).toEqual([
+    'https://git.acme.test/api/v3/repos/a/b/pulls?page=2',
+    'Bearer acme',
+  ]);
+  expect(await ask('https://git.acme.test', { query: 'resolve', variables: {} })).toEqual([
+    'https://git.acme.test/api/graphql',
+    'Bearer acme',
+  ]);
+  expect(await ask('https://acme.ghe.com', list)).toEqual([
+    'https://api.acme.ghe.com/repos/a/b/pulls?page=2',
+    undefined,
+  ]);
 });

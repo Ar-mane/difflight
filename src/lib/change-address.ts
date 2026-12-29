@@ -25,8 +25,8 @@ function readKind({ request, list }: Record<string, string | undefined>): Change
 }
 
 /** Recognises the page of a merge request, a pull request, a commit, or their list. */
-export function readChangeAddress(page: URL | Location): ChangeAddress | null {
-  const host = page.hostname === 'github.com' ? 'github' : 'gitlab';
+export function readChangeAddress(page: URL | Location, githubs: string[]): ChangeAddress | null {
+  const host = githubs.includes(page.origin) ? 'github' : 'gitlab';
   const found = SITES[host].exec(page.pathname)?.groups;
   if (!found) {
     return null;

@@ -32,7 +32,7 @@ test('compares a line with the closest one, not with the one in front', () => {
   expect(readChanges(patch, NO_MARKS)).toEqual([['items'], [], ['prices']]);
 });
 
-test('marks new and removed lines only when the profile wants it', () => {
+test('marks new and removed lines only when the settings say so', () => {
   const patch = '-  gone();\n+Something else entirely';
   expect(readChanges(patch, NO_MARKS)).toEqual([[], []]);
   expect(readChanges(patch, ALL_MARKS)).toEqual([['gone();'], ['Something else entirely']]);

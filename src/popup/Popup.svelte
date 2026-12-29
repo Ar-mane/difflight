@@ -1,11 +1,9 @@
 <script lang="ts">
   import ColorTab from './ColorTab.svelte';
-  import ConfirmDialog from './ConfirmDialog.svelte';
   import CurrentSite from './CurrentSite.svelte';
   import OptionTab from './OptionTab.svelte';
   import { PopupState, type View } from './popup-state.svelte';
   import Preview from './Preview.svelte';
-  import ProfileTab from './ProfileTab.svelte';
   import SiteTab from './SiteTab.svelte';
   import Switch from './Switch.svelte';
 
@@ -15,7 +13,6 @@
   const VIEWS: { view: View; label: string }[] = [
     { view: 'colors', label: 'Colours' },
     { view: 'options', label: 'Options' },
-    { view: 'profiles', label: 'Profiles' },
     { view: 'sites', label: 'Sites' },
   ];
 </script>
@@ -52,13 +49,8 @@
   <section class="view options" hidden={popup.view !== 'options'} aria-label="Options">
     <OptionTab {popup} />
   </section>
-  <section class="view profiles" hidden={popup.view !== 'profiles'} aria-label="Profiles">
-    <ProfileTab {popup} />
-  </section>
   <section class="view" hidden={popup.view !== 'sites'} aria-label="Sites">
     <SiteTab {popup} />
   </section>
   <p class={['status', { error: popup.status.isError }]} role="status">{popup.status.text}</p>
 </main>
-
-<ConfirmDialog {popup} />

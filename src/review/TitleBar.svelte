@@ -84,7 +84,7 @@
     <Icon name="expand" />
   </button>
   {#if change && !change.canComment}
-    <span class="read-only">Read only</span>
+    <span class="read-only" title={change.commentHint}>Read only</span>
   {/if}
   {#if change && review.source.decision}
     <DecisionButtons {change} decision={review.source.decision} />

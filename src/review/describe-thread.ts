@@ -23,7 +23,7 @@ const SIGNS = { old: '−', new: '+' };
 /** Only what the lines around the thread do not already show. */
 export function describePlace({ side, line, first, isOutdated }: Thread, isOnItsLine: boolean) {
   if (!line) {
-    return '';
+    return 'On the whole file';
   }
   if (isOutdated) {
     return 'On an older version';

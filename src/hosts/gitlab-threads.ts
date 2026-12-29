@@ -251,17 +251,21 @@ const toRangeEnd = (line: Line) => ({
   ...toLineNumbers(line),
 });
 
-const toPosition = ({ file, firstLine, line, version }: NewThread) => ({
+const toLinePosition = ({ first, last }: NonNullable<NewThread['lines']>) => ({
   position_type: 'text',
+  ...toLineNumbers(last),
+  ...(first !== last && {
+    line_range: { start: toRangeEnd(first), end: toRangeEnd(last) },
+  }),
+});
+
+const toPosition = ({ file, lines, version }: NewThread) => ({
   base_sha: version.baseSha,
   start_sha: version.startSha,
   head_sha: version.headSha,
   old_path: file.oldPath,
   new_path: file.path,
-  ...toLineNumbers(line),
-  ...(firstLine !== line && {
-    line_range: { start: toRangeEnd(firstLine), end: toRangeEnd(line) },
-  }),
+  ...(lines ? toLinePosition(lines) : { position_type: 'file' }),
 });
 
 async function toggleReaction(origin: string, commentId: string, name: string) {

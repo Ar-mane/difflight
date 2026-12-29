@@ -45,8 +45,7 @@ label {
 }
 
 button,
-input:is([type='text'], [type='password']),
-textarea {
+input:is([type='text'], [type='password']) {
   min-height: var(--difflight-control);
   padding: 2px 8px;
   border: 1px solid var(--difflight-control-line);
@@ -55,14 +54,9 @@ textarea {
   color: inherit;
   font: inherit;
 }
-input:is([type='text'], [type='password']),
-textarea {
+input:is([type='text'], [type='password']) {
   flex: 1;
   min-width: 0;
-}
-textarea {
-  font: var(--difflight-text) / 1.5 var(--difflight-code-font);
-  resize: none;
 }
 ::placeholder {
   color: var(--difflight-muted);
@@ -337,74 +331,100 @@ main {
 .palettes {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+  gap: 8px 12px;
+}
+main .palette {
+  display: grid;
   gap: 4px;
+  width: 100%;
+  padding: 0;
+  background: none;
+  color: var(--difflight-muted);
+  text-align: left;
 }
-.palettes button {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 6px;
+.palette:hover,
+.palette[aria-pressed='true'] {
+  color: var(--difflight-ink);
+}
+.samples {
+  display: grid;
+  height: 40px;
+  border-radius: var(--difflight-corner);
   overflow: hidden;
-  text-overflow: ellipsis;
+  font-family: var(--difflight-code-font);
 }
-.palettes button[aria-pressed='true'] {
-  border-color: var(--difflight-accent);
-  background: var(--difflight-selected);
+.palette:hover .samples {
+  outline: 1px solid var(--difflight-control-line);
 }
-.palettes .sample {
-  display: flex;
-  flex: none;
-  font: 600 var(--difflight-small) / 14px var(--difflight-code-font);
-  text-align: center;
+.palette[aria-pressed='true'] .samples {
+  outline: 2px solid var(--difflight-accent);
 }
-.palettes .sample span {
-  width: 11px;
+.sample {
+  align-content: center;
+  padding: 0 8px;
+  background: color-mix(in srgb, var(--tint) var(--opacity), transparent);
+  line-height: 14px;
+}
+.palette.new .samples {
+  place-items: center;
+  background: var(--difflight-side);
+  font-size: var(--difflight-text);
+}
+.own {
+  position: relative;
+}
+main .own > .quiet {
+  position: absolute;
+  inset: 0 0 auto auto;
+  opacity: 0;
+}
+.own:hover > .quiet,
+.own > .quiet:focus-visible {
+  opacity: 1;
 }
 
 .changes {
   display: grid;
-  grid-template-columns: 3fr 3fr 1.2fr;
-  gap: 12px;
-}
-.change {
-  display: flex;
-  flex-wrap: wrap;
   gap: 4px;
 }
+.change {
+  display: grid;
+  grid-template-columns: 72px repeat(3, 1fr);
+  align-items: center;
+  gap: 8px;
+}
 .change h2 {
-  flex: 1 0 100%;
+  font-weight: 400;
 }
 .change label {
   position: relative;
-  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--difflight-control);
+  padding: 0 4px;
+  border-radius: var(--difflight-corner);
+  color: var(--difflight-muted);
   font-size: var(--difflight-small);
-  text-align: center;
 }
 .change label::before {
   content: '';
-  display: block;
-  height: var(--difflight-control);
-  margin-bottom: 4px;
-  border: 2px solid var(--difflight-surface);
-  border-radius: var(--difflight-corner);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
   background: var(--color);
-  box-shadow: 0 0 0 1px var(--difflight-line);
 }
-.change label:hover::before {
-  box-shadow: 0 0 0 1px var(--difflight-control-line);
+.change label:hover {
+  background: var(--difflight-hover);
 }
 .change label:has(:checked) {
-  color: var(--difflight-accent);
-}
-.change label:has(:checked)::before {
-  box-shadow: 0 0 0 1px var(--difflight-accent);
+  background: var(--difflight-selected);
+  color: var(--difflight-ink);
 }
 
 .editor {
   display: grid;
   gap: 4px;
-  padding-top: 12px;
-  border-top: 1px solid var(--difflight-line);
 }
 .editor-head {
   display: flex;
@@ -422,7 +442,7 @@ main {
   width: 92px;
   font-family: var(--difflight-code-font);
 }
-.hex input[aria-invalid='true'] {
+main .hex input[aria-invalid='true'] {
   border-color: var(--difflight-removed);
 }
 .contrast {
@@ -456,51 +476,6 @@ main {
   --track: linear-gradient(90deg, transparent, var(--selected));
 }
 
-.option {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-.option small {
-  display: block;
-}
-.options {
-  gap: 10px;
-}
-.options h2:not(:first-child) {
-  margin-top: 6px;
-}
-
-li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: var(--difflight-bar);
-  border-bottom: 1px solid var(--difflight-line);
-}
-li > :first-child {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-li label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 0;
-}
-li input[type='radio'] {
-  flex: none;
-  width: 13px;
-  height: 13px;
-  margin: 0;
-  accent-color: var(--difflight-accent);
-}
-.profiles h2:not(:first-child) {
-  margin-top: 8px;
-}
-
 .status {
   padding: 4px 12px;
   border-top: 1px solid var(--difflight-line);
@@ -508,30 +483,6 @@ li input[type='radio'] {
 .status.error {
   color: var(--difflight-removed);
   font-weight: 600;
-}
-
-dialog {
-  width: 320px;
-  padding: 12px;
-  border: 1px solid var(--difflight-control-line);
-  border-radius: var(--difflight-corner);
-  background: var(--difflight-surface);
-  color: inherit;
-}
-dialog::backdrop {
-  background: rgb(0 0 0 / 45%);
-}
-dialog form {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-}
-dialog p {
-  flex: 1 0 100%;
-  margin-bottom: 8px;
-  color: inherit;
-  font-size: var(--difflight-reading);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -542,4 +493,94 @@ dialog p {
 
 a {
   color: var(--difflight-accent);
+}
+summary {
+  color: var(--difflight-accent);
+  font-size: var(--difflight-small);
+  cursor: pointer;
+}
+details li {
+  margin-left: 12px;
+  padding: 4px 0;
+  color: var(--difflight-muted);
+  font-size: var(--difflight-small);
+  list-style: disc;
+}
+
+/* The settings stay quiet, so that the preview is what the eye sees first */
+main button,
+main input:is([type='text'], [type='password']) {
+  border-color: transparent;
+  background: var(--difflight-side);
+  font-size: var(--difflight-small);
+}
+main input:is([type='text'], [type='password']) {
+  border-color: var(--difflight-line);
+}
+main button:hover {
+  background: var(--difflight-hover);
+}
+main button.primary {
+  background: var(--difflight-selected);
+  color: var(--difflight-accent);
+}
+main button.primary:hover {
+  background: var(--difflight-hover);
+}
+main button.quiet {
+  padding: 0;
+  background: none;
+}
+main h2 {
+  font-size: var(--difflight-small);
+}
+
+.rows {
+  display: grid;
+  gap: 8px;
+}
+.option,
+.site,
+.token:has(> button) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.option small {
+  display: block;
+}
+
+.view section {
+  display: grid;
+  gap: 8px;
+}
+.view section + section {
+  padding-top: 12px;
+  border-top: 1px solid var(--difflight-line);
+}
+.view section li + li {
+  margin-top: 8px;
+}
+.site {
+  gap: 8px;
+}
+.host {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--difflight-attention);
+}
+.dot.on {
+  background: var(--difflight-good);
+}
+.token {
+  display: grid;
+  gap: 4px;
+  margin-left: 16px;
 }

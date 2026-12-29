@@ -49,7 +49,7 @@ const GITLAB_FILES = [
 
 const THREAD = {
   id: 'a1',
-  line: 2,
+  line: 2 as number | null,
   resolved: false,
   html: 'Why?',
   head: 'head',
@@ -156,10 +156,35 @@ const githubComment = (options?: object) => ({
   original_line: 2,
   side: 'RIGHT',
   user: { login: 'sam', avatar_url: 'https://avatars.test/sam.png' },
+  body: 'Why?',
   body_html: '<p>Why?</p>',
   created_at: '2026-01-01T10:00:00Z',
   ...options,
 });
+
+const GITHUB_THREAD = {
+  id: 'THREAD',
+  isResolved: true,
+  viewerCanUnresolve: true,
+  comments: {
+    nodes: [
+      {
+        databaseId: 1,
+        id: 'COMMENT',
+        viewerDidAuthor: true,
+        viewerCanUpdate: true,
+        viewerCanReact: true,
+        reactionGroups: [
+          {
+            content: 'ROCKET',
+            viewerHasReacted: true,
+            reactors: { nodes: [{ login: 'sam' }, { login: 'kim' }] },
+          },
+        ],
+      },
+    ],
+  },
+};
 
 export const createGithubAnswers = (options: object = {}): Answers => ({
   ...options,
@@ -188,10 +213,12 @@ export const createGithubAnswers = (options: object = {}): Answers => ({
   graphql: {
     body: {
       data: {
+        viewer: { login: 'sam' },
         repository: {
           pullRequest: {
             reviewThreads: {
-              nodes: [{ isResolved: true, comments: { nodes: [{ databaseId: 1 }] } }],
+              pageInfo: { hasNextPage: false },
+              nodes: [GITHUB_THREAD],
             },
           },
         },

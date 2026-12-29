@@ -122,6 +122,92 @@ test('comments on the lines between the two ends of a drag, whichever comes firs
   });
 });
 
+test('comments on a whole file, and shows it above the code', async () => {
+  const review = await openGitlab({ threads: [gitlabThread({ line: null })] });
+  expect(review.readText('.file > .thread .range')).toBe('On the whole file');
+  await review.click('.comment-file');
+  await review.type('Split this file');
+  expect(review.has('.current .draft')).toBe(true);
+  await review.click('.thread.new .primary');
+  const [sent] = review.findSent('POST', '/discussions');
+  expect(sent?.body).toEqual({
+    body: 'Split this file',
+    position: {
+      position_type: 'file',
+      base_sha: 'base',
+      start_sha: 'start',
+      head_sha: 'head',
+      old_path: 'src/cart.js',
+      new_path: 'src/cart.js',
+    },
+  });
+});
+
+test('comments, replies and resolves on GitHub with a token', async () => {
+  const review = await openReview(
+    GITHUB_URL,
+    createGithubAnswers({ 'POST repos': { body: { id: 1 } } }),
+    { hasToken: true },
+  );
+  await drag(review, 'tr:last-child .add', '.number.removed');
+  await review.click('.tools button', 'Suggest change');
+  await review.click('.composer .primary');
+  await review.click('.comment-file');
+  await review.type('Split this file');
+  await review.click('.thread.new .primary');
+  const place = { commit_id: 'abc', path: 'src/cart.js' };
+  expect(review.findSent('POST', 'pulls/7/comments').map(({ body }) => body)).toEqual([
+    {
+      ...place,
+      body: '```suggestion\nreturn Request(items, tax);\n// end\n```\n',
+      side: 'RIGHT',
+      line: 3,
+      start_side: 'LEFT',
+      start_line: 2,
+    },
+    { ...place, body: 'Split this file', subject_type: 'file' },
+  ]);
+
+  await review.click('.resolved .reply');
+  await review.type('Thanks');
+  await review.click('.resolved .primary');
+  expect(review.findSent('POST', 'comments/1/replies')[0]?.body).toEqual({ body: 'Thanks' });
+
+  await review.click('.resolved button', 'Reopen');
+  await review.click('.resolved .reactions button');
+  const sent = review.findSent('POST', 'graphql').map(({ body }) => body);
+  expect(sent).toContainEqual({ query: 'reopen', variables: { id: 'THREAD' } });
+  expect(sent).toContainEqual({
+    query: 'takeBack',
+    variables: { id: 'COMMENT', content: 'ROCKET' },
+  });
+});
+
+test('says which permission GitHub wants to resolve a thread', async () => {
+  const refusal = { errors: [{ message: 'Resource not accessible by personal access token' }] };
+  const answers = createGithubAnswers({ 'graphql reopen': { body: refusal } });
+  const review = await openReview(GITHUB_URL, answers, { hasToken: true });
+  await review.click('.resolved button', 'Reopen');
+  expect(review.readTexts('.resolved [role=alert]').join('')).toMatch(
+    /set “Contents” to “Read and write”/,
+  );
+});
+
+test('edits a comment on GitHub', async () => {
+  const review = await openReview(GITHUB_URL, createGithubAnswers(), { hasToken: true });
+  await review.click('.edit');
+  expect(readTyped(review)).toBe('Why?');
+  await review.type('Why not?');
+  await review.click('.composer .primary');
+  expect(review.findSent('PATCH', 'pulls/comments/1')[0]?.body).toEqual({ body: 'Why not?' });
+});
+
+test('deletes a comment on GitHub', async () => {
+  const review = await openReview(GITHUB_URL, createGithubAnswers(), { hasToken: true });
+  await clickTwice(review, '.own .delete', ['Delete', 'Delete it?']);
+  expect(review.findSent('DELETE', 'pulls/comments/1')).toHaveLength(1);
+});
+
 test('tells which lines a thread is about', async () => {
   const readRange = async (start: object) => {
     const notes = [{ id: '1a1', position: { line_range: { start } } }];

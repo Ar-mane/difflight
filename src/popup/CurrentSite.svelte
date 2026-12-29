@@ -1,17 +1,25 @@
 <script lang="ts">
   import { browser } from 'wxt/browser';
-  import { toSite } from '../lib/sites';
+  import { looksLikeGithub, toSite } from '../lib/sites';
   import DataNotice from './DataNotice.svelte';
   import type { PopupState } from './popup-state.svelte';
-  import { allowedSites, allowSite } from './site-access.svelte';
+  import { addSite, allowedSites } from './site-access.svelte';
 
   let { popup }: { popup: PopupState } = $props();
 
   let site = $state<string | null>(null);
+  let seemsGithub = $state(false);
   let tabId: number | undefined;
 
   const isActive = $derived(site !== null && popup.sites.includes(site) && allowedSites.has(site));
-  const hint = $derived(isActive ? 'Difflight is active here.' : 'Turn it on for this site?');
+  const isGithub = $derived(
+    site !== null && popup.sites.includes(site) ? popup.githubs.includes(site) : seemsGithub,
+  );
+  const hint = $derived(
+    isActive
+      ? 'Difflight is active here.'
+      : `Turn it on for this ${isGithub ? 'GitHub' : 'GitLab'}?`,
+  );
 
   $effect(() => {
     allowedSites.refresh(popup.sites);
@@ -20,6 +28,7 @@
   async function findSite() {
     const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
     site = toSite(tab?.url ?? '');
+    seemsGithub = looksLikeGithub(tab?.url ?? '');
     tabId = tab?.id;
   }
   findSite();
@@ -45,7 +54,7 @@
   {#if isActive}
     <button type="button" class="primary" onclick={enterReview}>Review mode</button>
   {:else if site}
-    <button type="button" class="primary" onclick={() => site && allowSite(popup, site)}>
+    <button type="button" class="primary" onclick={() => site && addSite(popup, site, isGithub)}>
       Turn on
     </button>
   {/if}

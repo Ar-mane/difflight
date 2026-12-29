@@ -1,4 +1,5 @@
 import { browser } from 'wxt/browser';
+import { GITHUB_SITE } from './sites';
 
 export const DEFAULT_SETTINGS = {
   enabled: true,
@@ -25,8 +26,8 @@ export type Settings = typeof DEFAULT_SETTINGS;
 
 export interface State {
   sites: string[];
-  profiles: Record<string, Settings>;
-  activeProfile: string;
+  /** Those of the sites that run GitHub. The others run GitLab. */
+  githubs: string[];
   settings: Settings;
 }
 
@@ -36,14 +37,8 @@ export const NUMBER_LIMITS = {
   zoom: { min: 80, max: 160 },
 };
 
-export const DEFAULT_PROFILE_NAME = 'Default';
-
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 export const isColor = (value: string) => HEX_COLOR.test(value);
-
-// One storage key per profile, because Chrome limits each key to 8 KB
-const PROFILE_PREFIX = 'profile:';
-export const profileKey = (profileName: string) => `${PROFILE_PREFIX}${profileName}`;
 
 const hasLimits = (name: string): name is keyof typeof NUMBER_LIMITS => name in NUMBER_LIMITS;
 
@@ -61,7 +56,7 @@ function isValidSetting(name: string, value: unknown, defaultValue: unknown): bo
   return true;
 }
 
-/** Imported profiles go through here: they are not trusted, and end up in a style sheet. */
+/** What is stored can be old or damaged, and ends up in a style sheet. */
 export function cleanSettings(raw?: unknown): Settings {
   const rawSettings = (raw ?? {}) as Record<string, unknown>;
   const entries = Object.entries(DEFAULT_SETTINGS).map(([name, defaultValue]) => {
@@ -71,27 +66,18 @@ export function cleanSettings(raw?: unknown): Settings {
   return Object.fromEntries(entries) as Settings;
 }
 
-function readProfiles(stored: Record<string, unknown>): Record<string, Settings> {
-  const profiles = Object.entries(stored)
-    .filter(([key]) => key.startsWith(PROFILE_PREFIX))
-    .map(([key, settings]) => [key.slice(PROFILE_PREFIX.length), cleanSettings(settings)]);
-
-  return profiles.length === 0
-    ? { [DEFAULT_PROFILE_NAME]: cleanSettings() }
-    : Object.fromEntries(profiles);
-}
+// Version 1.0 kept the settings in profiles
+const findSettings = ({ settings, active = 'Default', ...stored }: Record<string, unknown>) =>
+  settings ?? stored[`profile:${active}`];
 
 export async function loadState(): Promise<State> {
   const stored = await browser.storage.sync.get<Record<string, unknown>>(null);
-  const profiles = readProfiles(stored);
-  const wantedProfile = String(stored.active);
-  const [firstProfile = DEFAULT_PROFILE_NAME] = Object.keys(profiles);
-  const activeProfile = Object.hasOwn(profiles, wantedProfile) ? wantedProfile : firstProfile;
-
+  const { sites = [], githubs = [] } = stored as Partial<State>;
   return {
-    sites: (stored.sites as string[] | undefined) ?? [],
-    profiles,
-    activeProfile,
-    settings: profiles[activeProfile] ?? cleanSettings(),
+    sites,
+    githubs: sites.filter((site) => site === GITHUB_SITE || githubs.includes(site)),
+    settings: cleanSettings(findSettings(stored)),
   };
 }
+
+export const saveSettings = (settings: Settings) => browser.storage.sync.set({ settings });

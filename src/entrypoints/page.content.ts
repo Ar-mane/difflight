@@ -17,6 +17,9 @@ const STYLE_CLASS = 'difflight-style';
 const OPEN_REVIEW_KEY = 'difflight-review';
 
 let openAddress: string | null = null;
+let githubs: string[] = [];
+
+const readAddress = () => readChangeAddress(window.location, githubs);
 
 function leaveReview() {
   sessionStorage.removeItem(OPEN_REVIEW_KEY);
@@ -39,7 +42,7 @@ function goToRequest({ changeId, url }: OpenRequest) {
 }
 
 async function enterReview(): Promise<void> {
-  const address = readChangeAddress(window.location);
+  const address = readAddress();
   if (!address || openAddress === describeAddress(address)) {
     return;
   }
@@ -76,7 +79,7 @@ function followPage(id: string | null) {
 
 function updatePage(settings: Settings) {
   if (document.body) {
-    const address = readChangeAddress(window.location);
+    const address = readAddress();
     if (address && settings.reviewButton) {
       reviewButton.show();
     } else {
@@ -89,7 +92,7 @@ function updatePage(settings: Settings) {
 // The pop-up asks for a review, and wants to know if there is something to review here
 function answerPopup(message: unknown, _sender: unknown, sendResponse: (answer: boolean) => void) {
   if (message === 'enter-review') {
-    sendResponse(readChangeAddress(window.location) !== null);
+    sendResponse(readAddress() !== null);
     enterReview();
   }
 }
@@ -113,7 +116,11 @@ function removeOldParts() {
 }
 
 async function start() {
-  let { settings } = await loadState();
+  let settings: Settings;
+  const readState = async () => {
+    ({ settings, githubs } = await loadState());
+  };
+  await readState();
   let timer: ReturnType<typeof setTimeout> | undefined;
   removeOldParts();
   addStyle(designCss + buttonCss);
@@ -141,7 +148,7 @@ async function start() {
   observer.observe(document, { childList: true, subtree: true });
   browser.runtime.onMessage.addListener(answerPopup);
   browser.storage.sync.onChanged.addListener(async () => {
-    ({ settings } = await loadState());
+    await readState();
     showSettings();
   });
 }

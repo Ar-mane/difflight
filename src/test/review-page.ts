@@ -55,8 +55,11 @@ async function createBackground(site: Site, hasToken: boolean) {
       return '<svg></svg>';
     }
     const { question } = message;
-    const address = 'path' in question ? question.path : 'graphql';
-    const { status, body, nextPage } = site.answer({ method: 'GET', address, body: question });
+    const sent =
+      'path' in question
+        ? { method: question.method ?? 'GET', address: question.path, body: question.body }
+        : { method: 'POST', address: 'graphql', body: question };
+    const { status, body, nextPage } = site.answer(sent);
     return { status, answer: body, hasNextPage: nextPage !== '', hasToken };
   };
 }
@@ -156,7 +159,7 @@ interface PageOptions {
 export async function openChangePage(url: string, answers: Answers, options: PageOptions = {}) {
   const { hasToken = false, stored = {} } = options;
   await resetPage(url);
-  await prepareBrowser({ stored });
+  await prepareBrowser({ stored: { sites: [new URL(url).origin], ...stored } });
   fakeHighlights();
   const site = createSite(answers);
   vi.stubGlobal('fetch', createFetch(site));

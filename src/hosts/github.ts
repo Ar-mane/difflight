@@ -1,7 +1,7 @@
 import { describeAddress, type ChangeAddress } from '../lib/change-address';
-import { askBackground } from '../lib/messages';
-import type { GithubAnswer, GithubQuestion } from './github-api';
+import { askGithub, readEveryPage } from './ask-github';
 import { encodePath } from './encode-path';
+import { createGithubDiscussion } from './github-threads';
 import { createFile } from './parse-patch';
 import type {
   Branch,
@@ -20,21 +20,6 @@ interface GithubFile {
   status: string;
   changes: number;
   patch?: string;
-}
-
-interface GithubComment {
-  id: number;
-  in_reply_to_id?: number;
-  path: string;
-  line: number | null;
-  original_line: number | null;
-  start_line?: number | null;
-  start_side?: 'LEFT' | 'RIGHT' | null;
-  side: 'LEFT' | 'RIGHT';
-  subject_type?: 'line' | 'file';
-  user: { login: string; avatar_url: string } | null;
-  body_html: string;
-  created_at: string;
 }
 
 interface GithubBranch {
@@ -56,79 +41,12 @@ interface Commit {
   commit: { message: string };
 }
 
-interface ResolvedData {
-  data?: {
-    repository?: {
-      pullRequest: {
-        reviewThreads: {
-          nodes: { isResolved: boolean; comments: { nodes: { databaseId: number }[] } }[];
-        };
-      };
-    };
-  };
-}
-
-const RESOLVED_QUERY = `query ($owner: String!, $name: String!, $number: Int!) {
-  repository(owner: $owner, name: $name) {
-    pullRequest(number: $number) {
-      reviewThreads(first: 100) {
-        nodes { isResolved comments(first: 1) { nodes { databaseId } } }
-      }
-    }
-  }
-}`;
-
 const STATUSES: Record<string, ChangedFile['status']> = {
   added: 'added',
   removed: 'deleted',
   renamed: 'renamed',
 };
 const MISSING_PATCH_NOTE = 'GitHub does not send this change: it is too large, or not text.';
-
-function explainError({ status, answer, hasToken }: GithubAnswer): string {
-  if (hasToken && status === 401) {
-    return 'GitHub refused the token. Replace it in the Sites tab of the pop-up.';
-  }
-  if (hasToken) {
-    const { message } = (answer ?? {}) as { message?: string };
-    return message ?? `GitHub answered with error ${status}`;
-  }
-  if (status >= 500) {
-    return `GitHub has a problem (error ${status}). Try again later.`;
-  }
-  return status === 404
-    ? 'This repository is private. Add a GitHub token in the Sites tab of the pop-up.'
-    : 'GitHub limits reading without a token. Add one in the Sites tab of the pop-up, or wait an hour.';
-}
-
-async function ask(question: GithubQuestion): Promise<GithubAnswer> {
-  const result = await askBackground({ type: 'github-request', question });
-  if (!result) {
-    throw new Error('GitHub cannot be reached. Check your connection, or reload the page.');
-  }
-  return result;
-}
-
-async function read(path: string, options?: { isPage: boolean }): Promise<GithubAnswer> {
-  const result = await ask({ path, ...options });
-  if (result.status !== 200) {
-    throw new Error(explainError(result));
-  }
-  return result;
-}
-
-async function readEveryPage<Item>(path: string): Promise<Item[]> {
-  const items: Item[] = [];
-  let hasNextPage = true;
-  for (let page = 1; hasNextPage; page++) {
-    const result = await read(`${path}?per_page=100&page=${page}`);
-    // The files of a commit are inside the commit
-    const answer = result.answer as Item[] | { files: Item[] };
-    items.push(...('files' in answer ? answer.files : answer));
-    ({ hasNextPage } = result);
-  }
-  return items;
-}
 
 const readFile = (file: GithubFile) =>
   createFile({
@@ -138,56 +56,6 @@ const readFile = (file: GithubFile) =>
     patch: file.patch ?? '',
     note: file.patch === undefined && file.changes > 0 ? MISSING_PATCH_NOTE : '',
   });
-
-// Only GitHub's other API tells which threads are resolved, and it always wants a token
-async function readResolvedIds({ project, id }: ChangeAddress): Promise<Set<number>> {
-  const [owner = '', name = ''] = project.split('/');
-  const variables = { owner, name, number: Number(id) };
-  const { answer, hasToken } = await ask({ query: RESOLVED_QUERY, variables });
-  const repository = hasToken ? (answer as ResolvedData | null)?.data?.repository : undefined;
-  const resolved = repository?.pullRequest.reviewThreads.nodes.filter((node) => node.isResolved);
-  return new Set(
-    resolved?.flatMap(({ comments }) => comments.nodes.map((node) => node.databaseId)),
-  );
-}
-
-const readComment = ({ id, user, body_html: html, created_at: date }: GithubComment) => ({
-  id: String(id),
-  author: { name: user?.login ?? 'ghost', picture: user?.avatar_url ?? '' },
-  html,
-  text: '',
-  date,
-  canEdit: false,
-  suggestions: [],
-  reactions: [],
-  canReact: false,
-});
-
-const readSide = (side: GithubComment['start_side']) => (side === 'LEFT' ? 'old' : 'new');
-
-const isOnWholeFile = (comment: GithubComment) => comment.subject_type === 'file';
-
-const readThread = (first: GithubComment, all: GithubComment[], isResolved: boolean): Thread => ({
-  id: String(first.id),
-  path: first.path,
-  side: readSide(first.side),
-  line: isOnWholeFile(first) ? null : (first.line ?? first.original_line),
-  first: first.start_line
-    ? { side: readSide(first.start_side ?? first.side), line: first.start_line }
-    : null,
-  isResolved,
-  isOutdated: first.line === null && !isOnWholeFile(first),
-  canResolve: false,
-  comments: all.map(readComment),
-});
-
-function groupThreads(comments: GithubComment[], resolvedIds: Set<number>): Thread[] {
-  const threads = Map.groupBy(comments, (comment) => comment.in_reply_to_id ?? comment.id);
-  return [...threads].flatMap(([id, all]) => {
-    const [first] = all;
-    return first ? [readThread(first, all, resolvedIds.has(id))] : [];
-  });
-}
 
 interface GithubUser {
   login: string;
@@ -210,7 +78,7 @@ const readMyName = () =>
 async function listRequests(address: ChangeAddress): Promise<OpenRequest[]> {
   const { project } = address;
   const filter = `state=open&sort=created&direction=desc&per_page=${REQUEST_LIMIT}`;
-  const { answer } = await read(`repos/${project}/pulls?${filter}`);
+  const { answer } = await askGithub({ path: `repos/${project}/pulls?${filter}` });
   const me = readMyName();
   return (answer as GithubRequest[]).map((request) => {
     const { login, avatar_url: picture } = request.user ?? { login: 'ghost', avatar_url: '' };
@@ -218,7 +86,7 @@ async function listRequests(address: ChangeAddress): Promise<OpenRequest[]> {
       changeId: describeAddress({ ...address, kind: 'request', id: String(request.number) }),
       reference: `#${request.number}`,
       title: request.title,
-      url: `https://github.com/${project}/pull/${request.number}/files`,
+      url: `${address.origin}/${project}/pull/${request.number}/files`,
       branch: request.head.ref,
       author: { name: login, username: login, picture },
       date: request.created_at,
@@ -228,40 +96,52 @@ async function listRequests(address: ChangeAddress): Promise<OpenRequest[]> {
   });
 }
 
-const readBranch = (project: string, { ref, sha, repo }: GithubBranch): Branch => ({
+const readBranch = (
+  { origin, project }: ChangeAddress,
+  { ref, sha, repo }: GithubBranch,
+): Branch => ({
   name: ref,
   url: repo ? `${repo.html_url}/tree/${encodePath(ref)}` : undefined,
   sha,
-  commitUrl: `https://github.com/${project}/commit/${sha}`,
+  commitUrl: `${origin}/${project}/commit/${sha}`,
 });
 
-async function loadPullRequest(address: ChangeAddress): Promise<Change> {
+const TOKEN_HINT = 'To comment, add a GitHub token in the Sites tab of the pop-up.';
+
+async function loadPullRequest(
+  address: ChangeAddress,
+  readThreads: () => Promise<Thread[]>,
+): Promise<Change> {
   const path = `repos/${address.project}/pulls/${address.id}`;
-  const [{ answer }, files, comments, resolvedIds] = await Promise.all([
-    read(path),
+  const [{ answer, hasToken }, files, threads] = await Promise.all([
+    askGithub({ path }),
     readEveryPage<GithubFile>(`${path}/files`),
-    readEveryPage<GithubComment>(`${path}/comments`),
-    readResolvedIds(address),
+    readThreads(),
   ]);
   const { title, head, base } = answer as PullRequest;
   return {
     title,
     reference: `#${address.id}`,
     branches: {
-      source: readBranch(address.project, head),
-      target: readBranch(address.project, base),
+      source: readBranch(address, head),
+      target: readBranch(address, base),
     },
     headSha: head.sha,
     targetSha: base.sha,
-    canComment: false,
+    canComment: hasToken,
+    commentHint: hasToken ? undefined : TOKEN_HINT,
+    version: { baseSha: base.sha, headSha: head.sha, startSha: base.sha },
     files: files.map(readFile),
-    threads: groupThreads(comments, resolvedIds),
+    threads,
   };
 }
 
 async function loadCommit({ project, id }: ChangeAddress): Promise<Change> {
   const path = `repos/${project}/commits/${id}`;
-  const [{ answer }, files] = await Promise.all([read(path), readEveryPage<GithubFile>(path)]);
+  const [{ answer }, files] = await Promise.all([
+    askGithub({ path }),
+    readEveryPage<GithubFile>(path),
+  ]);
   const { sha, parents, commit } = answer as Commit;
   const [title = ''] = commit.message.split('\n');
   return {
@@ -276,7 +156,9 @@ async function loadCommit({ project, id }: ChangeAddress): Promise<Change> {
 }
 
 async function readFileText({ project }: ChangeAddress, { headSha }: Change, path: string) {
-  const { answer } = await read(`repos/${project}/contents/${encodePath(path)}?ref=${headSha}`);
+  const { answer } = await askGithub({
+    path: `repos/${project}/contents/${encodePath(path)}?ref=${headSha}`,
+  });
   const { content, encoding } = answer as { content: string; encoding: string };
   if (encoding !== 'base64') {
     throw new Error('GitHub does not send this file: it is too large.');
@@ -289,13 +171,14 @@ async function readFileText({ project }: ChangeAddress, { headSha }: Change, pat
 async function readBaseSha(project: string, { targetSha, headSha }: Change): Promise<string> {
   // The second page comes without the files, which are already here
   const comparison = `compare/${targetSha}...${headSha}?per_page=1&page=2`;
-  const { answer } = await read(`repos/${project}/${comparison}`);
+  const { answer } = await askGithub({ path: `repos/${project}/${comparison}` });
   return (answer as { merge_base_commit: { sha: string } }).merge_base_commit.sha;
 }
 
 export function createGithubSource(address: ChangeAddress): ChangeSource {
-  const { project, kind } = address;
+  const { origin, project, kind } = address;
   const baseShas = new Map<string, string>();
+  const { discussion, readThreads } = createGithubDiscussion(address);
 
   async function findSha(change: Change, side: FileVersion['side']) {
     const { headSha, baseSha } = change;
@@ -308,17 +191,18 @@ export function createGithubSource(address: ChangeAddress): ChangeSource {
   }
 
   return {
-    load: () => (kind === 'request' ? loadPullRequest(address) : loadCommit(address)),
+    load: () => (kind === 'request' ? loadPullRequest(address, readThreads) : loadCommit(address)),
+    ...(kind === 'request' && { discussion }),
     listRequests: () => listRequests(address),
     readFile: (change, path) => readFileText(address, change, path),
     async findAddress(change, { path, side }) {
       const sha = await findSha(change, side);
-      return `https://github.com/${project}/raw/${sha}/${encodePath(path)}`;
+      return `${origin}/${project}/raw/${sha}/${encodePath(path)}`;
     },
     async renderFile(change, { path, side }) {
       const sha = await findSha(change, side);
       const file = `repos/${project}/contents/${encodePath(path)}?ref=${sha}`;
-      return (await read(file, { isPage: true })).answer as string;
+      return (await askGithub({ path: file, isPage: true })).answer as string;
     },
   };
 }

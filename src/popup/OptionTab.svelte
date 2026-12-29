@@ -16,17 +16,39 @@
   </label>
 {/snippet}
 
-<h2>What Difflight marks</h2>
-{@render option('markAdded', 'Added text', 'New lines and sentences')}
-{@render option('markRemoved', 'Removed text', 'The same, for removed text')}
-{@render option('markWholeFiles', 'Whole files', 'Entirely new or deleted')}
-<h2>Review</h2>
-{@render option('reviewButton', '“Review with Difflight” button', 'On merge requests and commits')}
-<h2>Appearance</h2>
-{@render option('bold', 'Changed words in bold')}
-{@render option('underline', 'Underlined changes')}
-{@render option('plainText', 'Code in a single colour')}
-<PercentSlider {popup} name="zoom" label="Code size" step={5} />
-<button type="button" onclick={() => popup.changeSettings(DEFAULT_SETTINGS)}>
-  Reset this profile
+<h2>Text to bring out</h2>
+<div class="rows">
+  {@render option(
+    'markAdded',
+    'New lines and sentences',
+    'Not only the words changed inside a line',
+  )}
+  {@render option('markRemoved', 'Deleted lines and sentences', 'The same, for removed text')}
+  {@render option(
+    'markWholeFiles',
+    'All the text of new or deleted files',
+    'Off, only their lines are coloured',
+  )}
+</div>
+<h2>Look of the code</h2>
+<div class="rows">
+  {@render option('bold', 'Changed words in bold')}
+  {@render option('underline', 'Changed words underlined')}
+  {@render option(
+    'plainText',
+    'Code in one colour',
+    'Without the colours of the language, only the changes stand out',
+  )}
+  <PercentSlider {popup} name="zoom" label="Text size" step={5} />
+</div>
+<h2>Review mode</h2>
+<div class="rows">
+  {@render option(
+    'reviewButton',
+    '“Review with Difflight” button on the page',
+    'Off, open the review from this pop-up',
+  )}
+</div>
+<button type="button" class="quiet" onclick={() => popup.changeSettings(DEFAULT_SETTINGS)}>
+  Reset colours and options
 </button>

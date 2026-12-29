@@ -4,7 +4,7 @@ A Chrome extension that makes the real changes stand out in GitLab diffs, with i
 
 GitLab colours the whole line and barely marks the words that changed. Difflight fades the line and brings out the change, in the colours you choose.
 
-![The same diff in GitLab alone, then with Difflight: the changed words stand out in green and orange](store/images/1-before-after.png)
+![The same diff in GitLab alone, then with Difflight: the changed words stand out in strong green and red](store/images/1-before-after.png)
 
 ## What it does
 
@@ -12,8 +12,7 @@ GitLab colours the whole line and barely marks the words that changed. Difflight
 - Marks new text even where GitLab marks nothing, such as a sentence added to a paragraph.
 - Adds a review mode, on GitLab and GitHub: a screen of its own, one file at a time, with a clear list of what is left to review.
 - Works in side-by-side and inline views.
-- Offers six palettes, and lets you change every colour: click it in the live preview.
-- Saves your settings as profiles that you can copy and send to your team.
+- Offers a gallery of twelve combinations of colours, and keeps the ones you make: click a colour in the live preview to change it.
 - Works with gitlab.com and self-hosted GitLab.
 
 ![The Difflight pop-up: a live diff preview on the left, colour settings on the right](store/images/popup.png)
@@ -35,12 +34,34 @@ The files that rarely need a careful read wait at the end, in **Quick look**, wh
 | | GitLab | GitHub |
 | --- | --- | --- |
 | Read the changes and the threads | Yes | Yes |
-| Comment, suggest, reply, react, resolve | Merge requests | Not yet |
+| Comment, suggest, reply, react, resolve | Merge requests | Pull requests, with a token |
+| Apply a suggestion | Merge requests | No, GitHub keeps it for its own page |
 | Approve, request changes | Merge requests | Not yet |
 
-To comment, hover a line and click the `+` next to its number. Drag from that `+` to another line to comment on several lines. **Preview** shows it as GitLab will. `Ctrl` + `Enter` sends it. Until then, the text is kept in your browser, even if you leave or reload the page. Hover a comment to react with an emoji. You can edit and delete your own comments, and **Apply** a suggestion, which adds a commit. A comment is sent at once: there are no pending reviews yet. **Request changes** and **Approve** ask for a second click, because GitLab tells the others at once. If new commits arrived since you opened the review, GitLab refuses the approval.
+To comment, hover a line and click the `+` next to its number. Drag from that `+` to another line to comment on several lines. To comment on the whole file, use **Comment**, next to its name. **Preview** shows it as the site will. `Ctrl` + `Enter` sends it. Until then, the text is kept in your browser, even if you leave or reload the page. Hover a comment to react with an emoji. You can edit and delete your own comments, and **Apply** a suggestion, which adds a commit. A comment is sent at once: there are no pending reviews yet. **Request changes** and **Approve** ask for a second click, because GitLab tells the others at once. If new commits arrived since you opened the review, GitLab refuses the approval.
 
-On GitHub, public repositories work without an account, for a few pull requests per hour. For private ones, or to see which threads are resolved, add a token that only reads in the **Sites** tab of the pop-up.
+On GitHub, public repositories work without an account, for a few pull requests per hour. To comment, to open private repositories, and to see which threads are resolved, add an access token.
+
+### The GitHub access token
+
+It is optional. GitLab does not need one: there, Difflight uses your session, which GitHub's API does not accept.
+
+In the **Sites** tab of the pop-up, add `github.com` or the address of your company's GitHub, in the **GitHub** part. Then **Create a token** opens the right page of that GitHub, with the permissions already filled in. Paste the token beside it. What it needs:
+
+- **Repository access**: only the repositories you review.
+- **Pull requests**: Read and write, to comment, reply and react. Read-only is enough to only read.
+- **Contents**: Read and write. GitHub wants it to resolve and reopen threads, and Difflight never uses it to change code. Read-only is enough if you do not resolve any: whole files still show.
+- For a project where you are not a member, GitHub only accepts a **classic token**, which has its own link, with `public_repo`, or `repo` when it is private. It opens every repository you can reach, so prefer the other kind when you can.
+
+How Difflight uses and protects it:
+
+- It stays in this browser (`chrome.storage.local`). Chrome does not sync it, and the author never receives it.
+- Each GitHub has its own token, only sent to the API of that GitHub, over an encrypted connection: `https://api.github.com` for github.com. A GitHub without https is refused.
+- Only the extension itself can read it. Web pages, other extensions, and even the part of Difflight that runs in the page cannot. The pop-up never shows it again.
+- Difflight only answers requests that come from a page of a GitHub in your list, for that same GitHub, and only those on a fixed list: read your user name, pull requests, their comments, commits and files; preview, send, edit and delete comments; react; resolve and reopen threads. Nothing in it can merge, push, or change code or settings, even if the token could.
+- It is erased at once when you remove it, or when you remove its GitHub from your sites. Uninstalling the extension erases it too.
+- You decide what it can do: choose the repositories, give only the permissions above, and an expiry date. The link in the pop-up proposes 90 days. You can revoke it on GitHub at any time.
+- Chrome keeps it in your profile without encrypting it, as it does for the data of every extension. Someone who can open your computer session could read it, so lock your computer.
 
 ## Install from source
 
@@ -51,23 +72,17 @@ You need Chrome 123 or later, [Node.js](https://nodejs.org) 22 or later and [pnp
 3. Click **Load unpacked** and choose the `.output/chrome-mv3` folder. Keep it: Chrome reads the extension from there.
 4. Open your GitLab, click the Difflight icon, then **Turn on**, and accept Chrome's request.
 
-You can also paste a link to your GitLab, or `github.com`, in the **Sites** tab of the pop-up.
-
-## Profiles
-
-- Every change is saved in the selected profile.
-- **Save a copy** keeps the settings under another name.
-- **Copy the profile** and **Import** share a profile with your team.
+You can also paste the link of a GitLab or of a GitHub in its part of the **Sites** tab.
 
 ## Privacy
 
-The author receives no data from you. Difflight only talks to the sites you add: your GitLab, with your session, and GitHub's API, with your token if you gave one. That token stays in this browser, and web pages cannot read it. Difflight sends something only when you comment, preview, edit or delete a comment, react, apply a suggestion, reply, resolve, approve or request changes. It only runs on the sites you add, and your settings stay in Chrome's storage, which Google syncs if you turned sync on. See the [privacy policy](store/PRIVACY.md).
+The author receives no data from you. Difflight only talks to the sites you add: each GitLab, with your session, and the API of each GitHub, with its token if you gave one. See [how this token is protected](#the-github-access-token). Difflight sends something only when you comment, preview, edit or delete a comment, react, apply a suggestion, reply, resolve, approve or request changes. It only runs on the sites you add, and your settings stay in Chrome's storage, which Google syncs if you turned sync on. See the [privacy policy](store/PRIVACY.md).
 
 ## Limits
 
-- **Review mode** only uses the official APIs, so it does not depend on how the pages look. It was tried on gitlab.com and github.com. It should work from GitLab 16.11, but **Request changes** needs 19.0. GitHub Enterprise is not supported yet.
+- **Review mode** only uses the official APIs, so it does not depend on how the pages look. It was tried on gitlab.com and github.com. It should work from GitLab 16.11, but **Request changes** needs 19.0. GitHub Enterprise can be added, but was never tried on a real one.
 - **Diff colours** on GitLab's own pages work from 16.11. They rely on names inside those pages, which a GitLab update can change. They do not exist on GitHub's own pages.
-- Review mode does not show yet: comments that are not on a line, and comments on commits.
+- Review mode does not show yet: comments on the whole merge request or pull request, and comments on commits.
 
 ## Contributing
 

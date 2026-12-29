@@ -1,63 +1,77 @@
 import { browser } from 'wxt/browser';
-import {
-  cleanSettings,
-  DEFAULT_PROFILE_NAME,
-  loadState,
-  profileKey,
-  type Settings,
-} from '../lib/settings';
+import { cleanSettings, loadState, saveSettings, type Settings } from '../lib/settings';
 import type { ColorName } from './clicked-color';
+import { cleanPalettes, isUsed, toPalette, type Palette } from './palettes';
 
 // Chrome limits the number of writes per minute: save once the user stops moving a slider
 const SAVE_DELAY_MS = 300;
 
-export type View = 'colors' | 'options' | 'profiles' | 'sites';
-
-interface Question {
-  text: string;
-  action: string;
-  answer: (isConfirmed: boolean) => void;
-}
+export type View = 'colors' | 'options' | 'sites';
 
 /** What the pop-up shows, and saving it. */
 export class PopupState {
   view = $state<View>('colors');
+  isEditing = $state(false);
   editedColor = $state<ColorName>('addedBg');
+  paletteName = $state('');
   status = $state.raw({ text: 'Everything is saved automatically.', isError: false });
-  question = $state.raw<Question | null>(null);
 
   sites = $state.raw<string[]>([]);
-  profiles = $state.raw<Record<string, Settings>>({});
-  activeProfile = $state(DEFAULT_PROFILE_NAME);
+  githubs = $state.raw<string[]>([]);
   settings = $state.raw(cleanSettings());
+  /** The combinations of colours that the user made. */
+  palettes = $state.raw<Palette[]>([]);
 
-  #pendingValues: Record<string, Settings> | null = null;
+  #pendingSettings: Settings | null = null;
   #saveTimer: ReturnType<typeof setTimeout> | undefined;
 
   refresh = async () => {
     const state = await loadState();
     this.sites = state.sites;
-    this.profiles = state.profiles;
-    this.activeProfile = state.activeProfile;
+    this.githubs = state.githubs;
     this.settings = state.settings;
+    const { palettes } = await browser.storage.sync.get<{ palettes?: Palette[] }>('palettes');
+    this.palettes = cleanPalettes(palettes);
   };
 
   editColor(name: ColorName) {
     this.view = 'colors';
+    if (!this.isEditing) {
+      this.openEditor(this.palettes.find((palette) => isUsed(palette, this.settings))?.name);
+    }
     this.editedColor = name;
+  }
+
+  openEditor(paletteName = '') {
+    this.paletteName = paletteName;
+    this.editedColor = 'addedBg';
+    this.isEditing = true;
+  }
+
+  async savePalette(name: string) {
+    const others = this.palettes.filter((palette) => palette.name !== name);
+    if (await this.#writePalettes([...others, toPalette(name, this.settings)])) {
+      this.isEditing = false;
+      this.showStatus(`“${name}” is in your gallery.`);
+    }
+  }
+
+  removePalette = (name: string) =>
+    this.#writePalettes(this.palettes.filter((palette) => palette.name !== name));
+
+  async #writePalettes(palettes: Palette[]) {
+    const isSaved = await this.save({ palettes });
+    if (isSaved) {
+      this.palettes = palettes;
+    }
+    return isSaved;
   }
 
   showStatus(text: string, isError = false) {
     this.status = { text, isError };
   }
 
-  // The browser's own confirm() can close the pop-up
-  askConfirmation = (text: string, action: string) =>
-    new Promise<boolean>((answer) => {
-      this.question = { text, action, answer };
-    });
-
-  // Chrome refuses to write when there are too many profiles or writes
+  // Chrome refuses to write when there are too many writes
   async tryToWrite(write: () => Promise<void>): Promise<boolean> {
     try {
       await write();
@@ -73,16 +87,16 @@ export class PopupState {
 
   changeSettings(changes: Partial<Settings>) {
     this.settings = { ...this.settings, ...changes };
-    this.#pendingValues = { [profileKey(this.activeProfile)]: this.settings };
+    this.#pendingSettings = this.settings;
     clearTimeout(this.#saveTimer);
     this.#saveTimer = setTimeout(this.savePendingSettings, SAVE_DELAY_MS);
   }
 
   savePendingSettings = async () => {
     clearTimeout(this.#saveTimer);
-    const values = this.#pendingValues;
-    this.#pendingValues = null;
-    if (values && (await this.save(values))) {
+    const settings = this.#pendingSettings;
+    this.#pendingSettings = null;
+    if (settings && (await this.tryToWrite(() => saveSettings(settings)))) {
       this.showStatus('Saved.');
     }
   };

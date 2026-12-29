@@ -731,6 +731,7 @@ ul ul > li::before {
 .file-header .removed {
   margin-right: auto;
 }
+.comment-file,
 .finish {
   display: flex;
   flex: none;
@@ -738,9 +739,18 @@ ul ul > li::before {
   gap: 6px;
   height: var(--difflight-control);
   padding: 0 10px 0 8px;
+  font-weight: 500;
+}
+.comment-file {
+  box-shadow: 0 0 0 1px var(--difflight-line);
+  color: var(--difflight-ink);
+}
+.comment-file:hover {
+  background: var(--difflight-hover);
+}
+.finish {
   background: var(--difflight-accent);
   color: var(--difflight-on-accent);
-  font-weight: 500;
 }
 .finish:hover {
   background: var(--difflight-accent-hover);

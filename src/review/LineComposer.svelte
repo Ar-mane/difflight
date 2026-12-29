@@ -25,6 +25,7 @@
     {place}
     label="Comment"
     suggestedLines={readNewTexts(range)}
-    onSend={(text) => review.startThread(place, { file, line, firstLine, text })}
+    onSend={(text) =>
+      review.startThread(place, { file, lines: { first: firstLine, last: line }, text })}
   />
 </div>

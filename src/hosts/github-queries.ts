@@ -1,0 +1,48 @@
+const onThread = (mutation: string) => `mutation ($id: ID!) {
+  ${mutation}(input: { threadId: $id }) { clientMutationId }
+}`;
+
+const onComment = (mutation: string) => `mutation ($id: ID!, $content: ReactionContent!) {
+  ${mutation}(input: { subjectId: $id, content: $content }) { clientMutationId }
+}`;
+
+/** Everything that Difflight may ask to GitHub's GraphQL API: a page only gives a name. */
+export const GITHUB_QUERIES = {
+  // What the other API does not tell about the threads
+  readDetails: `query ($owner: String!, $name: String!, $number: Int!, $after: String) {
+  viewer { login }
+  repository(owner: $owner, name: $name) {
+    pullRequest(number: $number) {
+      reviewThreads(first: 50, after: $after) {
+        pageInfo { hasNextPage endCursor }
+        nodes {
+          id
+          isResolved
+          viewerCanResolve
+          viewerCanUnresolve
+          comments(first: 50) {
+            nodes {
+              databaseId
+              id
+              viewerDidAuthor
+              viewerCanUpdate
+              viewerCanReact
+              reactionGroups {
+                content
+                viewerHasReacted
+                reactors(first: 10) { nodes { ... on Actor { login } } }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}`,
+  resolve: onThread('resolveReviewThread'),
+  reopen: onThread('unresolveReviewThread'),
+  react: onComment('addReaction'),
+  takeBack: onComment('removeReaction'),
+};
+
+export type GithubQueryName = keyof typeof GITHUB_QUERIES;

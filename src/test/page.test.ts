@@ -23,7 +23,7 @@ test('recolours the page and highlights the added text', async () => {
 
 test('follows the settings without a reload', async () => {
   const { highlights, readStyle } = await openDiffPage();
-  await fakeBrowser.storage.sync.set({ 'profile:Off': { enabled: false } });
+  await fakeBrowser.storage.sync.set({ settings: { enabled: false } });
   await settle();
   expect(readStyle()).not.toMatch(/::highlight/);
   expect([...(highlights.get('difflight-added') ?? [])]).toEqual([]);

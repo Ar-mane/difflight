@@ -11,14 +11,14 @@ What was done, in order, why, and where we stopped. Read "Where we are" first, a
 ### Next
 
 1. Pending reviews: write several comments, then send them together. Today, each one is sent at once.
-2. Comments that are not on a line, the description of the change, images, and attached files.
-3. On GitHub: comment, reply, resolve, approve and request changes. It needs a token that can write.
+2. Comments on the whole change, its description, and attached files.
+3. On GitHub: approve and request changes.
 4. Run `pnpm check` on GitHub at every push.
-5. Make the extension public in the Chrome Web Store. Version 1.0.1 is approved and online, but unlisted: the search of the store does not show it. To change in the dashboard: Distribution, Visibility, Public, then submit again.
+5. Make the extension public in the Chrome Web Store. Version 1.0.1 is approved and online, but unlisted: the search of the store does not show it. To change in the dashboard: Distribution, Visibility, Public, then submit again. Version 1.0.2 is ready but not sent: upload `.output/difflight-1.0.2-chrome.zip`, made by `pnpm zip`, then copy the texts and pictures of `store/`.
 
 ### Never tried
 
-- A GitHub token: private repositories and resolved threads were only tested with fake answers.
+- GitHub Enterprise: only tested with fake answers.
 - Approving the merge request of someone else.
 - Review mode on a self-hosted GitLab, on another version than gitlab.com, or on a GitLab installed in a folder of its site.
 - A change so large that GitLab does not send it.
@@ -31,11 +31,11 @@ What was done, in order, why, and where we stopped. Read "Where we are" first, a
 
 ## Decisions to keep
 
-- **Outside review mode, Difflight only changes the code diff**: colours, marked text and code size, on the sites in the list. The one addition is the "Review mode" button, which has an option to hide it.
+- **Outside review mode, Difflight only changes the code diff**: colours, marked text and code size, on the sites in the list. The one addition is the "Review with Difflight" button, which has an option to hide it.
 - **Review mode never restyles a page.** It draws its own screen above it, with data from the official API. This replaced the restyling of GitLab in step 16.
 - **`review/` and `hosts/` do not know each other**, so that adding a site does not change the screen.
-- **GitLab uses the session, GitHub uses a token.** GitHub's API does not accept the session. The token stays in the background, out of reach of the pages.
-- **One profile at a time, for all sites.** A profile is not tied to a site.
+- **GitLab uses the session, GitHub uses a token.** GitHub's API does not accept the session. The token stays in the background, out of reach of the pages, and only serves for the requests listed in `hosts/github-api.ts` and `hosts/github-queries.ts`. README, privacy policy, store text and pop-up all describe this: change them together.
+- **One set of colours and options, for all sites.** Profiles were removed in step 40: the user had no use for them.
 - **TypeScript, WXT and Svelte**, chosen by the user for less code that is simple to read and maintain. This ends the rule of having no build step. Small files with one job, and comments only when they are needed.
 - **TypeScript stays on version 6** until typescript-eslint accepts 7.
 - **The look of a code editor**, small and flat. Comments are the exception: fully flat was tried and refused, so they are small cards.
@@ -222,7 +222,7 @@ To know:
 
 ### 25. Ready for the Chrome Web Store
 
-- The name is now **Difflight**: it also works on GitHub. The version is **1.0.1**, written in `package.json` only.
+- The name is now **Difflight**: it also works on GitHub. The version is **1.0.2**, written in `package.json` only.
 - The texts tell about reactions, the preview and the two lists of files. The pictures show the new look, and one is about comments. It replaces the one about new lines, as the store takes five.
 - Before the user adds a site, the pop-up says what Difflight reads there, as the store asks for it.
 - **Sent to the store on 2026-12-28**, free, unlisted, in all regions. Its ID is `bdnlhcnjgjcmfppbdhcmehnjbboahnnc`. The data ticked: identity, sign-in, personal messages and website content.
@@ -307,3 +307,40 @@ The first one was a plain list with three tabs, often at zero, and it went away 
 ### 36. An Exit button that says what it leaves
 
 - A white button with a cross said little. **Exit** now has the logo of Difflight and a door with an arrow, in the colours of the button that opens the review: the way out looks like the way in.
+
+### 37. Comments on a whole file
+
+- **Comment**, on the line of the file, opens a box above the code. It works with every file, even a picture or one without a diff. What is not sent is kept, as for a line.
+- These comments, and those of GitHub, say **On the whole file**.
+
+### 38. Comments on GitHub, with a protected token
+
+- With a token, everything about comments works on GitHub as on GitLab: on lines, on a whole file, suggestions, preview, replies, reactions, resolving, editing and deleting. Only applying a suggestion is missing: GitHub's API has no way to do it.
+- Without a token, **Read only** says how to add one.
+- The token was already kept out of the pages. Now the background also refuses what a review does not need, answers only to the pages of GitHub, and erases the token with the site.
+- The pop-up says which permissions the token needs, how it is used and how it is protected. Its link fills in the form of GitHub.
+- Tried on the big test pull request, then cleaned up.
+
+### 39. Several GitHubs, and a new Sites tab
+
+- The tab has two cards, **GitLab** and **GitHub**, each with its own list and its own field. What a token needs, and how it is protected, is in the GitHub card: GitLab has no token. A third kind of site would be one more card.
+- A company can host GitHub at its own address. Each GitHub has its own token, and its own link to create it with the right permissions.
+- A page only reaches the GitHub it comes from, so a token never goes to another one. A GitHub without https is refused, because its token would travel in clear.
+- The user tried a real fine-grained token: comments work. With **Contents: Read-only**, resolving was refused. With **Read and write**, the user checked that it works. The link now asks for it, the pop-up says why, and the error says what to change.
+- Checked in a real Chrome: the token is only in the local storage, the page and the page script cannot read it, and it goes away with its site. This found a flaw: it was erased after the access of the site, so a refusal of Chrome left it there. It is now erased first.
+- `githubs` in the settings says which sites are GitHubs. **Turn on** guesses it from the address, and says what it guessed.
+
+### 40. No more profiles, and a clearer pop-up
+
+- Profiles are gone: the tab, the copy and import, and the confirmation window that only they used. The settings are now under `settings`. Whoever comes from version 1.0 keeps the colours and options of the profile in use. The old profiles are not erased, only ignored.
+- **Options**: each one says what it does in plain words, in three groups. The preview shows the result at once.
+
+### 41. A gallery of colours, and a quieter right side
+
+- **Colours** opens on a gallery of twelve combinations, 3 by 4. Each one is shown as two real lines, before and after. The colours and sliders are now on their own screen.
+- **New combination** starts from the colours in use. Give it a name and it stays in the gallery, under `palettes`. Saving again under the same name changes it. Colours that match nothing show as "In use, not saved", so that they are not lost by mistake.
+- The first try for Sites had frames, badges and coloured boxes: the user found it too bold. The right side now has no frames, small text buttons, and one thin line between GitLab and GitHub. The left side did not change.
+
+### 42. Version 1.0.2
+
+- The store pictures all show this version, with the colours it starts with. Review mode and comments are photographed on an invented merge request.

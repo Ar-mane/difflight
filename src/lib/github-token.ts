@@ -1,17 +1,21 @@
 import { browser } from 'wxt/browser';
+import { GITHUB_SITE } from './sites';
 
-const STORAGE_KEY = 'github-token';
+// Version 1.0 only knew github.com, and kept its token without the address
+const storageKey = (site: string) =>
+  site === GITHUB_SITE ? 'github-token' : `github-token:${site}`;
 
 /** Kept apart from the settings, which Chrome copies to the user's other computers. */
-export async function readGithubToken(): Promise<string> {
-  const stored = await browser.storage.local.get<Record<string, string>>(STORAGE_KEY);
-  return stored[STORAGE_KEY] ?? '';
+export async function readGithubToken(site: string): Promise<string> {
+  const key = storageKey(site);
+  const stored = await browser.storage.local.get<Record<string, string>>(key);
+  return stored[key] ?? '';
 }
 
-export const saveGithubToken = (token: string) =>
-  browser.storage.local.set({ [STORAGE_KEY]: token });
+export const saveGithubToken = (site: string, token: string) =>
+  browser.storage.local.set({ [storageKey(site)]: token });
 
-export const removeGithubToken = () => browser.storage.local.remove(STORAGE_KEY);
+export const removeGithubToken = (site: string) => browser.storage.local.remove(storageKey(site));
 
 /** Pages and content scripts have no reason to read it. */
 export const protectGithubToken = () =>
