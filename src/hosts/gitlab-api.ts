@@ -96,8 +96,9 @@ export async function askGitlab<Answer>(url: string, options?: RequestOptions): 
   return readAnswer(await request(url, options));
 }
 
-export async function readGitlabText(url: string): Promise<string> {
-  const response = await request(url);
+export async function readGitlabFile(projectUrl: string, path: string, sha: string) {
+  const file = `${projectUrl}/repository/files/${encodeURIComponent(path)}`;
+  const response = await request(`${file}/raw?ref=${sha}`);
   return response.text();
 }
 

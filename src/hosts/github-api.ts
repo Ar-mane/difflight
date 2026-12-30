@@ -28,7 +28,7 @@ export interface GithubAnswer {
 // The token may be able to do more. Difflight only ever uses it for this
 const REPOSITORY = '^/repos/[^/]+/[^/]+';
 const ALLOWED_ADDRESSES: Record<Method, RegExp> = {
-  GET: new RegExp(`${REPOSITORY}/(pulls|commits|contents|compare)(/|$)`),
+  GET: new RegExp(`${REPOSITORY}/((pulls|commits|contents|compare)(/|$)|actions/runs$)`),
   POST: new RegExp(`${REPOSITORY}/pulls/\\d+/comments(/\\d+/replies)?$|^/markdown$`),
   PATCH: new RegExp(`${REPOSITORY}/pulls/comments/\\d+$`),
   DELETE: new RegExp(`${REPOSITORY}/pulls/comments/\\d+$`),

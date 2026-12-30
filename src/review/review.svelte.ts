@@ -27,7 +27,9 @@ import {
   type Folder,
   type ReviewFile,
 } from './review-tree';
+import { loadDrawSchema } from './load-schema';
 import { readReviewedKeys, reviewKeyOf, saveReviewed } from './reviewed-files';
+import { createStillPage } from './still-page';
 
 export type Layout = 'unified' | 'split';
 export type FileView = 'tree' | 'list';
@@ -38,6 +40,7 @@ const isLayout = (value: unknown): value is Layout => value === 'split' || value
 const FILE_VIEW_STORAGE_KEY = 'difflight-file-view';
 const isFileView = (value: unknown): value is FileView => value === 'tree' || value === 'list';
 
+export const threadPlaceOf = ({ id }: Thread) => `thread:${id}`;
 export const replyPlaceOf = ({ id }: Thread) => `reply:${id}`;
 export const editPlaceOf = ({ id }: Comment) => `edit:${id}`;
 export const deletePlaceOf = ({ id }: Comment) => `delete:${id}`;
@@ -96,6 +99,8 @@ export class Review {
   readonly texts = new SvelteMap<string, string[]>();
   /** Where the screen must go next. The part concerned clears it once it is there. */
   placeToFocus = $state('');
+  /** The last thread that the user went to, in the open file. */
+  currentThreadId = $state('');
 
   #reviewedKeys = $state.raw(readReviewedKeys());
   // The commit on screen when a suggestion was applied: there is a newer one since
@@ -130,6 +135,11 @@ export class Review {
       ...file,
       isReviewed: this.#reviewedKeys.has(file.reviewKey),
     })),
+  );
+  /** From top to bottom, as in the tree. */
+  readonly #orderedFiles = $derived(buildReviewTree(this.files).files);
+  readonly discussedFiles = $derived(
+    this.#orderedFiles.filter(({ threads }) => threads.length > 0),
   );
   isOpenFileReviewed = $derived(
     this.openFile !== undefined && this.#reviewedKeys.has(this.openFile.reviewKey),
@@ -195,17 +205,23 @@ export class Review {
 
   open({ path, quickReason }: ReviewFile) {
     this.currentPath = path;
+    this.currentThreadId = '';
     const hidingFolders = [...this.foldedFolders].filter(
       (folder) => path.startsWith(folder) || (quickReason && folder === QUICK_LOOK_PATH),
     );
     hidingFolders.forEach((folder) => this.foldedFolders.delete(folder));
   }
 
-  // The order of the tree, not the one of the site
+  openThread(file: ReviewFile, thread: Thread) {
+    this.open(file);
+    this.currentThreadId = thread.id;
+    this.isPreviewing = false;
+    this.placeToFocus = threadPlaceOf(thread);
+  }
+
   openNeighbour(step: 1 | -1) {
-    const { files } = buildReviewTree(this.files);
-    const index = files.findIndex(({ path }) => path === this.currentPath);
-    const neighbour = files[index + step];
+    const index = this.#orderedFiles.findIndex(({ path }) => path === this.currentPath);
+    const neighbour = this.#orderedFiles[index + step];
     if (neighbour) {
       this.open(neighbour);
     }
@@ -217,16 +233,14 @@ export class Review {
   }
 
   finishFile() {
-    const index = this.files.findIndex(({ path }) => path === this.currentPath);
-    const file = this.files[index];
+    const files = this.#orderedFiles;
+    const index = files.findIndex(({ path }) => path === this.currentPath);
+    const file = files[index];
     if (!file) {
       return;
     }
     this.toggleReviewed([file]);
-    const nextFile = findFileToReview([
-      ...this.files.slice(index + 1),
-      ...this.files.slice(0, index),
-    ]);
+    const nextFile = findFileToReview([...files.slice(index + 1), ...files.slice(0, index)]);
     if (nextFile && !file.isReviewed) {
       this.open(nextFile);
     }
@@ -284,14 +298,18 @@ export class Review {
   }
 
   async revealLines({ path }: OpenFile, gap: { index: number; direction: Direction }) {
-    const texts = this.texts.get(path) ?? (await this.#readFile(path));
+    const texts = this.texts.get(path) ?? (await this.#readLines(path));
     this.texts.set(path, texts);
     const { hunks = [] } = this.files.find((file) => file.path === path) ?? {};
     this.#revealedHunks.set(path, revealLines(hunks, texts, gap));
   }
 
-  async #readFile(path: string): Promise<string[]> {
-    const text = this.change ? await this.source.readFile(this.change, path) : '';
+  async readFile(version: FileVersion): Promise<string> {
+    return this.change ? this.source.readFile(this.change, version) : '';
+  }
+
+  async #readLines(path: string): Promise<string[]> {
+    const text = await this.readFile({ path, side: 'new' });
     return text.replace(/\n$/, '').split(/\r?\n/);
   }
 
@@ -303,6 +321,17 @@ export class Review {
     const address = await this.findAddress(version);
     const html = this.change ? await this.source.renderFile(this.change, version) : '';
     return { html, address };
+  }
+
+  async readPage(version: FileVersion): Promise<string> {
+    const [html, address] = await Promise.all([this.readFile(version), this.findAddress(version)]);
+    const page = { html, address, path: version.path };
+    return createStillPage(page, (path) => this.readFile({ ...version, path }));
+  }
+
+  async drawSchema(version: FileVersion) {
+    const [text, draw] = await Promise.all([this.readFile(version), loadDrawSchema()]);
+    return draw(text);
   }
 
   startThread(place: string, thread: Omit<NewThread, 'version'>) {

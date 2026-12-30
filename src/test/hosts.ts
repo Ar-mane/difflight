@@ -133,6 +133,7 @@ export function createGitlabAnswers({
         { currentUser: { username: me } },
       ),
     sourceBranch: inMergeRequest(MERGE_REQUEST),
+    headPipeline: inMergeRequest({ headPipeline: null }),
     canApprove: inMergeRequest(
       {
         state,
@@ -159,6 +160,7 @@ const githubComment = (options?: object) => ({
   body: 'Why?',
   body_html: '<p>Why?</p>',
   created_at: '2026-01-01T10:00:00Z',
+  diff_hunk: '@@ -0,0 +1,1 @@\n+const old = 1;',
   ...options,
 });
 

@@ -3,7 +3,7 @@
   import CommentView from './CommentView.svelte';
   import Composer from './Composer.svelte';
   import { describePlace } from './describe-thread';
-  import { replyPlaceOf, resolvePlaceOf, type Review } from './review.svelte';
+  import { replyPlaceOf, resolvePlaceOf, threadPlaceOf, type Review } from './review.svelte';
 
   interface Props {
     review: Review;
@@ -21,11 +21,30 @@
   const isReplying = $derived(review.drafts.has(place));
   const where = $derived(describePlace(thread, isOnItsLine));
   const canComment = $derived(review.change?.canComment ?? false);
+
+  function showWhenAsked(element: HTMLElement) {
+    if (review.placeToFocus === threadPlaceOf(thread)) {
+      element.scrollIntoView({ block: 'center' });
+      review.placeToFocus = '';
+    }
+  }
 </script>
 
-<div class={['thread', { resolved: thread.isResolved }]}>
+<div
+  class={['thread', { resolved: thread.isResolved, current: thread.id === review.currentThreadId }]}
+  {@attach showWhenAsked}
+>
   {#if where}
     <p class="range">{where}</p>
+  {/if}
+  {#if thread.isOutdated}
+    {#await thread.readOldCode() then lines}
+      <pre class="old-code">{#each lines as line, index (index)}<span class={line.kind}
+            >{line.text}</span
+          >{/each}</pre>
+    {:catch reason}
+      <p class="range">{reason.message}</p>
+    {/await}
   {/if}
   {#each thread.comments as comment (comment.id)}
     <CommentView {review} {thread} {comment} />

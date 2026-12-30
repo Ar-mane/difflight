@@ -1,6 +1,7 @@
 import { describeAddress, type ChangeAddress } from '../lib/change-address';
 import { askGithub, readEveryPage } from './ask-github';
 import { encodePath } from './encode-path';
+import { readGithubPipeline } from './github-pipeline';
 import { readGithubStatuses } from './github-statuses';
 import { createGithubDiscussion } from './github-threads';
 import { createFile } from './parse-patch';
@@ -156,10 +157,8 @@ async function loadCommit({ project, id }: ChangeAddress): Promise<Change> {
   };
 }
 
-async function readFileText({ project }: ChangeAddress, { headSha }: Change, path: string) {
-  const { answer } = await askGithub({
-    path: `repos/${project}/contents/${encodePath(path)}?ref=${headSha}`,
-  });
+async function readFileText(path: string) {
+  const { answer } = await askGithub({ path });
   const { content, encoding } = answer as { content: string; encoding: string };
   if (encoding !== 'base64') {
     throw new Error('GitHub does not send this file: it is too large.');
@@ -191,20 +190,27 @@ export function createGithubSource(address: ChangeAddress): ChangeSource {
     return sha;
   }
 
+  async function findFile(change: Change, { path, side }: FileVersion) {
+    const sha = await findSha(change, side);
+    return `repos/${project}/contents/${encodePath(path)}?ref=${sha}`;
+  }
+
   return {
     load: () => (kind === 'request' ? loadPullRequest(address, readThreads) : loadCommit(address)),
-    ...(kind === 'request' && { discussion }),
+    ...(kind === 'request' && {
+      discussion,
+      readPipeline: (change: Change) => readGithubPipeline(address, change),
+    }),
     listRequests: () => listRequests(address),
     readStatuses: () => readGithubStatuses(address),
-    readFile: (change, path) => readFileText(address, change, path),
+    readFile: async (change, version) => readFileText(await findFile(change, version)),
     async findAddress(change, { path, side }) {
       const sha = await findSha(change, side);
       return `${origin}/${project}/raw/${sha}/${encodePath(path)}`;
     },
-    async renderFile(change, { path, side }) {
-      const sha = await findSha(change, side);
-      const file = `repos/${project}/contents/${encodePath(path)}?ref=${sha}`;
-      return (await askGithub({ path: file, isPage: true })).answer as string;
+    async renderFile(change, version) {
+      const path = await findFile(change, version);
+      return (await askGithub({ path, isPage: true })).answer as string;
     },
   };
 }

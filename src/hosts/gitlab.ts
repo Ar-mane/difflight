@@ -4,10 +4,11 @@ import {
   fetchEveryPage,
   queryGitlab,
   readMergeRequest,
-  readGitlabText,
+  readGitlabFile,
   type InMergeRequest,
 } from './gitlab-api';
 import { createGitlabDecision } from './gitlab-decision';
+import { readGitlabPipeline } from './gitlab-pipeline';
 import { readGitlabStatuses } from './gitlab-statuses';
 import { createGitlabDiscussion } from './gitlab-threads';
 import { encodePath } from './encode-path';
@@ -174,21 +175,19 @@ async function listRequests(address: ChangeAddress, projectUrl: string) {
   }));
 }
 
-type ProjectReader = Omit<ChangeSource, 'load' | 'discussion' | 'decision'>;
+type ProjectReader = Omit<ChangeSource, 'load' | 'readPipeline' | 'discussion' | 'decision'>;
 
 function createProjectReader(address: ChangeAddress, projectUrl: string): ProjectReader {
   const { origin, project } = address;
-  const findPage = (kind: 'raw' | 'blob', change: Change, { path, side }: FileVersion) => {
-    const sha = side === 'old' ? change.baseSha : change.headSha;
-    return `${origin}/${project}/-/${kind}/${sha}/${encodePath(path)}`;
-  };
+  const findSha = (change: Change, { side }: FileVersion) =>
+    (side === 'old' ? change.baseSha : change.headSha) ?? '';
+  const findPage = (kind: 'raw' | 'blob', change: Change, version: FileVersion) =>
+    `${origin}/${project}/-/${kind}/${findSha(change, version)}/${encodePath(version.path)}`;
   return {
     listRequests: () => listRequests(address, projectUrl),
     readStatuses: () => readGitlabStatuses(address),
-    readFile: ({ headSha }, path) =>
-      readGitlabText(
-        `${projectUrl}/repository/files/${encodeURIComponent(path)}/raw?ref=${headSha}`,
-      ),
+    readFile: (change, version) =>
+      readGitlabFile(projectUrl, version.path, findSha(change, version)),
     findAddress: async (change, version) => findPage('raw', change, version),
     // What the page of the file asks: unlike the API, it needs no account, and finds the pictures
     async renderFile(change, version) {
@@ -217,6 +216,7 @@ export function createGitlabSource(address: ChangeAddress): ChangeSource {
   return {
     load: () => loadMergeRequest({ address, requestUrl, discussion }),
     ...projectReader,
+    readPipeline: () => readGitlabPipeline(address),
     discussion,
     decision: createGitlabDecision(address, requestUrl),
   };

@@ -26,7 +26,7 @@ export function describePlace({ side, line, first, isOutdated }: Thread, isOnIts
     return 'On the whole file';
   }
   if (isOutdated) {
-    return 'On an older version';
+    return 'This code has changed since. It was:';
   }
   if (!first) {
     return isOnItsLine ? '' : `Line ${line}`;

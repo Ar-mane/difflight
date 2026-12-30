@@ -52,7 +52,9 @@ kbd {
 }
 .screen {
   display: grid;
-  grid-template: var(--difflight-bar) minmax(0, 1fr) / min(var(--files-width), 60vw) minmax(0, 1fr);
+  grid-template:
+    var(--difflight-bar) minmax(0, 1fr) / min(var(--files-width), 60vw) minmax(0, 1fr)
+    auto;
   height: 100%;
   background: var(--difflight-surface);
   color: var(--difflight-ink);
@@ -187,11 +189,73 @@ kbd {
   flex: none;
   color: var(--difflight-accent);
 }
+.branch .copy {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+}
 .branch .branch-commit {
   flex: none;
   border-left: 1px solid var(--difflight-line);
   background: var(--difflight-side);
   color: var(--difflight-muted);
+}
+.pipeline {
+  --light: var(--difflight-muted);
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: var(--difflight-control);
+  padding: 0 8px 0 4px;
+  border-radius: 12px;
+  color: var(--difflight-ink);
+  text-decoration: none;
+}
+.pipeline:hover {
+  background: var(--difflight-hover);
+}
+.light {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--light);
+  color: var(--difflight-surface);
+}
+.light .line-icon {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2;
+}
+.pipeline.passed {
+  --light: var(--difflight-good);
+}
+.pipeline.failed {
+  --light: var(--difflight-stop);
+}
+.pipeline.running {
+  --light: var(--difflight-accent);
+}
+.pipeline.queued {
+  --light: var(--difflight-attention);
+}
+:is(.passed, .failed) .light {
+  color: var(--difflight-on-strong);
+}
+.queued .light {
+  color: var(--difflight-on-attention);
+}
+.pipeline.running .line-icon {
+  animation: turn 1.2s linear infinite;
+}
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
 }
 .bar button,
 .actions button,
@@ -391,12 +455,11 @@ ul ul > li::before {
   content: '';
   position: absolute;
   inset: 0 auto 0 -9px;
-  border-left: 1px solid var(--difflight-line);
-  opacity: 0;
-  transition: opacity 0.15s;
+  border-left: 1px solid color-mix(in srgb, var(--difflight-control-line) 60%, transparent);
 }
-.list:hover ul ul > li::before {
-  opacity: 1;
+/* The folder of the open file */
+ul ul:has(> li > .row.current) > li::before {
+  border-color: var(--difflight-accent);
 }
 
 .row {
@@ -409,6 +472,9 @@ ul ul > li::before {
   position: absolute;
   inset: 0 -8px 0 -100vw;
   z-index: -1;
+}
+.row.reviewed::before {
+  background: var(--difflight-good-soft);
 }
 .row:not(.folder):hover::before {
   background: var(--difflight-hover);
@@ -598,6 +664,58 @@ ul ul > li::before {
   overflow: auto;
   outline: none;
 }
+/* One long line, with a face for each thread */
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: var(--difflight-bar);
+  padding: 12px 0;
+  overflow: hidden auto;
+  border-left: 1px solid var(--difflight-line);
+  background: var(--difflight-side);
+  scrollbar-width: none;
+}
+.rail ul {
+  display: grid;
+  position: relative;
+  flex: none;
+  gap: 8px;
+  scroll-margin: 24px;
+  justify-items: center;
+  padding: 4px 0;
+}
+.rail ul::before {
+  content: '';
+  position: absolute;
+  inset: -16px auto 0 calc(50% - 1px);
+  border-left: 1px solid var(--difflight-line);
+}
+.rail ul.current {
+  box-shadow: inset -3px 0 var(--difflight-accent);
+}
+.rail button {
+  display: block;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--difflight-side);
+  box-shadow: 0 0 0 2px var(--difflight-attention);
+}
+.rail button .avatar {
+  display: block;
+}
+.rail .resolved {
+  box-shadow: 0 0 0 2px var(--resolved);
+}
+.rail .resolved .avatar {
+  opacity: 0.4;
+}
+.rail button:is(:hover, [aria-current='true']) {
+  box-shadow: 0 0 0 3px var(--difflight-accent);
+}
+.rail button:is(:hover, [aria-current='true']) .avatar {
+  opacity: 1;
+}
 .message {
   padding: 96px 24px;
   color: var(--difflight-muted);
@@ -784,6 +902,60 @@ ul ul > li::before {
 .version .size {
   color: var(--difflight-muted);
   font-size: var(--difflight-small);
+}
+/* A page chooses its own colours, and expects white */
+.version iframe {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 2 * var(--difflight-bar) - 60px);
+  border: 1px solid var(--difflight-line);
+  background: #ffffff;
+  color-scheme: light;
+}
+.schema {
+  overflow: auto;
+}
+.schema > svg {
+  display: block;
+  width: calc(var(--width) * var(--zoom));
+  font: var(--difflight-text) var(--difflight-code-font);
+}
+.schema text {
+  fill: var(--difflight-ink);
+  dominant-baseline: central;
+}
+.schema path {
+  fill: none;
+  stroke: var(--difflight-control-line);
+  stroke-width: 1.5;
+}
+.schema .count {
+  fill: var(--difflight-muted);
+  dominant-baseline: auto;
+  text-anchor: middle;
+}
+.schema .type {
+  fill: var(--difflight-muted);
+  text-anchor: end;
+}
+.schema .key {
+  font-weight: 600;
+}
+.schema rect {
+  fill: var(--difflight-surface);
+}
+.schema .title {
+  fill: var(--difflight-hover);
+}
+.schema .edge {
+  fill: none;
+  stroke: var(--difflight-control-line);
+}
+.new .changed {
+  fill: var(--added-line);
+}
+.old .changed {
+  fill: var(--removed-line);
 }
 .version .content {
   max-width: 860px;
@@ -978,6 +1150,28 @@ tr:hover > td > .add,
 }
 .thread {
   scroll-margin: 60px;
+}
+.thread.current {
+  outline: 2px solid var(--difflight-accent);
+}
+.old-code {
+  margin: 0;
+  padding: 4px 0;
+  overflow: auto;
+  border-bottom: 1px solid var(--difflight-line);
+  background: var(--difflight-side);
+  font: var(--difflight-text) / 1.6 var(--difflight-code-font);
+}
+.old-code span {
+  display: block;
+  min-height: 1.6em;
+  padding: 0 12px;
+}
+.old-code .added {
+  background: var(--added-line);
+}
+.old-code .removed {
+  background: var(--removed-line);
 }
 .thread.resolved {
   border-left-color: var(--resolved);
@@ -1407,7 +1601,8 @@ mark[class] {
     transition: none;
   }
   .loading-code,
-  .waiting {
+  .waiting,
+  .pipeline.running .line-icon {
     animation: none;
   }
 }

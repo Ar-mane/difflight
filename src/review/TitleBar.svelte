@@ -4,6 +4,7 @@
   import BranchLabel from './BranchLabel.svelte';
   import DecisionButtons from './DecisionButtons.svelte';
   import Icon from './Icon.svelte';
+  import PipelineLabel from './PipelineLabel.svelte';
   import type { Layout, Review } from './review.svelte';
   import { changeZoom, resetZoom } from './zoom';
 
@@ -47,6 +48,9 @@
         <span aria-label="into">→</span>
         <BranchLabel branch={change.branches.target} />
       </span>
+    {/if}
+    {#if change && review.source.readPipeline}
+      <PipelineLabel {change} read={review.source.readPipeline} />
     {/if}
   </h1>
   <div class="group" role="group" aria-label="Layout of the diff">

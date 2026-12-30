@@ -64,7 +64,7 @@ export function findDiscussions(row: Row, threads: Thread[]): Discussion[] {
   ];
 }
 
-/** Threads on an older version, on the whole file, or on lines that the diff does not show. */
+/** Threads on code that changed since, on the whole file, or on lines that are not shown. */
 export function findUnplacedThreads(hunks: Hunk[], threads: Thread[]): Thread[] {
   const lines = hunks.flatMap((hunk) => hunk.lines);
   return threads.filter((thread) => !lines.some((line) => isThreadOnLine(thread, line)));

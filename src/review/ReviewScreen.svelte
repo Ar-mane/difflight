@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { OpenRequest } from '../hosts/types';
   import type { Settings } from '../lib/settings';
+  import CommentRail from './CommentRail.svelte';
   import DiffView from './DiffView.svelte';
   import FileList from './FileList.svelte';
   import LoadingCode from './LoadingCode.svelte';
@@ -69,6 +70,7 @@
       {/if}
     </main>
   {/key}
+  <CommentRail {review} />
   {#if review.change}
     <Notice {review} />
   {/if}

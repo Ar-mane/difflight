@@ -68,7 +68,7 @@ test('groups the replies of GitHub, and first shows comments that are not on a l
       thread.querySelector('.range')?.textContent,
     ]),
   ).toEqual([
-    [1, false, 'On an older version'],
+    [1, false, 'This code has changed since. It was:'],
     [1, false, 'On the whole file'],
     [2, true, undefined],
   ]);
@@ -247,7 +247,7 @@ test('counts only the open threads', async () => {
   ];
   const review = await openGitlab({ threads });
   expect(review.readText('.threads')).toBe('2');
-  expect(review.readText('.thread .range')).toBe('On an older version');
+  expect(review.readText('.thread .range')).toBe('This code has changed since. It was:');
 });
 
 test('follows the colours of the settings', async () => {
@@ -272,10 +272,48 @@ test('copies the path of the open file', async () => {
   const writeText = vi.fn();
   vi.stubGlobal('navigator', { clipboard: { writeText } });
   const review = await openGitlab();
-  await review.click('.copy');
+  await review.click('.file-header .copy');
   vi.unstubAllGlobals();
   expect(writeText).toHaveBeenCalledWith('src/cart.js');
-  expect(review.find('.copy').title).toBe('Copied');
+  expect(review.find('.file-header .copy').title).toBe('Copied');
+});
+
+test('keeps the files in their place, and marks a folder where all is reviewed', async () => {
+  const review = await openGitlab({
+    'GET ': { body: ['a/one.js', 'a/two.js', 'b.js'].map((path) => gitlabFile(path)) },
+  });
+  const readNames = () => review.readTexts('.row strong');
+  const names = readNames();
+  await review.press('n');
+  await review.press('x');
+  expect(readNames()).toEqual(names);
+  expect(review.has('.folder.reviewed')).toBe(false);
+  await review.press('b');
+  await review.press('b');
+  await review.press('x');
+  expect(readNames()).toEqual(names);
+  expect(review.has('.folder.reviewed')).toBe(true);
+});
+
+test('goes to a comment of another file from its face', async () => {
+  const review = await openGithub();
+  await review.press('n');
+  expect(readCurrentFile(review)).not.toBe('src/cart.js');
+  await review.click('.rail button', 'cart.js, line 2');
+  expect(readCurrentFile(review)).toBe('src/cart.js');
+  expect(review.findAll('.thread.current').length).toBe(1);
+  expect(review.has('.rail [aria-current=true]')).toBe(true);
+});
+
+test('shows the code that a comment was about, once it is gone', async () => {
+  const older = gitlabThread({ line: 3, head: 'older' });
+  const gitlab = await openGitlab({
+    threads: [older],
+    'files/src%2Fcart.js/raw?ref=older': { body: 'one\ntwo\nthree\nfour' },
+  });
+  expect(gitlab.readTexts('.old-code span')).toEqual(['one', 'two', 'three']);
+  const github = await openGithub();
+  expect(github.readTexts('.old-code span')).toEqual(['const old = 1;']);
 });
 
 test('asks to read again a file that changed since', async () => {

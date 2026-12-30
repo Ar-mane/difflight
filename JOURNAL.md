@@ -11,7 +11,7 @@ What was done, in order, why, and where we stopped. Read "Where we are" first, a
 ### Next
 
 1. Pending reviews: write several comments, then send them together. Today, each one is sent at once.
-2. Comments on the whole change, its description, and attached files.
+2. Comments on the whole change, written on the page of the request and not on a line: teammates asked for them, for example at the top of the review. Also its description, and attached files.
 3. On GitHub: approve and request changes.
 4. Make the extension public in the Chrome Web Store. Version 1.0.1 is approved and online, but unlisted: the search of the store does not show it. To change in the dashboard: Distribution, Visibility, Public, then submit again. Version 1.0.2 is ready but not sent: upload `.output/difflight-1.0.2-chrome.zip`, made by `pnpm zip`, then copy the texts and pictures of `store/`. Remove the picture of the profiles there.
 
@@ -365,3 +365,15 @@ The first one was a plain list with three tabs, often at zero, and it went away 
 - A push on `main` runs every check on GitHub, then publishes the zip as a release. The README links to the last one, so anybody can install Difflight without the store.
 - No other store works for Chrome: outside of its own, an extension is loaded by hand and does not update itself.
 - The pictures of the store show the lighter texts, still for version 1.0.2, which was not sent yet.
+
+### 47. What teammates asked for
+
+- **The files keep their place** when they are reviewed. Before, they went up. They turn green instead, and so does a folder where all is reviewed. X opens the next file down the tree.
+- **The lines of the tree** are always there, not only under the mouse, and the one of the open folder is blue.
+- **A line of faces** on the far right goes from comment to comment, through all the files. The user chose it over a shortcut.
+- **A comment on code that is gone** shows that code. Hiding it would lose what was not answered. GitHub sends the old lines with the comment; on GitLab, the old file is read again.
+- **HTML preview**: a frame without scripts, forms or windows. It keeps the origin of the page, only so that private pictures load. The sites send styles as plain text, so they are read and put inside the page.
+- **DBML preview**: the official reader, so that no file is misread. It is heavy (700 KB), so it is a script of its own, `schema.js`, loaded at the first schema. No ready-made viewer was light enough, so the diagram is ours.
+- Later: mark in the HTML preview what changed, and the comments on the whole change.
+- **The last pipeline** is in the title bar, as a link. A fine-grained token cannot read the checks of GitHub, but it can read the runs of GitHub Actions, with **Actions: Read-only**: the link that creates a token now asks for it. Another tool than GitHub Actions is not shown. Both test pull requests have a pipeline of four minutes: the one of 1 fails on purpose, the one of 2 passes.
+- To try it: `public/welcome.html`, `database/shop.dbml`, `database/draft.dbml` (with a mistake), `src/orders.ts` and `src/cart/discount.ts` in pull request 1 of the test project.

@@ -3,10 +3,12 @@ import {
   askGitlab,
   fetchEveryPage,
   queryGitlab,
+  readGitlabFile,
   readMergeRequest,
   type InMergeRequest,
 } from './gitlab-api';
 import type { Comment, Discussion, Line, NewThread, Reaction, Thread, ThreadList } from './types';
+import { OLD_CODE_CONTEXT } from './types';
 
 interface GitlabAuthor {
   username: string;
@@ -19,7 +21,7 @@ interface GitlabPosition {
   oldPath: string | null;
   newLine: number | null;
   oldLine: number | null;
-  diffRefs: { headSha: string };
+  diffRefs: { baseSha: string; headSha: string };
 }
 
 interface GitlabReaction {
@@ -97,7 +99,7 @@ const THREADS_QUERY = `query ($project: ID!, $iid: String!, $after: String) {
               author { username name avatarUrl }
               userPermissions { adminNote awardEmoji }
               awardEmoji { nodes { name emoji user { username name } } }
-              position { newPath oldPath newLine oldLine diffRefs { headSha } }
+              position { newPath oldPath newLine oldLine diffRefs { baseSha headSha } }
             }
           }
         }
@@ -115,6 +117,7 @@ const readId = (id: string) => id.slice(id.lastIndexOf('/') + 1);
 
 interface Reading {
   origin: string;
+  projectUrl: string;
   headSha: string;
   username?: string;
   details: Map<string, NoteDetails>;
@@ -190,6 +193,25 @@ function readFirst(note: GitlabNote, last: Place, { details }: Reading): Thread[
   return first?.side === last.side && first.line === last.line ? null : first;
 }
 
+async function readOldCode(
+  { newPath, oldPath, diffRefs }: GitlabPosition,
+  { side, line, first }: Pick<Thread, 'side' | 'line' | 'first'>,
+  projectUrl: string,
+): Promise<Line[]> {
+  const [path, sha] = side === 'new' ? [newPath, diffRefs.headSha] : [oldPath, diffRefs.baseSha];
+  const last = line ?? 0;
+  const start = (first?.side === side ? first.line : last) - OLD_CODE_CONTEXT;
+  const text = await readGitlabFile(projectUrl, path ?? '', sha);
+  return text
+    .split(/\r?\n/)
+    .slice(Math.max(start - 1, 0), last)
+    .map((content, index) => {
+      const number = Math.max(start, 1) + index;
+      const position = { old: number, new: number };
+      return { kind: 'same', text: content, oldLine: number, newLine: number, position };
+    });
+}
+
 function readThread(discussion: GitlabDiscussion, reading: Reading): Thread[] {
   const { id, resolved, userPermissions, notes } = discussion;
   const [first] = notes.nodes;
@@ -199,12 +221,14 @@ function readThread(discussion: GitlabDiscussion, reading: Reading): Thread[] {
   if (!first?.position || comments.length === 0) {
     return [];
   }
-  const place = readPlace(first.position, reading.headSha);
+  const { position } = first;
+  const place = readPlace(position, reading.headSha);
+  const lines = { ...place, first: readFirst(first, place, reading) };
   return [
     {
       id: readId(id),
-      ...place,
-      first: readFirst(first, place, reading),
+      ...lines,
+      readOldCode: () => readOldCode(position, lines, reading.projectUrl),
       isResolved: resolved,
       canResolve: userPermissions.resolveNote,
       comments: comments.map((note) => readComment(note, reading)),
@@ -231,13 +255,13 @@ async function fetchDiscussions({ origin, project, id }: ChangeAddress) {
 const fetchDetails = (requestUrl: string) =>
   fetchEveryPage<NoteDetails>(`${requestUrl}/notes`).catch(() => []);
 
-async function readThreads(address: ChangeAddress, requestUrl: string): Promise<ThreadList> {
+async function readThreads(address: ChangeAddress, projectUrl: string): Promise<ThreadList> {
   const [{ nodes, headSha, username }, notes] = await Promise.all([
     fetchDiscussions(address),
-    fetchDetails(requestUrl),
+    fetchDetails(`${projectUrl}/merge_requests/${address.id}`),
   ]);
   const details = new Map(notes.map((note) => [String(note.id), note]));
-  const reading = { origin: address.origin, headSha, username, details };
+  const reading = { origin: address.origin, projectUrl, headSha, username, details };
   return { threads: nodes.flatMap((node) => readThread(node, reading)), headSha };
 }
 
@@ -292,7 +316,7 @@ export function createGitlabDiscussion(address: ChangeAddress, projectUrl: strin
   const url = `${requestUrl}/discussions`;
   const noteUrl = (thread: Thread, comment: Comment) => `${url}/${thread.id}/notes/${comment.id}`;
   return {
-    readThreads: () => readThreads(address, requestUrl),
+    readThreads: () => readThreads(address, projectUrl),
     async start(thread) {
       const { notes = [] } = await askGitlab<{ notes?: { id: number }[] }>(url, {
         method: 'POST',

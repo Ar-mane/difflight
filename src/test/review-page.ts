@@ -46,9 +46,14 @@ const createFetch =
 // What the background does: it loads the review, and asks GitHub
 async function createBackground(site: Site, hasToken: boolean) {
   const { default: reviewScript } = await import('../entrypoints/review');
+  const { default: schemaScript } = await import('../entrypoints/schema');
   return async (message: Message) => {
     if (message.type === 'load-review') {
       await reviewScript.main();
+      return true;
+    }
+    if (message.type === 'load-schema') {
+      await schemaScript.main();
       return true;
     }
     if (message.type !== 'github-request') {
@@ -78,7 +83,11 @@ function insertText(_command: string, _showUi?: boolean, text = '') {
 export async function resetPage(url: string, html = '') {
   globalThis.difflightReview?.close();
   observers.splice(0).forEach((observer) => observer.disconnect());
-  Object.assign(globalThis, { difflightPage: undefined, difflightReview: undefined });
+  Object.assign(globalThis, {
+    difflightPage: undefined,
+    difflightReview: undefined,
+    difflightDrawSchema: undefined,
+  });
   vi.clearAllTimers();
   useFakeTimers();
   vi.resetModules();

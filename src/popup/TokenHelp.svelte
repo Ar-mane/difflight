@@ -11,6 +11,7 @@
       <b>Contents</b>: Read and write. GitHub wants it to resolve threads; Difflight never changes
       your code. Read-only is enough if you do not resolve any.
     </li>
+    <li><b>Actions</b>: Read-only, to show the last pipeline of a private project.</li>
     <li>
       A <b>classic token</b> needs <code>public_repo</code>, or <code>repo</code> for private projects.
       It opens every repository you can reach, so prefer the other kind.
@@ -24,9 +25,9 @@
     <li>It is only sent to the GitHub it belongs to, over an encrypted connection.</li>
     <li>Web pages and other extensions cannot read it, and it is never shown again.</li>
     <li>
-      Difflight only uses it to read your user name, pull requests, commits and files, and for the
-      comments, replies, reactions and resolved threads you ask for. It cannot merge, push or delete
-      code.
+      Difflight only uses it to read your user name, pull requests, their pipelines, commits and
+      files, and for the comments, replies, reactions and resolved threads you ask for. It cannot
+      merge, push or delete code.
     </li>
     <li>Remove the token or its GitHub here: it is erased at once.</li>
     <li>

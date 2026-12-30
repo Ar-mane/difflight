@@ -6,6 +6,7 @@ import {
   GITLAB_URL,
   gitlabFile,
 } from '../test/hosts';
+import { settle } from '../test/browser';
 import { openReview } from '../test/review-page';
 
 const FILES_OF_GITLAB = 'https://gitlab.test/team/shop/-';
@@ -63,4 +64,44 @@ test('compares with the commit where both branches of GitHub parted', async () =
     'https://github.com/team/shop/raw/abc/docs/tea.png',
   ]);
   expect(review.has('.version a')).toBe(false);
+});
+
+test('previews a page in a frame, with the styles of the project', async () => {
+  const page = '<link rel="stylesheet" href="../css/shop.css"><a href="#end">End</a>';
+  const review = await openGitlab(gitlabFile('docs/shop.html'), {
+    'files/docs%2Fshop.html/raw?ref=head': { body: page },
+    'files/css%2Fshop.css/raw?ref=head': { body: 'p { color: red }' },
+  });
+  await review.click('.file-header button', 'Preview');
+  await settle();
+  const frame = review.find<HTMLIFrameElement>('.version iframe');
+  const { srcdoc } = frame;
+  expect(frame.getAttribute('sandbox')).toBe('allow-same-origin');
+  expect(srcdoc).toContain('p { color: red }');
+  expect(srcdoc).toContain(`<base href="${FILES_OF_GITLAB}/raw/head/docs/shop.html"`);
+  expect(srcdoc).toContain('href="about:srcdoc#end"');
+});
+
+test('draws a schema on both sides, and marks what changed', async () => {
+  const review = await openGitlab(gitlabFile('shop.dbml'), {
+    'files/shop.dbml/raw?ref=base': { body: 'Table a {\n id int [pk]\n old int\n}' },
+    'files/shop.dbml/raw?ref=head': {
+      body: 'Table a {\n id int [pk]\n}\nTable b {\n a_id int [ref: > a.id]\n}',
+    },
+  });
+  await review.click('.file-header button', 'Preview');
+  await settle();
+  const countChanged = (side: string) => review.findAll(`.${side} .changed`).length;
+  expect([countChanged('old'), countChanged('new')]).toEqual([1, 2]);
+  expect(review.readTexts('.new .key, .new .type')).toEqual(['id', 'int PK', 'int']);
+  expect(review.findAll('.new path').length).toBe(1);
+});
+
+test('says where the mistake of a schema is', async () => {
+  const review = await openGitlab(gitlabFile('shop.dbml', { new_file: true }), {
+    'files/shop.dbml/raw?ref=head': { body: 'Table a {\n id\n}' },
+  });
+  await review.click('.file-header button', 'Preview');
+  await settle();
+  expect(review.readText('.version .error')).toMatch(/^Line 2: /);
 });

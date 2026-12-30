@@ -5,12 +5,14 @@ import type { IconRequest } from './find-icon';
 /** What a page can ask the background, and what it gets back. */
 interface Requests {
   'load-review': { type: 'load-review' };
+  'load-schema': { type: 'load-schema' };
   'find-icon': { type: 'find-icon'; icon: IconRequest };
   'github-request': { type: 'github-request'; question: GithubQuestion };
 }
 
 interface Answers {
   'load-review': true;
+  'load-schema': true;
   'find-icon': string;
   'github-request': GithubAnswer;
 }

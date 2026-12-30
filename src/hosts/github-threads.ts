@@ -1,7 +1,9 @@
 import type { ChangeAddress } from '../lib/change-address';
 import { askGithub, queryGithub, readEveryPage } from './ask-github';
 import type { QueryVariables } from './github-api';
+import { parsePatch } from './parse-patch';
 import type { Comment, Discussion, Line, NewThread, Reaction, Thread } from './types';
+import { OLD_CODE_CONTEXT } from './types';
 
 type Side = 'LEFT' | 'RIGHT';
 
@@ -14,7 +16,10 @@ interface GithubComment {
   start_line?: number | null;
   start_side?: Side | null;
   side: Side;
+  original_start_line?: number | null;
   subject_type?: 'line' | 'file';
+  /** The part of the diff that it was written on, up to its line. */
+  diff_hunk: string;
   user: { login: string; avatar_url: string } | null;
   body: string;
   body_html: string;
@@ -144,6 +149,12 @@ function readPlace(
   };
 }
 
+function readOldCode({ diff_hunk, original_line, original_start_line }: GithubComment) {
+  const lines = parsePatch(diff_hunk).flatMap((hunk) => hunk.lines);
+  const count = (original_line ?? 0) - (original_start_line ?? original_line ?? 0) + 1;
+  return lines.slice(-count - OLD_CODE_CONTEXT);
+}
+
 function groupThreads(comments: GithubComment[], details: Details): Thread[] {
   const threads = Map.groupBy(comments, (comment) => comment.in_reply_to_id ?? comment.id);
   return [...threads.values()].flatMap((all) => {
@@ -157,6 +168,7 @@ function groupThreads(comments: GithubComment[], details: Details): Thread[] {
       {
         id,
         ...readPlace(first),
+        readOldCode: async () => readOldCode(first),
         isResolved: thread?.isResolved ?? false,
         canResolve: thread ? thread.viewerCanResolve || thread.viewerCanUnresolve : false,
         comments: all.map((comment) => readComment(comment, details)),

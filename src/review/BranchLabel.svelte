@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Branch } from '../hosts/types';
+  import CopyButton from './CopyButton.svelte';
   import Icon from './Icon.svelte';
 
   let { branch }: { branch: Branch } = $props();
@@ -17,6 +18,7 @@
     <Icon name="branch" />
     <span>{branch.name}</span>
   </a>
+  <CopyButton text={branch.name} label="Copy the name of the branch" />
   <a
     class="branch-commit"
     href={branch.commitUrl}

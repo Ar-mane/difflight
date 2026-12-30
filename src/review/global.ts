@@ -1,5 +1,6 @@
 import type { OpenRequest } from '../hosts/types';
 import type { ChangeAddress } from '../lib/change-address';
+import type { Drawing } from './draw-schema';
 
 export interface ReviewOptions {
   address: ChangeAddress;
@@ -15,6 +16,8 @@ export interface ReviewApi {
 }
 
 declare global {
+  /** What schema.js leaves for review.js. */
+  var difflightDrawSchema: ((text: string) => Drawing) | undefined;
   var difflightPage: boolean | undefined;
   var difflightReview: ReviewApi | undefined;
 }

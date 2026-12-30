@@ -88,7 +88,7 @@
   {#if note && !isPreview}
     <p class="note">{note}</p>
   {/if}
-  {#each findUnplacedThreads(file.hunks, file.threads) as thread (thread.id)}
+  {#each findUnplacedThreads(hunks, file.threads) as thread (thread.id)}
     <ThreadView {review} {thread} isOnItsLine={false} />
   {/each}
   {#if review.drafts.has(filePlaceOf(file))}

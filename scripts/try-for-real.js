@@ -7,7 +7,7 @@ import { startChrome } from './chrome.js';
 
 const PROJECT = 'https://github.com/Ar-mane/difflight-release-test/pull';
 const PULL_REQUESTS = [
-  { name: 'small', url: `${PROJECT}/1`, files: 81, deleted: 3, threads: 23 },
+  { name: 'small', url: `${PROJECT}/1`, files: 84, deleted: 3, threads: 27 },
   { name: 'big', url: `${PROJECT}/2`, files: 100, deleted: 14, threads: 21 },
 ];
 const TIMEOUT_MS = 20_000;

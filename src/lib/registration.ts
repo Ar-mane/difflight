@@ -2,9 +2,10 @@ import { browser } from 'wxt/browser';
 import { loadState } from './settings';
 import { hasSiteAccess, sitePattern } from './sites';
 
-// WXT builds them from entrypoints/page.content.ts and entrypoints/review.ts
+// WXT builds them from entrypoints/page.content.ts, review.ts and schema.ts
 const PAGE_SCRIPT = '/content-scripts/page.js';
 export const REVIEW_SCRIPT = '/review.js';
+export const SCHEMA_SCRIPT = '/schema.js';
 
 const SCRIPT_ID = 'page';
 

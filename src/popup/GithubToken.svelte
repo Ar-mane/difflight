@@ -5,7 +5,7 @@
 
   let { popup, site }: { popup: PopupState; site: string } = $props();
 
-  const PERMISSIONS = 'contents=write&pull_requests=write';
+  const PERMISSIONS = 'contents=write&pull_requests=write&actions=read';
   const createUrl = $derived(
     `${site}/settings/personal-access-tokens/new?name=Difflight&expires_in=90&${PERMISSIONS}`,
   );

@@ -70,9 +70,14 @@ export interface Thread {
   first: { side: 'old' | 'new'; line: number } | null;
   isResolved: boolean;
   isOutdated: boolean;
+  /** The lines it was about, up to the last one, when the change does not have them any more. */
+  readOldCode: () => Promise<Line[]>;
   canResolve: boolean;
   comments: Comment[];
 }
+
+/** How many lines come before the ones that an outdated thread was about. */
+export const OLD_CODE_CONTEXT = 2;
 
 export interface ThreadList {
   threads: Thread[];
@@ -136,6 +141,14 @@ export interface RequestStatus {
   hasConflicts: boolean;
 }
 
+/** The automatic checks of a request. */
+export interface Pipeline {
+  state: 'passed' | 'failed' | 'running' | 'queued' | 'stopped';
+  /** In the words of the site. */
+  details: string;
+  url: string;
+}
+
 /** What a site has to offer. Without `discussion` or `decision`, the review only reads. */
 export interface ChangeSource {
   load: () => Promise<Change>;
@@ -143,12 +156,14 @@ export interface ChangeSource {
   listRequests: () => Promise<OpenRequest[]>;
   /** By reference, for the same ones. */
   readStatuses: () => Promise<Map<string, RequestStatus>>;
-  /** A whole file, as it is after the change. */
-  readFile: (change: Change, path: string) => Promise<string>;
+  /** The text of a whole file. */
+  readFile: (change: Change, version: FileVersion) => Promise<string>;
   /** The page address of a whole file. */
   findAddress: (change: Change, version: FileVersion) => Promise<string>;
   /** The HTML that the site makes of a Markdown file. */
   renderFile: (change: Change, version: FileVersion) => Promise<string>;
+  /** The last one of the request, if there is one. */
+  readPipeline?: (change: Change) => Promise<Pipeline | null>;
   discussion?: Discussion;
   decision?: Decision;
 }

@@ -21,7 +21,16 @@ GitLab colours the whole line and barely marks the words that changed. Difflight
 
 ## Review mode
 
-On a merge request, a pull request or a commit, click **Review with Difflight**, beside the tabs of the page. Difflight opens its own screen above the page: the diff of one file, a title bar and a tree of the files. It is the same on GitLab and on GitHub. Tick a file once you reviewed it, or a folder to tick all its files. If a file changes later, its tick goes away. Two buttons above the tree switch between folders and a plain list of files. Drag the edge of the tree to widen it. Click the title at the top to slide in the list of what is open in the project, the newest first: search a number, a title, a person or a branch, or keep only yours, or those of one person. Each one says if it is approved, how many threads are left to resolve, and if it has conflicts. On GitHub, this needs a token. Next to it, the branches and their commits are links. **Exit** on the right leaves the review. The same button on the list of merge requests or pull requests starts there. Images show before and after the change, and **Preview** does the same for Markdown and SVG files: side by side in **Split**.
+On a merge request, a pull request or a commit, click **Review with Difflight**, beside the tabs of the page. Difflight opens its own screen above the page: the diff of one file, a title bar and a tree of the files. It is the same on GitLab and on GitHub. Tick a file once you reviewed it, or a folder to tick all its files: they turn green, and stay in their place. If a file changes later, its tick goes away. Two buttons above the tree switch between folders and a plain list of files. Drag the edge of the tree to widen it. Click the title at the top to slide in the list of what is open in the project, the newest first: search a number, a title, a person or a branch, or keep only yours, or those of one person. Each one says if it is approved, how many threads are left to resolve, and if it has conflicts. On GitHub, this needs a token. Next to it, the branches and their commits are links. An icon copies the name of a branch. Then comes the last pipeline: passed, failed, running, pending or stopped. Click it to open it. It follows a running pipeline by itself. GitHub can run several workflows for one commit: Difflight shows the one that needs a look first, and only knows those of GitHub Actions. **Exit** on the right leaves the review. The same button on the list of merge requests or pull requests starts there. 
+
+**Preview** shows a file as it looks, before and after the change, side by side in **Split**:
+
+- Images and SVG files.
+- Markdown.
+- HTML pages, with the styles and the pictures of the project. The page is isolated in a frame where no script runs, so what a script draws is missing.
+- DBML schemas, as a diagram of the tables. What was added or removed is coloured. If the file has a mistake, the preview says on which line.
+
+On the far right, a line of faces shows every thread, file by file, from top to bottom. A face with a yellow ring still waits for an answer, and a green one is resolved. Click one to go to its comment, in any file. When the code of a comment is gone, the comment stays at the top of the file, with the code as it was.
 
 The files that rarely need a careful read wait at the end, in **Quick look**, where one click ticks them all: lock files, snapshots, generated or third-party code, files that only moved, and whitespace changes. A file with a comment, or where indentation matters, such as Python or YAML, stays with the others.
 
@@ -53,6 +62,7 @@ In the **Sites** tab of the pop-up, add `github.com` or the address of your comp
 - **Repository access**: only the repositories you review.
 - **Pull requests**: Read and write, to comment, reply and react. Read-only is enough to only read.
 - **Contents**: Read and write. GitHub wants it to resolve and reopen threads, and Difflight never uses it to change code. Read-only is enough if you do not resolve any: whole files still show.
+- **Actions**: Read-only, to show the last pipeline of a private repository. A token made before this feature does not have it: edit it on GitHub, or do without the pipeline.
 - For a project where you are not a member, GitHub only accepts a **classic token**, which has its own link, with `public_repo`, or `repo` when it is private. It opens every repository you can reach, so prefer the other kind when you can.
 
 How Difflight uses and protects it:
@@ -60,7 +70,7 @@ How Difflight uses and protects it:
 - It stays in this browser (`chrome.storage.local`). Chrome does not sync it, and the author never receives it.
 - Each GitHub has its own token, only sent to the API of that GitHub, over an encrypted connection: `https://api.github.com` for github.com. A GitHub without https is refused.
 - Only the extension itself can read it. Web pages, other extensions, and even the part of Difflight that runs in the page cannot. The pop-up never shows it again.
-- Difflight only answers requests that come from a page of a GitHub in your list, for that same GitHub, and only those on a fixed list: read your user name, pull requests, their comments, commits and files; preview, send, edit and delete comments; react; resolve and reopen threads. Nothing in it can merge, push, or change code or settings, even if the token could.
+- Difflight only answers requests that come from a page of a GitHub in your list, for that same GitHub, and only those on a fixed list: read your user name, pull requests, their comments, pipelines, commits and files; preview, send, edit and delete comments; react; resolve and reopen threads. Nothing in it can merge, push, or change code or settings, even if the token could.
 - It is erased at once when you remove it, or when you remove its GitHub from your sites. Uninstalling the extension erases it too.
 - You decide what it can do: choose the repositories, give only the permissions above, and an expiry date. The link in the pop-up proposes 90 days. You can revoke it on GitHub at any time.
 - Chrome keeps it in your profile without encrypting it, as it does for the data of every extension. Someone who can open your computer session could read it, so lock your computer.
@@ -100,4 +110,4 @@ The author receives no data from you. Difflight only talks to the sites you add:
 
 Difflight is an independent project, not affiliated with GitLab Inc. or GitHub, Inc. GitLab is a trademark of GitLab Inc. and GitHub of GitHub, Inc.
 
-The file and folder icons come from [vscode-icons](https://github.com/vscode-icons/vscode-icons). They keep [their own license](public/icons/vscode/LICENSE.md), CC BY-SA 4.0. The code is coloured by [highlight.js](https://highlightjs.org), and the screens are drawn by [Svelte](https://svelte.dev). [Their licenses](public/licenses) are BSD-3-Clause and MIT.
+The file and folder icons come from [vscode-icons](https://github.com/vscode-icons/vscode-icons). They keep [their own license](public/icons/vscode/LICENSE.md), CC BY-SA 4.0. The code is coloured by [highlight.js](https://highlightjs.org), and the screens are drawn by [Svelte](https://svelte.dev). [dbml](https://dbml.dbdiagram.io) reads the schemas, and [dagre](https://github.com/dagrejs/dagre) places their tables. [Their licenses](public/licenses) are BSD-3-Clause, MIT and Apache 2.0.

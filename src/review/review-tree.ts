@@ -24,15 +24,13 @@ export const QUICK_LOOK_PATH = '//quick-look/';
 
 export const isFolder = (node: TreeNode): node is Folder => 'children' in node;
 const filesOf = (node: TreeNode) => (isFolder(node) ? node.files : [node]);
-const isNodeReviewed = (node: TreeNode) => filesOf(node).every((file) => file.isReviewed);
 
-function createFolder(path: string, name: string, nodes: TreeNode[]): Folder {
-  const children = [
-    ...nodes.filter(isNodeReviewed),
-    ...nodes.filter((node) => !isNodeReviewed(node)),
-  ];
-  return { path, name, children, files: children.flatMap(filesOf) };
-}
+const createFolder = (path: string, name: string, children: TreeNode[]): Folder => ({
+  path,
+  name,
+  children,
+  files: children.flatMap(filesOf),
+});
 
 // "src" that only holds "cart" becomes one row, "src/cart"
 function joinOnlyFolder(folder: Folder): Folder {

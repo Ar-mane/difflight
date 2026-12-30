@@ -4,7 +4,7 @@ import { requestGithub, type GithubQuestion } from '../hosts/github-api';
 import { findIcon } from '../lib/find-icon';
 import { protectGithubToken } from '../lib/github-token';
 import type { Message } from '../lib/messages';
-import { queueRegistration, REVIEW_SCRIPT } from '../lib/registration';
+import { queueRegistration, REVIEW_SCRIPT, SCHEMA_SCRIPT } from '../lib/registration';
 import { cleanSettings, DEFAULT_SETTINGS, loadState } from '../lib/settings';
 
 type Sender = Parameters<Parameters<typeof browser.runtime.onMessage.addListener>[0]>[1];
@@ -22,8 +22,14 @@ async function migrateFromVersion2() {
   await browser.storage.sync.remove(['url', ...Object.keys(DEFAULT_SETTINGS)]);
 }
 
-async function loadReview(tabId: number): Promise<true> {
-  await browser.scripting.executeScript({ target: { tabId }, files: [REVIEW_SCRIPT] });
+async function loadScript(
+  file: typeof REVIEW_SCRIPT | typeof SCHEMA_SCRIPT,
+  tabId?: number,
+): Promise<boolean> {
+  if (tabId === undefined) {
+    return false;
+  }
+  await browser.scripting.executeScript({ target: { tabId }, files: [file] });
   return true;
 }
 
@@ -36,7 +42,9 @@ async function answerGithub(question: GithubQuestion, origin = '') {
 function answer(message: Message, { tab, origin }: Sender): Promise<unknown> | null {
   switch (message.type) {
     case 'load-review':
-      return tab?.id === undefined ? null : loadReview(tab.id);
+      return loadScript(REVIEW_SCRIPT, tab?.id);
+    case 'load-schema':
+      return loadScript(SCHEMA_SCRIPT, tab?.id);
     case 'find-icon':
       return findIcon(message.icon);
     case 'github-request':
