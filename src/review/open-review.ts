@@ -49,8 +49,7 @@ export function openReview({ address, onLeave, onChoose }: ReviewOptions) {
 
   // After an update of the extension, the screen is taken away without being closed
   const check = () => host.isConnected && review.check();
-  // Without a token, GitHub only answers a few times an hour
-  const timer = setInterval(() => review.change?.canComment && check(), CHECK_DELAY_MS);
+  const timer = setInterval(check, CHECK_DELAY_MS);
   document.addEventListener('visibilitychange', check, { signal: opened.signal });
 
   closeCurrent = () => {

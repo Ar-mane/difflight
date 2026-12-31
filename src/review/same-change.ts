@@ -1,4 +1,5 @@
 import type { ChangedFile } from '../hosts/types';
+import { isIndentationMeaningful } from './quick-look';
 
 /** Files where exactly the same lines were added and removed. */
 export interface SameChange {
@@ -10,11 +11,14 @@ export interface SameChange {
 export const SAME_CHANGE_PATH = '//same-change/';
 const MIN_FILES = 3;
 
-const readChange = ({ hunks }: ChangedFile) =>
-  hunks
+const readChange = (file: ChangedFile) =>
+  file.hunks
     .flatMap(({ lines }) => lines)
     .filter(({ kind }) => kind !== 'same')
-    .map(({ kind, text }) => `${kind === 'added' ? '+' : '−'} ${text.trim()}`);
+    .map(({ kind, text }) => {
+      const code = isIndentationMeaningful(file) ? text : text.trim();
+      return `${kind === 'added' ? '+' : '−'} ${code}`;
+    });
 
 export function findSameChanges(files: ChangedFile[]): Map<ChangedFile, SameChange> {
   const candidates = files.filter(({ status, hunks }) => status === 'modified' && hunks.length > 0);

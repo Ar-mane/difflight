@@ -198,8 +198,9 @@ export class Review {
   #findQuickReason = (file: ChangedFile) =>
     isInPatterns(file, this.#quickLook) ? 'your list' : findQuickReason(file);
 
+  /** Only for who can comment: without a token, GitHub only answers a few times an hour. */
   check = () => {
-    if (this.change && this.source.discussion && !document.hidden) {
+    if (this.change?.canComment && !document.hidden) {
       this.conversation.check();
     }
   };

@@ -58,6 +58,18 @@ test('groups the files with the same change, and ticks them together', async () 
   expect(review.readText('.progress')).toMatch(/4 of 4 reviewed/);
 });
 
+test.each([
+  ['py', false],
+  ['js', true],
+])('groups .%s files with another indentation: %s', async (extension, isGrouped) => {
+  const review = await openFiles(
+    ...['', '  ', '    '].map((indentation, index) =>
+      gitlabFile(`${index}.${extension}`, change('x = 1', `${indentation}x = 2`)),
+    ),
+  );
+  expect(review.readTexts('.folder strong').includes('Same change')).toBe(isGrouped);
+});
+
 test('keeps a file with a comment out of the group of the same change', async () => {
   const same = change('old', 'new');
   const review = await openGitlab({

@@ -381,10 +381,10 @@ The first one was a plain list with three tabs, often at zero, and it went away 
 
 - **One rule**, asked by the author: a feature has to work on GitLab and on GitHub, and later on the other sites. If it only works on one, it does not go in.
 - **Ticks** no longer go away when only the line numbers moved, as after a rebase. The ticks of before this step are lost once.
-- **New commits and comments** are looked for every minute, and when the user comes back. Not every minute on GitHub without a token, which only answers a few times per hour.
+- **New commits and comments** are looked for every minute, and when the user comes back. Only for who can comment: without a token, GitHub only answers a few times per hour.
 - **Quick look** takes the user's own files, in the options. Only `*` has a meaning, without a RegExp, so that no pattern can block the page.
 - **Search** also reads the changed lines, with what is already loaded.
-- **Same change** groups three files or more with exactly the same lines. A file with a comment is never in it, as for the quick looks.
+- **Same change** groups three files or more with exactly the same lines. Their indentation only counts where it matters, such as Python or YAML. A file with a comment is never in it, as for the quick looks.
 - **@** proposes the members of the project on GitLab, and on GitHub the people that GitHub itself proposes in that repository.
 - The page script reads the lines again only when the diff changes, not at each change of the page.
 - To know: a hunk has no real height before it is on the screen, so going to a line scrolls twice. Only a real browser shows it.

@@ -51,10 +51,10 @@ The files that rarely need a careful read wait at the end, in **Quick look**, wh
 
 For a large change:
 
-- **Same change** groups the files where exactly the same lines were added and removed, three files or more. Read one, then tick them all.
+- **Same change** groups the files where exactly the same lines were added and removed, three files or more. Indentation only counts where it matters, such as Python or YAML. Read one, then tick them all.
 - The field above the list also searches the added and removed lines. Files that cannot be shown are not searched.
 
-To comment, hover a line and click the `+` next to its number. Drag from that `+` to another line to comment on several lines. To comment on the whole file, use **Comment**, next to its name. **Preview** shows it as the site will. `Ctrl` + `Enter` sends it. Until then, the text is kept in your browser, even if you leave or reload the page. Type `@` to choose someone to mention. Hover a comment to react with an emoji. You can edit and delete your own comments, and **Apply** a suggestion, which adds a commit. A comment is sent at once: there are no pending reviews yet. **Request changes** and **Approve** ask for a second click, because GitLab tells the others at once. New commits and comments are looked for when you come back to the page and, when you can comment, every minute. If new commits arrived since you opened the review, GitLab refuses the approval.
+To comment, hover a line and click the `+` next to its number. Drag from that `+` to another line to comment on several lines. To comment on the whole file, use **Comment**, next to its name. **Preview** shows it as the site will. `Ctrl` + `Enter` sends it. Until then, the text is kept in your browser, even if you leave or reload the page. Type `@` to choose someone to mention. Hover a comment to react with an emoji. You can edit and delete your own comments, and **Apply** a suggestion, which adds a commit. A comment is sent at once: there are no pending reviews yet. **Request changes** and **Approve** ask for a second click, because GitLab tells the others at once. When you can comment, new commits and comments are looked for every minute, and when you come back to the page. If new commits arrived since you opened the review, GitLab refuses the approval.
 
 On GitHub, public repositories work without an account, for a few pull requests per hour. To comment, to open private repositories, and to see which threads are resolved, add an access token.
 

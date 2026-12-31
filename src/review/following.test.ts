@@ -75,18 +75,18 @@ test('stops asking once the review is closed, or replaced by an update', async (
   expect(countReads()).toBe(before);
 });
 
-test('keeps asking a site only when it allows many questions', async () => {
+test('looks for news only when the site allows many questions', async () => {
   const countReads = async (hasToken: boolean) => {
     const review = await openReview(GITHUB_URL, createGithubAnswers(), { hasToken });
     vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
     vi.advanceTimersByTime(60_000);
     await settle();
-    vi.restoreAllMocks();
+    await comeBack();
     return review.findSent('GET', 'pulls/7').length;
   };
   // The first one is for the change itself
   expect(await countReads(false)).toBe(1);
-  expect(await countReads(true)).toBe(2);
+  expect(await countReads(true)).toBe(3);
 });
 
 test('moves the files that the user chose to the quick looks', async () => {
