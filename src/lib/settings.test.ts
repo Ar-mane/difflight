@@ -28,3 +28,8 @@ test.each<object>([
   await saveSettings({ ...DEFAULT_SETTINGS, zoom: 90 });
   expect((await loadState()).settings.zoom).toBe(90);
 });
+
+test('keeps the files for a quick look, unless the list is too long to save', () => {
+  expect(cleanSettings({ quickLook: '*.snap' }).quickLook).toBe('*.snap');
+  expect(cleanSettings({ quickLook: 'a'.repeat(1001) }).quickLook).toBe('');
+});

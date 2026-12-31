@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { DEFAULT_SETTINGS } from '../lib/settings';
+  import { DEFAULT_SETTINGS, MAX_QUICK_LOOK_LENGTH } from '../lib/settings';
   import PercentSlider from './PercentSlider.svelte';
   import type { PopupState } from './popup-state.svelte';
   import Switch from './Switch.svelte';
@@ -48,6 +48,20 @@
     '“Review with Difflight” button on the page',
     'Off, review mode is hidden',
   )}
+  <label class="option patterns">
+    <span>
+      Files to look at quickly
+      <small>Paste names or folders: one per line, or with commas between them</small>
+    </span>
+    <textarea
+      rows="4"
+      placeholder="*.Designer.cs, docs/*"
+      spellcheck="false"
+      maxlength={MAX_QUICK_LOOK_LENGTH}
+      value={popup.settings.quickLook}
+      oninput={({ currentTarget }) => popup.changeSettings({ quickLook: currentTarget.value })}
+    ></textarea>
+  </label>
 </div>
 <button type="button" class="quiet" onclick={() => popup.changeSettings(DEFAULT_SETTINGS)}>
   Reset colours and options

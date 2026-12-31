@@ -88,7 +88,7 @@ export function gitlabThread(options: Partial<typeof THREAD>) {
   };
 }
 
-const MERGE_REQUEST = {
+export const MERGE_REQUEST = {
   title: 'Add taxes',
   sourceBranch: 'taxes',
   targetBranch: 'main',

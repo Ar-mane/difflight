@@ -7,6 +7,7 @@ import type {
   Comment,
   Discussion,
   Hunk,
+  Line,
   NewThread,
   Reaction,
   Suggestion,
@@ -18,8 +19,10 @@ import { Conversation, type IsShown } from './conversation.svelte';
 import { readDrafts, saveDraft, type Draft } from './drafts';
 import { filePlaceOf } from './line-range';
 import { revealLines, type Direction } from './hidden-lines';
-import { findQuickReason } from './quick-look';
+import { findCode } from './find-code';
+import { findQuickReason, isInPatterns } from './quick-look';
 import { RequestPicker } from './request-picker.svelte';
+import { findSameChanges, SAME_CHANGE_PATH } from './same-change';
 import {
   buildReviewTree,
   flattenTree,
@@ -40,6 +43,8 @@ const isLayout = (value: unknown): value is Layout => value === 'split' || value
 const FILE_VIEW_STORAGE_KEY = 'difflight-file-view';
 const isFileView = (value: unknown): value is FileView => value === 'tree' || value === 'list';
 
+const FOUND_PLACE = 'found';
+const DRAWING_DELAY_MS = 50;
 export const threadPlaceOf = ({ id }: Thread) => `thread:${id}`;
 export const replyPlaceOf = ({ id }: Thread) => `reply:${id}`;
 export const editPlaceOf = ({ id }: Comment) => `edit:${id}`;
@@ -58,6 +63,7 @@ const compareThreads = (one: Thread, other: Thread) =>
   Number(other.isOutdated) - Number(one.isOutdated) || (one.line ?? 0) - (other.line ?? 0);
 
 const findFileToReview = (files: ReviewFile[]) =>
+  files.find((file) => !file.isReviewed && !file.quickReason && !file.sameChange) ??
   files.find((file) => !file.isReviewed && !file.quickReason) ??
   files.find((file) => !file.isReviewed);
 
@@ -92,7 +98,7 @@ export class Review {
   currentPath = $state('');
   /** Shows pages and drawings in place of their code. */
   isPreviewing = $state(false);
-  readonly foldedFolders = new SvelteSet([QUICK_LOOK_PATH]);
+  readonly foldedFolders = new SvelteSet([QUICK_LOOK_PATH, SAME_CHANGE_PATH]);
   /** What is being written, by place: it survives a change of file, and a reload. */
   readonly drafts: SvelteMap<string, Draft>;
   /** The lines of the files that were read whole. */
@@ -101,6 +107,8 @@ export class Review {
   placeToFocus = $state('');
   /** The last thread that the user went to, in the open file. */
   currentThreadId = $state('');
+  /** The line that the user looked for. */
+  foundLine = $state.raw<Line | null>(null);
 
   #reviewedKeys = $state.raw(readReviewedKeys());
   // The commit on screen when a suggestion was applied: there is a newer one since
@@ -111,23 +119,30 @@ export class Review {
   readonly picker = new RequestPicker(() => this.source);
   readonly #revealedHunks = new SvelteMap<string, Hunk[]>();
 
+  // Apart from the other settings, so that a new colour does not sort the files again
+  readonly #quickLook = $derived(this.settings.quickLook);
+
   // Apart from what is reviewed, so that ticking a file does not draw its diff again
-  #contents = $derived(
-    this.#listFiles().map((file) => {
+  #contents = $derived.by(() => {
+    const files = this.#listFiles();
+    const sameChanges = findSameChanges(files);
+    return files.map((file) => {
       const threads = this.conversation.threads
         .filter(({ path }) => path === file.path || path === file.oldPath)
         .sort(compareThreads);
+      // Someone had something to say about it: it deserves a real look
+      const isDiscussed = threads.length > 0;
       return {
         ...file,
         hunks: this.#revealedHunks.get(file.path) ?? file.hunks,
         threads,
         reviewKey: reviewKeyOf(this.id, file),
         openThreadCount: threads.filter(({ isResolved }) => !isResolved).length,
-        // Someone had something to say about it: it deserves a real look
-        quickReason: threads.length > 0 ? null : findQuickReason(file),
+        quickReason: isDiscussed ? null : this.#findQuickReason(file),
+        sameChange: isDiscussed ? null : (sameChanges.get(file) ?? null),
       };
-    }),
-  );
+    });
+  });
   openFile = $derived(this.#contents.find(({ path }) => path === this.currentPath));
 
   files: ReviewFile[] = $derived(
@@ -144,6 +159,8 @@ export class Review {
   isOpenFileReviewed = $derived(
     this.openFile !== undefined && this.#reviewedKeys.has(this.openFile.reviewKey),
   );
+
+  codeMatches = $derived(findCode(this.files, this.filter));
 
   hasNewCommits = $derived.by(() => {
     const headSha = this.change?.headSha;
@@ -178,6 +195,16 @@ export class Review {
     this.isLoading = false;
   };
 
+  #findQuickReason = (file: ChangedFile) =>
+    isInPatterns(file, this.#quickLook) ? 'your list' : findQuickReason(file);
+
+  /** Only for who can comment: without a token, GitHub only answers a few times an hour. */
+  check = () => {
+    if (this.change?.canComment && !document.hidden) {
+      this.conversation.check();
+    }
+  };
+
   #listFiles(): ChangedFile[] {
     const files = this.change?.files ?? [];
     return [...files, ...findMissingFiles(files, this.conversation.threads)];
@@ -203,11 +230,13 @@ export class Review {
     }
   }
 
-  open({ path, quickReason }: ReviewFile) {
+  open({ path, name, quickReason, sameChange }: ReviewFile) {
     this.currentPath = path;
     this.currentThreadId = '';
-    const hidingFolders = [...this.foldedFolders].filter(
-      (folder) => path.startsWith(folder) || (quickReason && folder === QUICK_LOOK_PATH),
+    this.foundLine = null;
+    const listPath = sameChange ? `${sameChange.path}${name}` : path;
+    const hidingFolders = [...this.foldedFolders].filter((folder) =>
+      quickReason ? folder === QUICK_LOOK_PATH : listPath.startsWith(folder),
     );
     hidingFolders.forEach((folder) => this.foldedFolders.delete(folder));
   }
@@ -218,6 +247,23 @@ export class Review {
     this.isPreviewing = false;
     this.placeToFocus = threadPlaceOf(thread);
   }
+
+  goToLine(file: ReviewFile, line: Line) {
+    this.open(file);
+    this.isPreviewing = false;
+    this.foundLine = line;
+    this.placeToFocus = FOUND_PLACE;
+  }
+
+  scrollToFound = (element: Element) => {
+    if (this.placeToFocus === FOUND_PLACE) {
+      const scroll = () => element.scrollIntoView({ block: 'center' });
+      scroll();
+      // A hunk only has its real height once it was on the screen
+      setTimeout(scroll, DRAWING_DELAY_MS);
+      this.placeToFocus = '';
+    }
+  };
 
   openNeighbour(step: 1 | -1) {
     const index = this.#orderedFiles.findIndex(({ path }) => path === this.currentPath);
@@ -345,6 +391,8 @@ export class Review {
     this.#sendDraft(replyPlaceOf(thread), async (discussion) =>
       showsComment(await discussion.reply(thread, text)),
     );
+
+  findPeople = async (search: string) => (await this.source.discussion?.findPeople(search)) ?? [];
 
   editComment = (thread: Thread, comment: Comment, text: string) =>
     this.#sendDraft(editPlaceOf(comment), async (discussion) => {

@@ -45,7 +45,8 @@ const readScreen = `(() => {
   const badges = [...${SCREEN}.querySelectorAll('.row .threads')];
   return {
     error: ${SCREEN}.querySelector('.message.error')?.textContent.trim() ?? '',
-    files: count('.row:not(.folder)'),
+    // Not the rows: a folded group hides some
+    files: Number(${SCREEN}.querySelector('.progress').textContent.match(/of (\\d+)/)?.[1]),
     deleted: count('.row.is-deleted'),
     threads: badges.reduce((sum, badge) => sum + Number(badge.textContent), 0),
     brokenIcons: [...${SCREEN}.querySelectorAll('img.icon')].filter((icon) => !icon.naturalWidth)

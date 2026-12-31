@@ -25,7 +25,6 @@ What was done, in order, why, and where we stopped. Read "Where we are" first, a
 ### Ideas, not decided
 
 - Show only what changed since the last visit.
-- Group the files that all have the same small change.
 - Follow a name from file to file.
 
 ## Decisions to keep
@@ -377,3 +376,17 @@ The first one was a plain list with three tabs, often at zero, and it went away 
 - Later: mark in the HTML preview what changed, and the comments on the whole change.
 - **The last pipeline** is in the title bar, as a link. A fine-grained token cannot read the checks of GitHub, but it can read the runs of GitHub Actions, with **Actions: Read-only**: the link that creates a token now asks for it. Another tool than GitHub Actions is not shown. Both test pull requests have a pipeline of four minutes: the one of 1 fails on purpose, the one of 2 passes.
 - To try it: `public/welcome.html`, `database/shop.dbml`, `database/draft.dbml` (with a mistake), `src/orders.ts` and `src/cart/discount.ts` in pull request 1 of the test project.
+
+### 48. Large changes, and ticks that stay
+
+- **One rule**, asked by the author: a feature has to work on GitLab and on GitHub, and later on the other sites. If it only works on one, it does not go in.
+- **Ticks** no longer go away when only the line numbers moved, as after a rebase. The ticks of before this step are lost once.
+- **New commits and comments** are looked for every minute, and when the user comes back. Only for who can comment: without a token, GitHub only answers a few times per hour.
+- **Quick look** takes the user's own files, in the options. Only `*` has a meaning, without a RegExp, so that no pattern can block the page.
+- **Search** also reads the changed lines, with what is already loaded.
+- **Same change** groups three files or more with exactly the same lines. Their indentation only counts where it matters, such as Python or YAML. A file with a comment is never in it, as for the quick looks.
+- **@** proposes the members of the project on GitLab, and on GitHub the people that GitHub itself proposes in that repository.
+- The page script reads the lines again only when the diff changes, not at each change of the page.
+- To know: a hunk has no real height before it is on the screen, so going to a line scrolls twice. Only a real browser shows it.
+- Taken out until they work on both sites, each in its own pull request: pending comments, what changed since the last review, and the description with the general comments.
+- Dropped: one commit at a time, the files too large for GitLab's list, hiding the reviewed files, and tests next to the file they are about. The list keeps the real order of the folders.

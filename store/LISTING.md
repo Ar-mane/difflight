@@ -41,7 +41,7 @@ On GitHub, public pull requests open without an account. To comment, or to open 
 • It stays in your browser. Chrome does not sync it, and the author never receives it.
 • Each GitHub has its own token, only sent to the official API of that GitHub, over an encrypted connection.
 • Web pages and other extensions cannot read it, and it is never shown again.
-• Difflight only uses it to read your user name, pull requests, commits and files, and to send the comments, reactions and resolved threads you ask for. It cannot merge, push or change code.
+• Difflight only uses it to read your user name, the people you can mention, pull requests, commits and files, and to send the comments, reactions and resolved threads you ask for. It cannot merge, push or change code.
 • You choose its repositories, its permissions and its expiry date. The pop-up tells which ones are needed.
 • Remove it in one click, or remove its GitHub from your sites: it is erased at once.
 

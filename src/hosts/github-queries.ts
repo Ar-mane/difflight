@@ -58,6 +58,13 @@ export const GITHUB_QUERIES = {
     }
   }
 }`,
+  findPeople: `query ($owner: String!, $name: String!, $search: String!, $count: Int!) {
+  repository(owner: $owner, name: $name) {
+    mentionableUsers(first: $count, query: $search) {
+      nodes { login name avatarUrl }
+    }
+  }
+}`,
   resolve: onThread('resolveReviewThread'),
   reopen: onThread('unresolveReviewThread'),
   react: onComment('addReaction'),

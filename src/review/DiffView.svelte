@@ -18,7 +18,7 @@
   let isWhole = $state(false);
 
   const lineCount = $derived(countLines(file.hunks));
-  const isCut = $derived(!isWhole && lineCount > MAX_DRAWN_LINES);
+  const isCut = $derived(!isWhole && !review.foundLine && lineCount > MAX_DRAWN_LINES);
   const hunks = $derived(isCut ? limitHunks(file.hunks, MAX_DRAWN_LINES) : file.hunks);
   const preview = $derived(findPreviewKind(file));
   const isPreview = $derived(preview !== null && (!preview.hasCode || review.isPreviewing));

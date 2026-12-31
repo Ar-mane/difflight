@@ -9,6 +9,8 @@ import { Review } from './review.svelte';
 import ReviewScreen from './ReviewScreen.svelte';
 import { takeKeyboard } from './shortcuts';
 
+const CHECK_DELAY_MS = 60_000;
+
 let closeCurrent = () => {};
 
 // The page behind stays as it is: it only stops scrolling and taking the keyboard
@@ -45,9 +47,15 @@ export function openReview({ address, onLeave, onChoose }: ReviewOptions) {
     review.load();
   }
 
+  // After an update of the extension, the screen is taken away without being closed
+  const check = () => host.isConnected && review.check();
+  const timer = setInterval(check, CHECK_DELAY_MS);
+  document.addEventListener('visibilitychange', check, { signal: opened.signal });
+
   closeCurrent = () => {
     closeCurrent = () => {};
     opened.abort();
+    clearInterval(timer);
     browser.storage.sync.onChanged.removeListener(review.followSettings);
     unmount(screen);
     host.remove();

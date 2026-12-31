@@ -825,6 +825,39 @@ ul ul:has(> li > .row.current) > li::before {
 .fact.is-deleted {
   background: var(--difflight-stop-soft);
 }
+.found td {
+  border-block: 1px solid var(--difflight-accent);
+}
+.matches-title {
+  padding: 16px 4px 4px;
+  color: var(--difflight-muted);
+  font-size: var(--difflight-small);
+}
+.matches button {
+  display: block;
+  width: 100%;
+  padding: 4px;
+  text-align: left;
+}
+.matches button:hover {
+  background: var(--difflight-hover);
+}
+.matches :is(span, code) {
+  display: block;
+  overflow: hidden;
+  font-size: var(--difflight-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.matches span {
+  color: var(--difflight-muted);
+}
+.matches .added {
+  color: var(--difflight-added);
+}
+.matches .removed {
+  color: var(--difflight-removed);
+}
 .note {
   padding: 24px 12px;
   color: var(--difflight-muted);
@@ -1787,4 +1820,28 @@ mark[class] {
 }
 .grip:is(:hover, :active) {
   background: linear-gradient(var(--difflight-accent)) center / 2px 100% no-repeat;
+}
+.people {
+  border-top: 1px solid var(--difflight-line);
+}
+.people button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: var(--difflight-control);
+  padding: 0 12px;
+  border-radius: 0;
+}
+.people [aria-selected='true'],
+.people button:hover {
+  background: var(--difflight-selected);
+}
+.people img {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+.people span {
+  color: var(--difflight-muted);
 }

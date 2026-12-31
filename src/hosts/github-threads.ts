@@ -2,8 +2,8 @@ import type { ChangeAddress } from '../lib/change-address';
 import { askGithub, queryGithub, readEveryPage } from './ask-github';
 import type { QueryVariables } from './github-api';
 import { parsePatch } from './parse-patch';
-import type { Comment, Discussion, Line, NewThread, Reaction, Thread } from './types';
-import { OLD_CODE_CONTEXT } from './types';
+import type { Comment, Discussion, Line, NewThread, Person, Reaction, Thread } from './types';
+import { MAX_PEOPLE, OLD_CODE_CONTEXT } from './types';
 
 type Side = 'LEFT' | 'RIGHT';
 
@@ -236,6 +236,23 @@ async function preview(project: string, text: string) {
   return answer as string;
 }
 
+interface PeopleData {
+  repository: {
+    mentionableUsers: { nodes: { login: string; name: string | null; avatarUrl: string }[] };
+  };
+}
+
+async function findPeople(project: string, search: string): Promise<Person[]> {
+  const [owner = '', name = ''] = project.split('/');
+  const variables = { owner, name, search, count: MAX_PEOPLE };
+  const { repository } = await queryGithub<PeopleData>('findPeople', variables);
+  return repository.mentionableUsers.nodes.map((user) => ({
+    username: user.login,
+    name: user.name || user.login,
+    picture: user.avatarUrl,
+  }));
+}
+
 export function createGithubDiscussion(address: ChangeAddress) {
   const { project, id } = address;
   const { readThreads, findThreadId, findCommentId } = createThreadReader(address);
@@ -256,6 +273,7 @@ export function createGithubDiscussion(address: ChangeAddress) {
       return queryGithub(isMine ? 'takeBack' : 'react', { id: findCommentId(comment), content });
     },
     preview: (text) => preview(project, text),
+    findPeople: (search) => findPeople(project, search),
     applySuggestion: () =>
       Promise.reject(new Error('GitHub only applies suggestions from its own page.')),
   };
