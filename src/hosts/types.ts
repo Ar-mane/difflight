@@ -18,6 +18,12 @@ export interface Change {
   version?: Version;
 }
 
+export interface Person {
+  username: string;
+  name: string;
+  picture: string;
+}
+
 export interface Version {
   baseSha: string;
   headSha: string;
@@ -115,6 +121,9 @@ export interface Suggestion {
   canApply: boolean;
 }
 
+/** How many people are proposed at once. */
+export const MAX_PEOPLE = 8;
+
 /** The sites give at most this many at once. */
 export const REQUEST_LIMIT = 100;
 
@@ -186,6 +195,8 @@ export interface Discussion {
   toggleReaction: (comment: Comment, name: string) => Promise<unknown>;
   /** The HTML that the site makes of a comment. */
   preview: (text: string) => Promise<string>;
+  /** Who can be named in a comment. */
+  findPeople: (search: string) => Promise<Person[]>;
   /** Adds a commit to the change. */
   applySuggestion: (suggestion: Suggestion) => Promise<unknown>;
 }

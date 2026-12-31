@@ -5,7 +5,7 @@ import type { OpenRequest } from '../hosts/types';
 import { describeAddress, readChangeAddress } from '../lib/change-address';
 import { askBackground } from '../lib/messages';
 import { loadState, type Settings } from '../lib/settings';
-import { highlightChangedText, paintDiff } from '../page/paint-diff';
+import { highlightChangedText, paintDiff, touchesDiff } from '../page/paint-diff';
 import { createReviewButton } from '../page/review-button';
 import buttonCss from '../page/review-button.css?inline';
 import '../review/global';
@@ -114,6 +114,7 @@ async function start() {
   };
   await readState();
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let isDiffChanged = false;
   removeOldParts();
   addStyle(designCss + buttonCss);
   const diffStyle = addStyle();
@@ -122,14 +123,18 @@ async function start() {
     paintDiff(diffStyle, settings);
     updatePage(settings);
   };
-  const scheduleUpdate = () => {
+  const scheduleUpdate = (mutations: MutationRecord[]) => {
+    isDiffChanged ||= mutations.some(touchesDiff);
     timer ??= setTimeout(() => {
       timer = undefined;
       if (isCutOff()) {
         observer.disconnect();
         return;
       }
-      highlightChangedText(settings);
+      if (isDiffChanged) {
+        isDiffChanged = false;
+        highlightChangedText(settings);
+      }
       updatePage(settings);
     }, UPDATE_DELAY_MS);
   };

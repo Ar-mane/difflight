@@ -12,7 +12,7 @@ const QUICK_PATHS = [
   {
     reason: 'generated',
     pattern:
-      /\.min\.(js|css)$|\.(js|css)\.map$|\.pb\.(go|cc|h)$|_pb2(_grpc)?\.pyi?$|\.g\.(dart|cs)$|[._]generated\.\w+$|(^|\/)(zz_generated[^/]*|__generated__\/.+)$/i,
+      /\.min\.(js|css)$|\.(js|css)\.map$|\.pb\.(go|cc|h)$|_pb2(_grpc)?\.pyi?$|\.g\.(dart|cs)$|\.gen\.ts$|[._]generated\.\w+$|(^|\/)(zz_generated[^/]*|__generated__\/.+)$/i,
   },
   { reason: 'third-party', pattern: /(^|\/)(vendor|node_modules)\// },
 ];
@@ -31,6 +31,36 @@ function isOnlyWhitespace({ path, hunks }: ChangedFile) {
     const added = lines.filter(({ kind }) => kind === 'added');
     return removeSpaces(removed) === removeSpaces(added);
   });
+}
+
+// Only `*` has a meaning. Not turned into a RegExp: a shared profile could make it very slow
+function matchesPattern(text: string, pattern: string) {
+  const [start = '', ...parts] = pattern.split('*');
+  const end = parts.pop();
+  if (end === undefined) {
+    return text === pattern;
+  }
+  let position = start.length;
+  for (const part of parts) {
+    const found = text.indexOf(part, position);
+    if (found < 0) {
+      return false;
+    }
+    position = found + part.length;
+  }
+  return text.startsWith(start) && text.endsWith(end) && text.length - end.length >= position;
+}
+
+/** With a "/", a pattern is about the whole path. Without, only about the name of the file. */
+export function isInPatterns({ path, name }: ChangedFile, patterns: string) {
+  return patterns
+    .toLowerCase()
+    .split(/[,\n]/)
+    .map((pattern) => pattern.trim())
+    .filter(Boolean)
+    .some((pattern) =>
+      matchesPattern((pattern.includes('/') ? path : name).toLowerCase(), pattern),
+    );
 }
 
 export function findQuickReason(file: ChangedFile): string | null {

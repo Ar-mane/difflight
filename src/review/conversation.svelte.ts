@@ -47,7 +47,10 @@ export class Conversation {
   errorAt = (place: string) => this.#errors.get(place) ?? '';
 
   show({ threads, headSha }: ThreadList) {
-    this.#received = threads;
+    // The same answer again must not draw the whole file again
+    if (JSON.stringify(threads) !== JSON.stringify(this.#received)) {
+      this.#received = threads;
+    }
     this.latestSha = headSha;
     this.isLate = false;
   }
@@ -96,6 +99,11 @@ export class Conversation {
       this.#busyPlaces.delete(place);
     }
   }
+
+  /** Looks for new commits and comments. Without an answer, the screen stays as it is. */
+  check = async () => {
+    await this.#readLatest();
+  };
 
   /** Never fails: what was sent is sent, even when it cannot be read again. */
   async refresh(isShown: IsShown = () => true) {

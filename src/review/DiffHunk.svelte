@@ -77,6 +77,7 @@
     new Set([...selection.range, ...hunk.lines.filter(isWriting).flatMap(findDraftRange)]),
   );
 
+  const isFound = (row: (Line | undefined)[]) => row.some((line) => line === review.foundLine);
   const hasContent = ({ threads, line }: Discussion) => threads.length > 0 || isWriting(line);
 </script>
 
@@ -150,7 +151,11 @@
     </colgroup>
     <tbody>
       {#each rows as { row, discussions }, index (index)}
-        <tr onpointerenter={(event) => selection.extendTo(row, event)}>
+        <tr
+          class={{ found: isFound(row) }}
+          onpointerenter={(event) => selection.extendTo(row, event)}
+          {@attach isFound(row) && review.scrollToFound}
+        >
           {#if row.length === 1}
             <!-- One button per line is enough -->
             {@render numberCell(row[0], row[0].oldLine, { hasButton: row[0].newLine === null })}

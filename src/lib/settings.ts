@@ -20,6 +20,8 @@ export const DEFAULT_SETTINGS = {
   markRemoved: false,
   markWholeFiles: false,
   reviewButton: true,
+  /** Files that the user only wants to look at quickly, such as `*.Designer.cs`, one per line or with commas. */
+  quickLook: '',
 };
 
 export type Settings = typeof DEFAULT_SETTINGS;
@@ -37,6 +39,9 @@ export const NUMBER_LIMITS = {
   zoom: { min: 80, max: 160 },
 };
 
+// Far below the 8 KB that Chrome allows for all the settings
+export const MAX_QUICK_LOOK_LENGTH = 1000;
+
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 export const isColor = (value: string) => HEX_COLOR.test(value);
 
@@ -45,6 +50,9 @@ const hasLimits = (name: string): name is keyof typeof NUMBER_LIMITS => name in 
 function isValidSetting(name: string, value: unknown, defaultValue: unknown): boolean {
   if (typeof value !== typeof defaultValue) {
     return false;
+  }
+  if (typeof value === 'string' && name === 'quickLook') {
+    return value.length <= MAX_QUICK_LOOK_LENGTH;
   }
   if (typeof value === 'string') {
     return isColor(value);

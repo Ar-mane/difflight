@@ -1,4 +1,5 @@
 import type { ChangedFile, Thread } from '../hosts/types';
+import { SAME_CHANGE_PATH, type SameChange } from './same-change';
 
 /** A file, with what the user needs to know to review it. */
 export interface ReviewFile extends ChangedFile {
@@ -6,6 +7,7 @@ export interface ReviewFile extends ChangedFile {
   threads: Thread[];
   openThreadCount: number;
   quickReason: string | null;
+  sameChange: SameChange | null;
   isReviewed: boolean;
 }
 
@@ -55,25 +57,28 @@ function buildChildren(files: ReviewFile[], parentPath: string): TreeNode[] {
   });
 }
 
-/** Groups the files by folder. The quick ones come last, in a flat group: their folders say little. */
-export function buildReviewTree(files: ReviewFile[]): Folder {
-  const tree = createFolder(
-    '',
-    '',
-    buildChildren(
-      files.filter((file) => !file.quickReason),
-      '',
-    ),
+function buildSameChanges(files: ReviewFile[]): Folder[] {
+  const groups = Map.groupBy(files, ({ sameChange }) => sameChange?.path ?? '');
+  const folders = [...groups].map(([path, group]) =>
+    createFolder(path, group[0]?.sameChange?.name ?? '', group),
   );
-  const quickFiles = files.filter((file) => file.quickReason);
-  if (quickFiles.length === 0) {
-    return tree;
-  }
-  const quickLook = createFolder(QUICK_LOOK_PATH, 'Quick look', quickFiles);
+  return folders.length > 0 ? [createFolder(SAME_CHANGE_PATH, 'Same change', folders)] : [];
+}
+
+/** Groups the files by folder. Those that take less time come last: the same change in many files,
+    then the quick looks, in a flat group because their folders say little. */
+export function buildReviewTree(files: ReviewFile[]): Folder {
+  const others = files.filter(({ quickReason, sameChange }) => !quickReason && !sameChange);
+  const tree = createFolder('', '', buildChildren(others, ''));
+  const quickFiles = files.filter(({ quickReason }) => quickReason);
+  const groups = [
+    ...buildSameChanges(files.filter(({ quickReason, sameChange }) => !quickReason && sameChange)),
+    ...(quickFiles.length > 0 ? [createFolder(QUICK_LOOK_PATH, 'Quick look', quickFiles)] : []),
+  ];
   return {
     ...tree,
-    children: [...tree.children, quickLook],
-    files: [...tree.files, ...quickLook.files],
+    children: [...tree.children, ...groups],
+    files: [...tree.files, ...groups.flatMap((group) => group.files)],
   };
 }
 
@@ -81,7 +86,7 @@ export function buildReviewTree(files: ReviewFile[]): Folder {
 export const flattenTree = (tree: Folder): Folder => ({
   ...tree,
   children: [
-    ...tree.files.filter(({ quickReason }) => !quickReason),
-    ...tree.children.filter(({ path }) => path === QUICK_LOOK_PATH),
+    ...tree.files.filter(({ quickReason, sameChange }) => !quickReason && !sameChange),
+    ...tree.children.filter(({ path }) => [SAME_CHANGE_PATH, QUICK_LOOK_PATH].includes(path)),
   ],
 });

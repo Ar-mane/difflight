@@ -7,9 +7,12 @@ import { hashText } from './hash-text';
 const REVIEWED_STORAGE_KEY = 'difflight-reviewed-files';
 const MAX_REMEMBERED_FILES = 3000;
 
+// Where a hunk starts moves when the target branch does, and says nothing about the change
+const HUNK_HEADERS = /^@@ .*$/gm;
+
 // With the content in its key, a file that changed again has to be reviewed again
 export const reviewKeyOf = (changeId: string, { path, patch }: ChangedFile) =>
-  `${changeId}#${path}#${hashText(patch)}`;
+  `${changeId}#${path}#${hashText(patch.replace(HUNK_HEADERS, '@@'))}`;
 
 export const readReviewedKeys = (): Set<string> =>
   new Set(readStored(REVIEWED_STORAGE_KEY, Array.isArray));

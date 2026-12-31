@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
-import { fakeHighlights, prepareBrowser, settle } from './browser';
+import { fakeHighlights, prepareBrowser, settle, skipDelays } from './browser';
 import { recent } from './gitlab-pages';
 import { resetPage, startPageScript } from './review-page';
 
@@ -34,4 +34,18 @@ test('runs once, even when the background starts it again', async () => {
   const style = readStyle();
   await startPageScript();
   expect(readStyle()).toBe(style);
+});
+
+test('reads the lines again only when the diff changes', async () => {
+  const { highlights } = await openDiffPage();
+  const first = highlights.get('difflight-added');
+  document.body.append(document.createElement('p'));
+  await settle();
+  await skipDelays();
+  expect(highlights.get('difflight-added')).toBe(first);
+  const file = recent.file(recent.line('removed', 'Old one'), recent.line('added', 'Old one, new'));
+  document.body.insertAdjacentHTML('beforeend', `<div>${file}</div>`);
+  await settle();
+  await skipDelays();
+  expect([...(highlights.get('difflight-added') ?? [])]).toEqual(['Go', ', new']);
 });

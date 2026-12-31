@@ -1,5 +1,7 @@
 <script lang="ts">
   import ConfirmedButton from './ConfirmedButton.svelte';
+  import MentionList from './MentionList.svelte';
+  import { MentionSearch } from './mentions.svelte';
   import type { Review } from './review.svelte';
   import { createSafeContent } from './safe-html';
   import WritingTools from './WritingTools.svelte';
@@ -16,6 +18,9 @@
   }
   let { review, place, label, original = '', suggestedLines, onSend }: Props = $props();
 
+  const listId = $props.id();
+  const mentions = new MentionSearch((search) => review.findPeople(search));
+
   let field = $state<HTMLTextAreaElement>();
   let isPreviewing = $state(false);
 
@@ -30,7 +35,9 @@
   const close = () => review.dropDraft(place);
 
   function handleKey(event: KeyboardEvent) {
-    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !isEmpty) {
+    if (mentions.takeKey(event)) {
+      event.preventDefault();
+    } else if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !isEmpty) {
       event.preventDefault();
       onSend(text);
     } else if (event.key === 'Escape' && isUntouched) {
@@ -54,10 +61,17 @@
     placeholder="Write a comment, Markdown works"
     aria-label="Comment"
     disabled={isSending}
+    aria-autocomplete="list"
+    aria-controls={mentions.people.length > 0 ? listId : undefined}
+    aria-activedescendant={mentions.people.length > 0 ? `${listId}-${mentions.current}` : undefined}
     onkeydown={handleKey}
+    oninput={({ currentTarget }) => mentions.follow(currentTarget)}
+    onclick={mentions.close}
+    onblur={mentions.close}
     bind:this={field}
     {@attach focusWhenAsked}
     bind:value={() => text, (value) => review.changeDraft(place, value)}></textarea>
+  <MentionList search={mentions} id={listId} />
   {#if preview}
     <div class="previewed" aria-live="polite">
       {#await preview}

@@ -7,8 +7,17 @@ import {
   readMergeRequest,
   type InMergeRequest,
 } from './gitlab-api';
-import type { Comment, Discussion, Line, NewThread, Reaction, Thread, ThreadList } from './types';
-import { OLD_CODE_CONTEXT } from './types';
+import type {
+  Comment,
+  Discussion,
+  Line,
+  NewThread,
+  Person,
+  Reaction,
+  Thread,
+  ThreadList,
+} from './types';
+import { MAX_PEOPLE, OLD_CODE_CONTEXT } from './types';
 
 interface GitlabAuthor {
   username: string;
@@ -311,6 +320,18 @@ async function preview({ origin, project }: ChangeAddress, text: string) {
   return html;
 }
 
+async function findPeople(projectUrl: string, search: string): Promise<Person[]> {
+  const query = `search=${encodeURIComponent(search)}&per_page=${MAX_PEOPLE}`;
+  const people = await askGitlab<{ username: string; name: string; avatar_url: string | null }[]>(
+    `${projectUrl}/users?${query}`,
+  );
+  return people.map(({ username, name, avatar_url: picture }) => ({
+    username,
+    name,
+    picture: picture ?? '',
+  }));
+}
+
 export function createGitlabDiscussion(address: ChangeAddress, projectUrl: string): Discussion {
   const requestUrl = `${projectUrl}/merge_requests/${address.id}`;
   const url = `${requestUrl}/discussions`;
@@ -338,6 +359,7 @@ export function createGitlabDiscussion(address: ChangeAddress, projectUrl: strin
     deleteComment: (thread, comment) => askGitlab(noteUrl(thread, comment), { method: 'DELETE' }),
     toggleReaction: ({ id }, name) => toggleReaction(address.origin, id, name),
     preview: (text) => preview(address, text),
+    findPeople: (search) => findPeople(projectUrl, search),
     applySuggestion: ({ id }) =>
       askGitlab(`${address.origin}/api/v4/suggestions/${id}/apply`, { method: 'PUT' }),
   };

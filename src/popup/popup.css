@@ -584,3 +584,16 @@ main h2 {
   gap: 4px;
   margin-left: 16px;
 }
+
+.patterns {
+  flex-wrap: wrap;
+}
+.patterns textarea {
+  padding: 6px 8px;
+  border: 1px solid var(--difflight-line);
+  border-radius: var(--difflight-corner);
+  background: var(--difflight-side);
+  color: inherit;
+  flex: 1 0 100%;
+  resize: vertical;
+}

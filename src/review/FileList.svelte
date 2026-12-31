@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CodeMatches from './CodeMatches.svelte';
   import FileTree from './FileTree.svelte';
   import Icon from './Icon.svelte';
   import { plural } from './plural';
@@ -47,8 +48,8 @@
   <div class="find">
     <input
       type="text"
-      placeholder="Find a file"
-      aria-label="Find a file"
+      placeholder="Find a file or changed code"
+      aria-label="Find a file or changed code"
       bind:value={review.filter}
     />
     <div class="group" role="group" aria-label="Show the files as">
@@ -70,6 +71,7 @@
     {:else if review.files.length > 0}
       <p class="empty">No matching file.</p>
     {/if}
+    <CodeMatches {review} />
   </div>
   <p class="shortcuts">
     {#each SHORTCUTS as [key, label] (key)}

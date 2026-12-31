@@ -280,7 +280,11 @@ test('copies the path of the open file', async () => {
 
 test('keeps the files in their place, and marks a folder where all is reviewed', async () => {
   const review = await openGitlab({
-    'GET ': { body: ['a/one.js', 'a/two.js', 'b.js'].map((path) => gitlabFile(path)) },
+    'GET ': {
+      body: ['a/one.js', 'a/two.js', 'b.js'].map((path) =>
+        gitlabFile(path, { diff: `@@ -1 +1 @@\n-old\n+${path}\n` }),
+      ),
+    },
   });
   const readNames = () => review.readTexts('.row strong');
   const names = readNames();

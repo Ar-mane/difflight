@@ -85,7 +85,8 @@ export async function skipDelays() {
   await settle();
 }
 
-export const useFakeTimers = () => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+export const useFakeTimers = () =>
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
 
 /** Chrome's `Highlight`, which jsdom does not have. */
 export function fakeHighlights(): Map<string, string[]> {
