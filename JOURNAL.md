@@ -438,3 +438,18 @@ The first one was a plain list with three tabs, often at zero, and it went away 
 - **It is read on the target branch**, where it is now. Otherwise a change could hide its own files from who reviews it. The branch is asked by its name: the commit that GitHub gives for the target branch of a pull request can be an old one. Only a real pull request showed it.
 - The rules were compared with `git check-ignore` on 119,000 random cases, without a difference. One known one is left: Git reads `a**/b` in a way its own documentation does not say. Nothing is turned into a RegExp, because the file can come from a project that the user does not know.
 - On GitHub, it is one more question each time a review opens.
+
+### 55. A fast preview of the review
+
+- `pnpm preview` shows the review in a normal page, with a real pull request. Before, each change had to be built, then the extension and the page loaded again.
+- **A style shows up at once, and a component in less than 0.1 s, without losing the open file.** A change in the logic loads the page again, in about 0.5 s.
+- The review only reaches Chrome through `wxt/browser`: the preview puts a small fake in its place, and nothing in the review knows about it.
+- The data is real rather than invented: it comes once from the GitHub CLI, then from a file in `.output/`. No token is read or kept, and nothing is ever sent.
+- It does not replace the real test: the page of GitHub around the review, and the permissions are not there.
+- GitLab is asked without an account. The extension uses the sign-in of the page, which a local page cannot have, so private projects do not open yet.
+- **It is for development only.** It is in `preview/`, outside `src/`, the only folder that WXT builds, and ESLint refuses that the extension uses it.
+
+### 56. Clearer titles of sections
+
+- The name is larger, and the icon is white on the colour of the section.
+- A line under the title fills as its files are reviewed: how far each section is shows without reading the numbers.

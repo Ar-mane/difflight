@@ -7,6 +7,7 @@
   "type": "module",
   "scripts": {
     "dev": "wxt",
+    "preview": "node preview/server.js",
     "build": "wxt build",
     "zip": "wxt zip",
     "check": "pnpm lint && pnpm format:check && pnpm types && pnpm test && pnpm build",
@@ -37,6 +38,7 @@
     "svelte-check": "^4.8.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.77.0",
+    "vite": "8.4.6",
     "vitest": "5.1.2",
     "wxt": "0.21.5"
   },

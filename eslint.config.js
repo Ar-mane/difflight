@@ -32,7 +32,7 @@ export default defineConfig([
     rules: CODE_RULES,
   },
   {
-    files: ['src/**/*.{ts,svelte}', '*.config.ts'],
+    files: ['{src,preview}/**/*.{ts,svelte}', '*.config.ts'],
     extends: [js.configs.recommended, ts.configs.recommended, svelte.configs.recommended],
     languageOptions: { globals: globals.browser, parserOptions: { parser: ts.parser } },
     rules: {
@@ -40,6 +40,11 @@ export default defineConfig([
       // TypeScript already finds these, and knows the types
       'no-undef': 'off',
     },
+  },
+  {
+    // The preview is for development only: it never goes in the extension
+    files: ['src/**/*.{ts,svelte}'],
+    rules: { 'no-restricted-imports': ['error', { patterns: ['**/preview/**'] }] },
   },
   {
     // Properties of a component are declared with `let`
@@ -57,7 +62,7 @@ export default defineConfig([
     rules: { 'no-var': 'off' },
   },
   {
-    files: ['scripts/**/*.js', 'eslint.config.js'],
+    files: ['scripts/**/*.js', 'preview/**/*.js', 'eslint.config.js'],
     languageOptions: { globals: globals.node },
   },
   prettier,

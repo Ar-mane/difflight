@@ -32,6 +32,7 @@
       reviewed: reviewedCount === files.length,
     },
   ]}
+  style:--reviewed={reviewedCount / files.length}
 >
   <button
     class="fold"

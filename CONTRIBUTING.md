@@ -7,6 +7,7 @@ Difflight is a Chrome extension written in TypeScript. [WXT](https://wxt.dev) bu
 ## Commands
 
     pnpm install      # once
+    pnpm preview      # the review in a normal page, which follows your changes at once
     pnpm dev          # opens a Chrome with Difflight, which follows your changes
     pnpm check        # everything below; run it before each commit
     pnpm lint         # code rules
@@ -17,6 +18,18 @@ Difflight is a Chrome extension written in TypeScript. [WXT](https://wxt.dev) bu
     pnpm format       # fixes the layout
     pnpm colors       # a page with every colour, in light and in dark
     pnpm zip          # the file for the Chrome Web Store
+
+## See a change at once
+
+`pnpm preview` opens the review screen in a normal page, with a real pull request and without the extension. Leave it open beside the code:
+
+- A change in a style or a component shows up at once, and the open file stays open. After a change in the logic (`.ts`), the page loads again by itself.
+- For another change, of GitHub or GitLab, add its address: `http://localhost:5199/preview/?url=https://github.com/owner/name/pull/1`.
+- For GitHub, it needs the [GitHub CLI](https://cli.github.com), signed in. GitLab is asked without an account: only public projects work, and the review is read only.
+- It asks once, then keeps the answers in `.output/`: `pnpm preview --fresh` asks again.
+- It only reads: a comment is refused, and never reaches the pull request.
+
+It has no pop-up and none of Chrome's permissions, and cannot open a private project of GitLab. For those, and before a release, use `pnpm dev` or `pnpm try`.
 
 ## Releases
 
@@ -41,6 +54,7 @@ Each push on `main` runs `pnpm check`, then puts the zip in the [release](https:
 | `src/popup/` | The pop-up |
 | `src/page/` | Colours GitLab's own diffs |
 | `src/lib/` | What several parts use: settings, sites, addresses, messages |
+| `preview/` | The page of `pnpm preview`, for development only. It is outside `src/`, so it is never in the extension, and ESLint refuses that `src/` uses it |
 | `src/test/` | Small copies of GitLab and GitHub, a fake Chrome, and the tests of the entry points |
 | `src/design.css` | Every colour and size of Difflight |
 | `public/` | Copied as it is: icons and licenses |
