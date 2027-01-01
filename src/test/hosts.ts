@@ -121,6 +121,7 @@ export function createGitlabAnswers({
   ...rest
 }: GitlabOptions = {}): Answers {
   return {
+    'files/.difflight/raw': { status: 404 },
     ...(rest as Answers),
     [`GET ${GITLAB_API}/notes`]: { body: notes },
     'GET ': { body: GITLAB_FILES },

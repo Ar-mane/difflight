@@ -16,6 +16,7 @@
     "types": "wxt prepare && svelte-check",
     "test": "vitest run",
     "try": "wxt build && node scripts/try-for-real.js",
+    "colors": "node scripts/show-colors.js",
     "icons": "node scripts/update-icons.js",
     "postinstall": "wxt prepare"
   },

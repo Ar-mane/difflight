@@ -20,13 +20,10 @@ const QUICK_PATHS = [
 const MEANINGFUL_INDENTATION =
   /\.(py|pyi|ya?ml|haml|slim|pug|sass|styl|coffee|nim|fs|fsx|hs|elm|md|rst|mk)$|(^|\/)makefile$/i;
 
-export const isIndentationMeaningful = ({ path }: ChangedFile) => MEANINGFUL_INDENTATION.test(path);
-
 const removeSpaces = (lines: Line[]) => lines.map(({ text }) => text.replace(/\s/g, '')).join('');
 
-function isOnlyWhitespace(file: ChangedFile) {
-  const { hunks } = file;
-  if (hunks.length === 0 || isIndentationMeaningful(file)) {
+function isOnlyWhitespace({ path, hunks }: ChangedFile) {
+  if (hunks.length === 0 || MEANINGFUL_INDENTATION.test(path)) {
     return false;
   }
   return hunks.every(({ lines }) => {

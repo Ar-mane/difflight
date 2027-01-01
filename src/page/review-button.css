@@ -8,22 +8,22 @@
   align-items: center;
   gap: 12px;
   padding: 10px 16px 10px 12px;
-  border: 1px solid var(--difflight-line);
+  border: 1px solid var(--difflight-color-border);
   border-radius: 12px;
-  background: var(--difflight-surface);
+  background: var(--difflight-color-background);
   box-shadow: var(--difflight-popup-shadow);
-  color: var(--difflight-ink);
+  color: var(--difflight-color-text);
   cursor: pointer;
   font: 400 12px/16px var(--difflight-font);
   text-align: left;
   transition: transform 120ms;
 }
 #difflight-review-button:hover {
-  border-color: var(--difflight-accent);
+  border-color: var(--difflight-color-primary);
   transform: translateY(-2px);
 }
 #difflight-review-button:focus-visible {
-  outline: 2px solid var(--difflight-accent);
+  outline: 2px solid var(--difflight-color-primary);
   outline-offset: 2px;
 }
 #difflight-review-button img {
@@ -37,12 +37,12 @@
   line-height: 18px;
 }
 #difflight-review-button small {
-  color: var(--difflight-muted);
+  color: var(--difflight-color-text-muted);
   font-size: 12px;
 }
 #difflight-review-button::after {
   margin-left: 4px;
-  color: var(--difflight-accent);
+  color: var(--difflight-color-primary);
   content: '→';
   font-size: 18px;
 }
@@ -57,14 +57,14 @@
   padding: 0 12px 0 8px;
   border-color: transparent;
   border-radius: 8px;
-  background: var(--difflight-selected);
+  background: var(--difflight-color-background-selected);
   box-shadow: none;
-  color: var(--difflight-accent);
+  color: var(--difflight-color-primary);
   white-space: nowrap;
 }
 #difflight-review-button.in-tabs:hover {
-  background: var(--difflight-accent);
-  color: var(--difflight-on-accent);
+  background: var(--difflight-color-primary);
+  color: var(--difflight-color-on-primary);
   transform: none;
 }
 #difflight-review-button.in-tabs img {

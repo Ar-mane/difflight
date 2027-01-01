@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import type { ChangedFile } from '../hosts/types';
 import { createFile } from '../hosts/parse-patch';
-import { findHunkChanges } from './changed-words';
+import { findHunkChanges, findNameChanges, findSharedFolder } from './changed-words';
 import { findQuickReason } from './quick-look';
 import { createSafeContent } from './safe-html';
 import { colourLines, markSegments } from './syntax';
@@ -25,6 +25,31 @@ test('marks whole words, as many as there are', () => {
     ['request', 'kind'],
     ['Request', 'Kind'],
   ]);
+});
+
+test('marks only the words that changed in the name of a file', () => {
+  const readNameChanges = (oldName: string, name: string) => {
+    const { removed, added } = findNameChanges(oldName, name);
+    return [
+      removed.map(({ start, end }) => oldName.slice(start, end)),
+      added.map(({ start, end }) => name.slice(start, end)),
+    ];
+  };
+  expect(readNameChanges('order.test.ts', 'invoice.test.ts')).toEqual([['order'], ['invoice']]);
+  expect(readNameChanges('findRoute.ts', 'findNewRoute.ts')).toEqual([[], ['New']]);
+  expect(readNameChanges('find_route.js', 'find_path.ts')).toEqual([
+    ['route', 'js'],
+    ['path', 'ts'],
+  ]);
+  expect(readNameChanges('cart/a.ts', 'a.ts')).toEqual([['cart/'], []]);
+});
+
+test('finds the folders that a renamed file did not leave', () => {
+  expect(findSharedFolder('src/shop/a.ts', 'src/shop/b.ts')).toBe('src/shop/');
+  expect(findSharedFolder('src/shop/a.ts', 'src/shopping/a.ts')).toBe('src/');
+  expect(findSharedFolder('src/a.ts', 'src/shop/a.ts')).toBe('src/');
+  expect(findSharedFolder('src/shop/a.ts', 'src/a.ts')).toBe('src/');
+  expect(findSharedFolder('a.ts', 'b.ts')).toBe('');
 });
 
 test('compares a line with the closest one, not with the one in front', () => {

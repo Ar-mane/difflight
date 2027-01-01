@@ -19,6 +19,8 @@ const MAX_LINE_PAIRS = 900;
 const MAX_WORDS = 300;
 
 const splitWords = (text: string) => text.match(/\w+|\s+|[^\w\s]/g) ?? [];
+// A name is often several words together, as in findRoute or find_route
+const splitName = (name: string) => name.match(/\p{Lu}+(?!\p{Ll})|\p{Lu}?\p{Ll}+|\d+|./gu) ?? [];
 
 /** Unchanged lines one by one, and each group of removed and added lines together. */
 export function splitIntoBlocks(lines: Line[]): Block[] {
@@ -53,7 +55,11 @@ function measureSharedWords(words: string[], otherWords: string[]) {
   return read;
 }
 
-function findSharedWords({ words, otherWords, readLength }: Comparison) {
+function findSharedWords({
+  words,
+  otherWords,
+  readLength,
+}: Pick<Comparison, 'words' | 'otherWords' | 'readLength'>) {
   const own = new Set<number>();
   const other = new Set<number>();
   let row = 0;
@@ -133,6 +139,30 @@ function findChangedRanges(words: string[], sharedIndexes: Set<number>): Range[]
     position = end;
   });
   return ranges;
+}
+
+/** The folders that both paths start with. */
+export function findSharedFolder(oldPath: string, path: string): string {
+  const folders = path.split('/').slice(0, -1);
+  const oldFolders = oldPath.split('/').slice(0, -1);
+  const firstChange = folders.findIndex((folder, index) => folder !== oldFolders[index]);
+  const shared = firstChange === -1 ? folders : folders.slice(0, firstChange);
+  return shared.map((folder) => `${folder}/`).join('');
+}
+
+/** The words of a file name that went away, and those that came. */
+export function findNameChanges(
+  oldName: string,
+  name: string,
+): { removed: Range[]; added: Range[] } {
+  const words = splitName(oldName);
+  const otherWords = splitName(name);
+  const readLength = measureSharedWords(words, otherWords);
+  const shared = findSharedWords({ words, otherWords, readLength });
+  return {
+    removed: findChangedRanges(words, shared.own),
+    added: findChangedRanges(otherWords, shared.other),
+  };
 }
 
 function findWholeLine({ text }: Line): Range[] {

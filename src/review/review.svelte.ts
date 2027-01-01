@@ -22,26 +22,30 @@ import { revealLines, type Direction } from './hidden-lines';
 import { findCode } from './find-code';
 import { findQuickReason, isInPatterns } from './quick-look';
 import { RequestPicker } from './request-picker.svelte';
-import { findSameChanges, SAME_CHANGE_PATH } from './same-change';
 import {
   buildReviewTree,
+  buildSectionTree,
+  findGroupPath,
   flattenTree,
+  isFolder,
   QUICK_LOOK_PATH,
+  type FileView,
   type Folder,
   type ReviewFile,
 } from './review-tree';
 import { loadDrawSchema } from './load-schema';
 import { readReviewedKeys, reviewKeyOf, saveReviewed } from './reviewed-files';
+import { findSection, readSections, SECTION_FILE, type Section } from './sections';
 import { createStillPage } from './still-page';
 
 export type Layout = 'unified' | 'split';
-export type FileView = 'tree' | 'list';
 
 const LAYOUT_STORAGE_KEY = 'difflight-layout';
 const isLayout = (value: unknown): value is Layout => value === 'split' || value === 'unified';
 
 const FILE_VIEW_STORAGE_KEY = 'difflight-file-view';
-const isFileView = (value: unknown): value is FileView => value === 'tree' || value === 'list';
+const isFileView = (value: unknown): value is FileView =>
+  value === 'tree' || value === 'list' || value === 'sections';
 
 const FOUND_PLACE = 'found';
 const DRAWING_DELAY_MS = 50;
@@ -63,7 +67,6 @@ const compareThreads = (one: Thread, other: Thread) =>
   Number(other.isOutdated) - Number(one.isOutdated) || (one.line ?? 0) - (other.line ?? 0);
 
 const findFileToReview = (files: ReviewFile[]) =>
-  files.find((file) => !file.isReviewed && !file.quickReason && !file.sameChange) ??
   files.find((file) => !file.isReviewed && !file.quickReason) ??
   files.find((file) => !file.isReviewed);
 
@@ -92,13 +95,20 @@ export class Review {
   error = $state('');
   settings = $state.raw(cleanSettings());
   layout = $state(readStored(LAYOUT_STORAGE_KEY, isLayout) ?? 'unified');
-  fileView = $state(readStored(FILE_VIEW_STORAGE_KEY, isFileView) ?? 'tree');
+  /** How the project splits its files. Most have nothing to say about it. */
+  sections = $state.raw<Section[]>([]);
+  #chosenView = $state(readStored(FILE_VIEW_STORAGE_KEY, isFileView));
+  readonly fileView: FileView = $derived.by(() => {
+    const hasSections = this.sections.length > 0;
+    const view = this.#chosenView ?? 'sections';
+    return view === 'sections' && !hasSections ? 'tree' : view;
+  });
   isLoading = $state(false);
   filter = $state('');
   currentPath = $state('');
   /** Shows pages and drawings in place of their code. */
   isPreviewing = $state(false);
-  readonly foldedFolders = new SvelteSet([QUICK_LOOK_PATH, SAME_CHANGE_PATH]);
+  readonly foldedFolders = new SvelteSet([QUICK_LOOK_PATH]);
   /** What is being written, by place: it survives a change of file, and a reload. */
   readonly drafts: SvelteMap<string, Draft>;
   /** The lines of the files that were read whole. */
@@ -125,21 +135,22 @@ export class Review {
   // Apart from what is reviewed, so that ticking a file does not draw its diff again
   #contents = $derived.by(() => {
     const files = this.#listFiles();
-    const sameChanges = findSameChanges(files);
     return files.map((file) => {
       const threads = this.conversation.threads
         .filter(({ path }) => path === file.path || path === file.oldPath)
         .sort(compareThreads);
       // Someone had something to say about it: it deserves a real look
       const isDiscussed = threads.length > 0;
+      const found = findSection(this.sections, file.path);
+      const section = isDiscussed && found?.isFolded ? null : found;
       return {
         ...file,
         hunks: this.#revealedHunks.get(file.path) ?? file.hunks,
         threads,
         reviewKey: reviewKeyOf(this.id, file),
         openThreadCount: threads.filter(({ isResolved }) => !isResolved).length,
-        quickReason: isDiscussed ? null : this.#findQuickReason(file),
-        sameChange: isDiscussed ? null : (sameChanges.get(file) ?? null),
+        section,
+        quickReason: isDiscussed ? null : this.#findQuickReason(file, section),
       };
     });
   });
@@ -152,7 +163,7 @@ export class Review {
     })),
   );
   /** From top to bottom, as in the tree. */
-  readonly #orderedFiles = $derived(buildReviewTree(this.files).files);
+  readonly #orderedFiles = $derived(this.#buildTree(this.files).files);
   readonly discussedFiles = $derived(
     this.#orderedFiles.filter(({ threads }) => threads.length > 0),
   );
@@ -181,12 +192,15 @@ export class Review {
     this.error = '';
     try {
       const change = await this.source.load();
+      this.sections = await this.#readSections(change);
       this.conversation.show(change);
       this.texts.clear();
       this.#revealedHunks.clear();
       this.change = change;
-      const firstFile = findFileToReview(this.files) ?? this.files[0];
+      const files = this.#orderedFiles;
+      const firstFile = findFileToReview(files) ?? files[0];
       if (firstFile && !this.openFile) {
+        this.#foldSections(files);
         this.open(firstFile);
       }
     } catch (error) {
@@ -195,8 +209,16 @@ export class Review {
     this.isLoading = false;
   };
 
-  #findQuickReason = (file: ChangedFile) =>
-    isInPatterns(file, this.#quickLook) ? 'your list' : findQuickReason(file);
+  // From the target branch: a change must not hide its own files. Most projects have no such file
+  #readSections = async (change: Change) =>
+    readSections(await this.source.readTargetFile(change, SECTION_FILE).catch(() => ''));
+
+  #findQuickReason(file: ChangedFile, section: Section | null) {
+    if (section?.isFolded) {
+      return section.name;
+    }
+    return isInPatterns(file, this.#quickLook) ? 'your list' : findQuickReason(file);
+  }
 
   /** Only for who can comment: without a token, GitHub only answers a few times an hour. */
   check = () => {
@@ -217,8 +239,33 @@ export class Review {
   findTree(): Folder {
     const filter = this.filter.trim().toLowerCase();
     const files = this.files.filter(({ path }) => path.toLowerCase().includes(filter));
+    return this.#buildTree(files);
+  }
+
+  #buildTree(files: ReviewFile[]): Folder {
+    if (this.fileView === 'sections') {
+      return buildSectionTree(files, this.sections);
+    }
     const tree = buildReviewTree(files);
     return this.fileView === 'list' ? flattenTree(tree) : tree;
+  }
+
+  // What is finished makes room for the rest
+  #foldSections(files: ReviewFile[]) {
+    if (this.fileView !== 'sections') {
+      return;
+    }
+    const paths = files.map((file) => findGroupPath(file, 'sections'));
+    this.#buildTree(this.files)
+      .children.filter(isFolder)
+      .filter(({ path }) => paths.includes(path) && path !== QUICK_LOOK_PATH)
+      .forEach((folder) => {
+        if (folder.section?.isFolded || folder.files.every(({ isReviewed }) => isReviewed)) {
+          this.foldedFolders.add(folder.path);
+        } else {
+          this.foldedFolders.delete(folder.path);
+        }
+      });
   }
 
   // A folded folder must not hide what the user searches
@@ -230,13 +277,14 @@ export class Review {
     }
   }
 
-  open({ path, name, quickReason, sameChange }: ReviewFile) {
+  open(file: ReviewFile) {
+    const { path } = file;
     this.currentPath = path;
     this.currentThreadId = '';
     this.foundLine = null;
-    const listPath = sameChange ? `${sameChange.path}${name}` : path;
+    const groupPath = findGroupPath(file, this.fileView);
     const hidingFolders = [...this.foldedFolders].filter((folder) =>
-      quickReason ? folder === QUICK_LOOK_PATH : listPath.startsWith(folder),
+      groupPath ? folder === groupPath : path.startsWith(folder),
     );
     hidingFolders.forEach((folder) => this.foldedFolders.delete(folder));
   }
@@ -276,6 +324,7 @@ export class Review {
   toggleReviewed(files: ReviewFile[]) {
     const keys = files.map(({ reviewKey }) => reviewKey);
     this.#reviewedKeys = saveReviewed(keys, !files.every(({ isReviewed }) => isReviewed));
+    this.#foldSections(files);
   }
 
   finishFile() {
@@ -299,7 +348,8 @@ export class Review {
 
   setFileView(fileView: FileView) {
     writeStored(FILE_VIEW_STORAGE_KEY, fileView);
-    this.fileView = fileView;
+    this.#chosenView = fileView;
+    this.#foldSections(this.files);
   }
 
   /** Opens a comment box, or goes back to the one that is already open. */

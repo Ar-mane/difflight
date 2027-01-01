@@ -188,6 +188,9 @@ function createProjectReader(address: ChangeAddress, projectUrl: string): Projec
     readStatuses: () => readGitlabStatuses(address),
     readFile: (change, version) =>
       readGitlabFile(projectUrl, version.path, findSha(change, version)),
+    // The branch, and not the commit that GitLab gives: that one is where both parted
+    readTargetFile: ({ branches, baseSha = '' }, path) =>
+      readGitlabFile(projectUrl, path, encodeURIComponent(branches?.target.name ?? baseSha)),
     findAddress: async (change, version) => findPage('raw', change, version),
     // What the page of the file asks: unlike the API, it needs no account, and finds the pictures
     async renderFile(change, version) {

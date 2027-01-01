@@ -36,17 +36,17 @@ summary {
   user-select: none;
 }
 :focus-visible {
-  outline: 2px solid var(--difflight-accent);
+  outline: 2px solid var(--difflight-color-primary);
   outline-offset: -1px;
 }
 kbd {
   display: inline-block;
   min-width: 18px;
   padding: 0 4px;
-  border: 1px solid var(--difflight-line);
+  border: 1px solid var(--difflight-color-border);
   border-radius: 4px;
-  background: var(--difflight-surface);
-  color: var(--difflight-muted);
+  background: var(--difflight-color-background);
+  color: var(--difflight-color-text-muted);
   font: var(--difflight-small) / 16px var(--difflight-font);
   text-align: center;
 }
@@ -56,8 +56,8 @@ kbd {
     var(--difflight-bar) minmax(0, 1fr) / min(var(--files-width), 60vw) minmax(0, 1fr)
     auto;
   height: 100%;
-  background: var(--difflight-surface);
-  color: var(--difflight-ink);
+  background: var(--difflight-color-background);
+  color: var(--difflight-color-text);
   font: var(--difflight-text) / 1.5 var(--difflight-font);
 }
 
@@ -67,8 +67,8 @@ kbd {
   align-items: center;
   gap: 8px;
   padding: 0 8px;
-  border-bottom: 1px solid var(--difflight-line);
-  background: var(--difflight-side);
+  border-bottom: 1px solid var(--difflight-color-border);
+  background: var(--difflight-color-background-side);
 }
 .bar h1 {
   display: flex;
@@ -79,13 +79,15 @@ kbd {
   white-space: nowrap;
 }
 .bar h1 strong {
+  flex: 1;
   overflow: hidden;
   font-weight: 400;
+  text-align: left;
   text-overflow: ellipsis;
 }
 .branches,
 .read-only {
-  color: var(--difflight-muted);
+  color: var(--difflight-color-text-muted);
 }
 .bar .full-screen {
   display: grid;
@@ -96,22 +98,24 @@ kbd {
 .full-screen .line-icon {
   stroke-width: 1.4;
 }
+/* The same width for every title, so that what follows never moves */
 .bar .switch {
   display: flex;
+  flex: 0 1 360px;
   align-items: center;
   gap: 6px;
   min-width: 0;
 }
 .bar .switch[aria-expanded='true'] {
-  background: var(--difflight-selected);
+  background: var(--difflight-color-background-selected);
 }
 .switch b {
-  color: var(--difflight-accent);
+  color: var(--difflight-color-primary);
   font-weight: 700;
 }
 .switch .line-icon {
   flex: none;
-  color: var(--difflight-accent);
+  color: var(--difflight-color-primary);
   stroke-width: 1.6;
 }
 .bar .leave {
@@ -121,20 +125,20 @@ kbd {
   gap: 6px;
   margin-left: 17px;
   box-shadow: none;
-  background: var(--difflight-selected);
-  color: var(--difflight-accent);
+  background: var(--difflight-color-background-selected);
+  color: var(--difflight-color-primary);
 }
 /* Like the button that opens the review, and apart from what acts on it */
 .leave::before {
   position: absolute;
   inset: 0 auto 0 -13px;
   width: 1px;
-  background: var(--difflight-line);
+  background: var(--difflight-color-border);
   content: '';
 }
 .bar .leave:hover {
-  background: var(--difflight-accent);
-  color: var(--difflight-on-accent);
+  background: var(--difflight-color-primary);
+  color: var(--difflight-color-on-primary);
 }
 .leave img {
   width: 16px;
@@ -158,9 +162,9 @@ kbd {
   min-width: 0;
   overflow: hidden;
   border-radius: var(--difflight-corner);
-  background: var(--difflight-surface);
-  box-shadow: 0 0 0 1px var(--difflight-line);
-  color: var(--difflight-ink);
+  background: var(--difflight-color-background);
+  box-shadow: 0 0 0 1px var(--difflight-color-border);
+  color: var(--difflight-color-text);
   font: var(--difflight-text) / 22px var(--difflight-code-font);
 }
 .branch a {
@@ -169,8 +173,8 @@ kbd {
   text-decoration: none;
 }
 .branch a[href]:hover {
-  background: var(--difflight-selected);
-  color: var(--difflight-accent);
+  background: var(--difflight-color-background-selected);
+  color: var(--difflight-color-primary);
 }
 .branch a:focus-visible {
   outline-offset: -2px;
@@ -187,7 +191,7 @@ kbd {
 }
 .branch-name .line-icon {
   flex: none;
-  color: var(--difflight-accent);
+  color: var(--difflight-color-primary);
 }
 .branch .copy {
   width: 22px;
@@ -198,12 +202,12 @@ kbd {
 }
 .branch .branch-commit {
   flex: none;
-  border-left: 1px solid var(--difflight-line);
-  background: var(--difflight-side);
-  color: var(--difflight-muted);
+  border-left: 1px solid var(--difflight-color-border);
+  background: var(--difflight-color-background-side);
+  color: var(--difflight-color-text-muted);
 }
 .pipeline {
-  --light: var(--difflight-muted);
+  --light: var(--difflight-color-text-muted);
   display: flex;
   flex: none;
   align-items: center;
@@ -211,11 +215,11 @@ kbd {
   height: var(--difflight-control);
   padding: 0 8px 0 4px;
   border-radius: 12px;
-  color: var(--difflight-ink);
+  color: var(--difflight-color-text);
   text-decoration: none;
 }
 .pipeline:hover {
-  background: var(--difflight-hover);
+  background: var(--difflight-color-background-hover);
 }
 .light {
   display: grid;
@@ -224,7 +228,7 @@ kbd {
   height: 16px;
   border-radius: 50%;
   background: var(--light);
-  color: var(--difflight-surface);
+  color: var(--difflight-color-background);
 }
 .light .line-icon {
   width: 12px;
@@ -232,22 +236,22 @@ kbd {
   stroke-width: 2;
 }
 .pipeline.passed {
-  --light: var(--difflight-good);
+  --light: var(--difflight-color-success);
 }
 .pipeline.failed {
-  --light: var(--difflight-stop);
+  --light: var(--difflight-color-danger);
 }
 .pipeline.running {
-  --light: var(--difflight-accent);
+  --light: var(--difflight-color-primary);
 }
 .pipeline.queued {
-  --light: var(--difflight-attention);
+  --light: var(--difflight-color-warning);
 }
 :is(.passed, .failed) .light {
-  color: var(--difflight-on-strong);
+  color: var(--difflight-color-on-status);
 }
 .queued .light {
-  color: var(--difflight-on-attention);
+  color: var(--difflight-color-on-warning);
 }
 .pipeline.running .line-icon {
   animation: turn 1.2s linear infinite;
@@ -262,20 +266,20 @@ kbd {
 .show-all {
   height: var(--difflight-control);
   padding: 0 8px;
-  background: var(--difflight-surface);
-  box-shadow: 0 0 0 1px var(--difflight-line);
+  background: var(--difflight-color-background);
+  box-shadow: 0 0 0 1px var(--difflight-color-border);
   white-space: nowrap;
 }
 :is(.bar, .actions) button:hover,
 .show-all:hover {
-  background: var(--difflight-hover);
+  background: var(--difflight-color-background-hover);
 }
 .group,
 .zoom {
   display: flex;
   border-radius: var(--difflight-corner);
-  background: var(--difflight-surface);
-  box-shadow: 0 0 0 1px var(--difflight-line);
+  background: var(--difflight-color-background);
+  box-shadow: 0 0 0 1px var(--difflight-color-border);
 }
 .bar :is(.group, .zoom) button {
   box-shadow: none;
@@ -290,8 +294,8 @@ kbd {
   cursor: default;
 }
 .group [aria-pressed='true'] {
-  background: var(--difflight-selected);
-  color: var(--difflight-accent);
+  background: var(--difflight-color-background-selected);
+  color: var(--difflight-color-primary);
 }
 .decision {
   display: flex;
@@ -301,53 +305,53 @@ kbd {
 .decision span {
   max-width: 280px;
   overflow: hidden;
-  color: var(--difflight-removed);
+  color: var(--difflight-color-danger-text);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 :is(.bar, .actions) :is(.good, .stop) {
   box-shadow: none;
-  color: var(--difflight-on-strong);
+  color: var(--difflight-color-on-status);
 }
 :is(.bar, .actions) .good {
-  background: var(--difflight-good);
+  background: var(--difflight-color-success);
 }
 :is(.bar, .actions) .good:hover {
-  background: var(--difflight-good-hover);
+  background: var(--difflight-color-success-hover);
 }
 .bar .stop {
-  background: var(--difflight-stop);
+  background: var(--difflight-color-danger);
 }
 .bar .stop:hover {
-  background: var(--difflight-stop-hover);
+  background: var(--difflight-color-danger-hover);
 }
 .bar .decision :disabled {
-  box-shadow: 0 0 0 1px var(--difflight-line);
+  box-shadow: 0 0 0 1px var(--difflight-color-border);
   background: none;
-  color: var(--difflight-muted);
+  color: var(--difflight-color-text-muted);
   cursor: default;
 }
 .bar .good.done {
   box-shadow: none;
-  background: var(--difflight-good-soft);
-  color: var(--difflight-added);
+  background: var(--difflight-color-success-soft);
+  color: var(--difflight-color-success-text);
 }
 .bar .stop.done {
   box-shadow: none;
-  background: var(--difflight-stop-soft);
-  color: var(--difflight-removed);
+  background: var(--difflight-color-danger-soft);
+  color: var(--difflight-color-danger-text);
 }
 :is(.bar .decision, .proposal, .composer) .confirm {
-  background: var(--difflight-attention);
-  color: var(--difflight-on-attention);
+  background: var(--difflight-color-warning);
+  color: var(--difflight-color-on-warning);
 }
 
 .files {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  border-right: 1px solid var(--difflight-line);
-  background: var(--difflight-side);
+  border-right: 1px solid var(--difflight-color-border);
+  background: var(--difflight-color-background-side);
 }
 .resizer {
   position: fixed;
@@ -366,7 +370,7 @@ kbd {
 .resizer:hover::before,
 .resizer:active::before,
 .resizer:focus-visible::before {
-  background: var(--difflight-accent);
+  background: var(--difflight-color-primary);
 }
 /* The line under it grows with the review */
 .progress {
@@ -378,7 +382,7 @@ kbd {
   gap: 12px;
   height: var(--difflight-bar);
   padding: 0 12px;
-  color: var(--difflight-muted);
+  color: var(--difflight-color-text-muted);
 }
 .progress::before,
 .progress::after {
@@ -386,12 +390,12 @@ kbd {
   position: absolute;
   inset: auto 0 0;
   height: 3px;
-  background: var(--difflight-line);
+  background: var(--difflight-color-border);
 }
 .progress::after {
   right: auto;
   width: var(--reviewed);
-  background: var(--difflight-good);
+  background: var(--difflight-color-success);
   transition: width 0.3s ease-out;
 }
 .progress > * {
@@ -401,7 +405,7 @@ kbd {
 }
 .progress strong {
   flex: none;
-  color: var(--difflight-ink);
+  color: var(--difflight-color-text);
   font-weight: 400;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -421,18 +425,18 @@ kbd {
   width: 28px;
   height: var(--difflight-control);
   padding: 0;
-  color: var(--difflight-muted);
+  color: var(--difflight-color-text-muted);
 }
 .files input {
   flex: 1;
   min-width: 0;
   height: var(--difflight-control);
   padding: 0 8px;
-  border: 1px solid var(--difflight-line);
-  background: var(--difflight-surface);
+  border: 1px solid var(--difflight-color-border);
+  background: var(--difflight-color-background);
 }
 .files input::placeholder {
-  color: var(--difflight-muted);
+  color: var(--difflight-color-text-muted);
   opacity: 1;
 }
 
@@ -442,7 +446,7 @@ kbd {
   padding: 0 8px 8px;
   overflow: hidden auto;
   isolation: isolate;
-  scrollbar-color: var(--difflight-line) transparent;
+  scrollbar-color: var(--difflight-color-border) transparent;
   scrollbar-width: thin;
 }
 li {
@@ -455,11 +459,34 @@ ul ul > li::before {
   content: '';
   position: absolute;
   inset: 0 auto 0 -9px;
-  border-left: 1px solid color-mix(in srgb, var(--difflight-control-line) 60%, transparent);
+  border-left: 1px solid
+    var(--section, color-mix(in srgb, var(--difflight-color-border-strong) 60%, transparent));
+}
+/* A section gives its colour to its title, and to the line beside its files */
+li:has(> .section.is-blue) {
+  --section: var(--difflight-color-section-blue);
+}
+li:has(> .section.is-green) {
+  --section: var(--difflight-color-section-green);
+}
+li:has(> .section.is-orange) {
+  --section: var(--difflight-color-section-orange);
+}
+li:has(> .section.is-pink) {
+  --section: var(--difflight-color-section-pink);
+}
+li:has(> .section.is-purple) {
+  --section: var(--difflight-color-section-purple);
+}
+li:has(> .section.is-red) {
+  --section: var(--difflight-color-section-red);
+}
+li:has(> .section.is-teal) {
+  --section: var(--difflight-color-section-teal);
 }
 /* The folder of the open file */
 ul ul:has(> li > .row.current) > li::before {
-  border-color: var(--difflight-accent);
+  border-color: var(--difflight-color-primary);
 }
 
 .row {
@@ -473,18 +500,25 @@ ul ul:has(> li > .row.current) > li::before {
   inset: 0 -8px 0 -100vw;
   z-index: -1;
 }
+.row.is-focused::before {
+  background: color-mix(
+    in srgb,
+    var(--section, var(--difflight-color-text-muted)) 14%,
+    transparent
+  );
+}
 .row.reviewed::before {
-  background: var(--difflight-good-soft);
+  background: var(--difflight-color-success-soft);
 }
 .row:not(.folder):hover::before {
-  background: var(--difflight-hover);
+  background: var(--difflight-color-background-hover);
 }
 .row.current::before {
-  background: var(--difflight-selected);
-  box-shadow: inset -3px 0 var(--difflight-accent);
+  background: var(--difflight-color-background-selected);
+  box-shadow: inset -3px 0 var(--difflight-color-primary);
 }
 .row.current strong {
-  color: var(--difflight-ink);
+  color: var(--difflight-color-text);
 }
 .open,
 .fold {
@@ -494,7 +528,7 @@ ul ul:has(> li > .row.current) > li::before {
   width: 100%;
   height: 26px;
   padding: 0 28px 0 20px;
-  color: var(--difflight-muted);
+  color: var(--difflight-color-text-muted);
   font-size: var(--difflight-small);
   font-variant-numeric: tabular-nums;
   text-align: left;
@@ -504,20 +538,28 @@ ul ul:has(> li > .row.current) > li::before {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  color: var(--difflight-ink);
+  color: var(--difflight-color-text);
   font-size: var(--difflight-text);
   font-weight: 400;
   text-overflow: ellipsis;
 }
 .reviewed strong,
 .row.folder strong {
-  color: var(--difflight-muted);
+  color: var(--difflight-color-text-muted);
 }
 .row.folder:hover strong {
-  color: var(--difflight-ink);
+  color: var(--difflight-color-text);
 }
 .reviewed .icon {
   opacity: 0.5;
+}
+/* The number of files follows the name: the right side of a folder only has its checkbox */
+.row.folder strong {
+  flex: 0 1 auto;
+}
+.file-count {
+  flex: none;
+  color: var(--difflight-color-text-faint);
 }
 /* The folder gives way first, then the name */
 .row .where {
@@ -536,7 +578,7 @@ ul ul:has(> li > .row.current) > li::before {
   left: 4px;
   width: 5px;
   height: 5px;
-  border: solid var(--difflight-control-line);
+  border: solid var(--difflight-color-border-strong);
   border-width: 0 1px 1px 0;
   transform: rotate(-45deg);
 }
@@ -545,10 +587,25 @@ ul ul:has(> li > .row.current) > li::before {
   transform: rotate(45deg);
 }
 
+li + li > .section {
+  margin-top: 6px;
+}
+.row.section :is(strong, .icon),
+.row.section:hover strong {
+  color: var(--section, var(--difflight-color-text-muted));
+}
+.row.section strong {
+  font-weight: 600;
+}
+.section .line-icon {
+  display: block;
+  width: 16px;
+  stroke-width: 1.3;
+}
 .quick-look {
   margin-top: 8px;
   padding-top: 8px;
-  border-top: 1px solid var(--difflight-line);
+  border-top: 1px solid var(--difflight-color-border);
 }
 .quick-look .fold::before {
   margin-top: 8px;
@@ -574,25 +631,22 @@ ul ul:has(> li > .row.current) > li::before {
   content: '';
   width: 12px;
   height: 12px;
-  border: 1px solid var(--difflight-control-line);
+  border: 1px solid var(--difflight-color-border-strong);
   border-radius: 3px;
-  color: var(--difflight-added);
+  color: var(--difflight-color-success-text);
   font-size: 12px;
   font-weight: 700;
   line-height: 12px;
   opacity: 0.5;
   transition: opacity 0.15s;
 }
-.folder .check::before {
-  opacity: 0;
-}
 .row:hover .check::before,
 .check:focus-visible::before {
   opacity: 1;
 }
 .check:hover::before {
-  border-color: var(--difflight-good);
-  background: var(--difflight-good-soft);
+  border-color: var(--difflight-color-success);
+  background: var(--difflight-color-success-soft);
 }
 .check[aria-checked='true']::before {
   content: '✓';
@@ -602,13 +656,26 @@ ul ul:has(> li > .row.current) > li::before {
 .check[aria-checked='mixed']::before {
   content: '–';
 }
-.row:is(:hover, .current) .added,
-.file-header .added {
-  color: var(--difflight-added);
+/* Three groups: the lines, the letter, the threads. Both numbers meet, so that they read as one. */
+.line-counts {
+  display: flex;
+  flex: none;
+  gap: 2px;
 }
-.row:is(:hover, .current) .removed,
-.file-header .removed {
-  color: var(--difflight-removed);
+.line-counts .slash {
+  color: var(--difflight-color-text-faint);
+}
+.file-header .line-counts {
+  margin-right: auto;
+}
+.row :is(.status, .threads-place) {
+  margin-left: 6px;
+}
+.line-counts .added {
+  color: var(--difflight-color-lines-added);
+}
+.line-counts .removed {
+  color: var(--difflight-color-lines-removed);
 }
 .row.is-deleted strong {
   text-decoration: line-through;
@@ -616,32 +683,43 @@ ul ul:has(> li > .row.current) > li::before {
 .row.is-deleted:not(.reviewed) strong,
 .is-deleted .status,
 .file-header .is-deleted {
-  color: var(--difflight-removed);
+  color: var(--difflight-color-file-deleted);
 }
 .row.is-added:not(.reviewed) strong,
 .is-added .status,
 .file-header .is-added {
-  color: var(--difflight-added);
+  color: var(--difflight-color-file-added);
 }
 .status {
+  flex: none;
   width: 10px;
   font-weight: 600;
   text-align: center;
 }
+.is-modified .status {
+  color: var(--difflight-color-file-modified);
+}
+.is-renamed .status {
+  color: var(--difflight-color-file-renamed);
+}
 .draft {
-  color: var(--difflight-accent);
+  color: var(--difflight-color-primary);
+}
+/* Next to the checkbox */
+.threads-place {
+  flex: none;
+  width: 32px;
 }
 .threads {
-  padding: 0 6px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--difflight-attention) 35%, transparent);
-  color: var(--difflight-ink);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--difflight-color-text);
   font-weight: 600;
-  line-height: 16px;
 }
 .empty {
   padding: 4px;
-  color: var(--difflight-muted);
+  color: var(--difflight-color-text-muted);
 }
 .shortcuts {
   display: flex;
@@ -650,8 +728,8 @@ ul ul:has(> li > .row.current) > li::before {
   justify-content: space-between;
   height: var(--difflight-control);
   padding: 0 12px;
-  border-top: 1px solid var(--difflight-line);
-  color: var(--difflight-muted);
+  border-top: 1px solid var(--difflight-color-border);
+  color: var(--difflight-color-text-muted);
   font-size: var(--difflight-small);
   white-space: nowrap;
 }
@@ -672,8 +750,8 @@ ul ul:has(> li > .row.current) > li::before {
   width: var(--difflight-bar);
   padding: 12px 0;
   overflow: hidden auto;
-  border-left: 1px solid var(--difflight-line);
-  background: var(--difflight-side);
+  border-left: 1px solid var(--difflight-color-border);
+  background: var(--difflight-color-background-side);
   scrollbar-width: none;
 }
 .rail ul {
@@ -689,17 +767,17 @@ ul ul:has(> li > .row.current) > li::before {
   content: '';
   position: absolute;
   inset: -16px auto 0 calc(50% - 1px);
-  border-left: 1px solid var(--difflight-line);
+  border-left: 1px solid var(--difflight-color-border);
 }
 .rail ul.current {
-  box-shadow: inset -3px 0 var(--difflight-accent);
+  box-shadow: inset -3px 0 var(--difflight-color-primary);
 }
 .rail button {
   display: block;
   padding: 0;
   border-radius: 50%;
-  background: var(--difflight-side);
-  box-shadow: 0 0 0 2px var(--difflight-attention);
+  background: var(--difflight-color-background-side);
+  box-shadow: 0 0 0 2px var(--difflight-color-comment-open);
 }
 .rail button .avatar {
   display: block;
@@ -711,20 +789,20 @@ ul ul:has(> li > .row.current) > li::before {
   opacity: 0.4;
 }
 .rail button:is(:hover, [aria-current='true']) {
-  box-shadow: 0 0 0 3px var(--difflight-accent);
+  box-shadow: 0 0 0 3px var(--difflight-color-primary);
 }
 .rail button:is(:hover, [aria-current='true']) .avatar {
   opacity: 1;
 }
 .message {
   padding: 96px 24px;
-  color: var(--difflight-muted);
+  color: var(--difflight-color-text-muted);
   font-size: 15px;
   text-align: center;
 }
 .message.error,
 .error {
-  color: var(--difflight-removed);
+  color: var(--difflight-color-danger-text);
 }
 .message .show-all {
   margin-top: 16px;
@@ -738,7 +816,7 @@ ul ul:has(> li > .row.current) > li::before {
 .loading-code span {
   height: 10px;
   border-radius: 5px;
-  background: var(--difflight-hover);
+  background: var(--difflight-color-background-hover);
 }
 .notice {
   display: flex;
@@ -751,16 +829,16 @@ ul ul:has(> li > .row.current) > li::before {
   max-width: 420px;
   padding: 8px 8px 8px 16px;
   border-radius: var(--difflight-popup-corner);
-  background: var(--difflight-attention);
+  background: var(--difflight-color-warning);
   box-shadow: var(--difflight-popup-shadow);
-  color: var(--difflight-on-attention);
+  color: var(--difflight-color-on-warning);
 }
 .notice button {
   flex: none;
   height: var(--difflight-control);
   padding: 0 12px;
-  background: var(--difflight-surface);
-  color: var(--difflight-ink);
+  background: var(--difflight-color-background);
+  color: var(--difflight-color-text);
 }
 .file {
   padding-bottom: 50vh;
@@ -774,21 +852,49 @@ ul ul:has(> li > .row.current) > li::before {
   gap: 12px;
   height: var(--difflight-bar);
   padding: 0 12px;
-  border-bottom: 1px solid var(--difflight-line);
-  background: var(--difflight-surface);
-  color: var(--difflight-muted);
+  border-bottom: 1px solid var(--difflight-color-border);
+  background: var(--difflight-color-background);
+  color: var(--difflight-color-text-muted);
   white-space: nowrap;
 }
 .file-header h2 {
   display: flex;
   min-width: 0;
-  color: var(--difflight-ink);
+  color: var(--difflight-color-text);
 }
 /* The folder gives way, the name stays */
-.file-header h2 span {
+.file-header .folder {
   overflow: hidden;
-  color: var(--difflight-muted);
+  color: var(--difflight-color-text-muted);
   text-overflow: ellipsis;
+}
+/* Then the old name gives way, and the new one last */
+.renamed .folder {
+  flex-shrink: 1000;
+}
+.renamed .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.renamed .name.removed {
+  flex-shrink: 30;
+  color: var(--difflight-color-text-muted);
+}
+.renamed .arrow {
+  flex: none;
+  margin: 0 8px;
+  color: var(--difflight-color-text-faint);
+}
+.renamed mark {
+  border-radius: 2px;
+}
+.renamed .added mark {
+  background: var(--added-word);
+  color: var(--added-word-text);
+}
+.renamed .removed mark {
+  background: var(--removed-word);
+  color: var(--removed-word-text);
 }
 .file-header .icon {
   margin-right: -4px;
@@ -801,36 +907,36 @@ ul ul:has(> li > .row.current) > li::before {
   height: var(--difflight-control);
   margin-left: -8px;
   padding: 0;
-  color: var(--difflight-muted);
+  color: var(--difflight-color-text-muted);
 }
 .copy:hover {
-  background: var(--difflight-hover);
-  color: var(--difflight-ink);
+  background: var(--difflight-color-background-hover);
+  color: var(--difflight-color-text);
 }
 .copy.is-copied {
-  color: var(--difflight-added);
+  color: var(--difflight-color-success-text);
 }
 .fact {
   overflow: hidden;
   padding: 0 8px;
   border-radius: 9px;
-  background: var(--difflight-hover);
+  background: var(--difflight-color-background-hover);
   font-size: var(--difflight-small);
   line-height: 18px;
   text-overflow: ellipsis;
 }
 .fact.is-added {
-  background: var(--difflight-good-soft);
+  background: var(--difflight-color-success-soft);
 }
 .fact.is-deleted {
-  background: var(--difflight-stop-soft);
+  background: var(--difflight-color-danger-soft);
 }
 .found td {
-  border-block: 1px solid var(--difflight-accent);
+  border-block: 1px solid var(--difflight-color-primary);
 }
 .matches-title {
   padding: 16px 4px 4px;
-  color: var(--difflight-muted);
+  color: var(--difflight-color-text-muted);
   font-size: var(--difflight-small);
 }
 .matches button {
@@ -840,7 +946,7 @@ ul ul:has(> li > .row.current) > li::before {
   text-align: left;
 }
 .matches button:hover {
-  background: var(--difflight-hover);
+  background: var(--difflight-color-background-hover);
 }
 .matches :is(span, code) {
   display: block;
@@ -850,20 +956,17 @@ ul ul:has(> li > .row.current) > li::before {
   white-space: nowrap;
 }
 .matches span {
-  color: var(--difflight-muted);
+  color: var(--difflight-color-text-muted);
 }
 .matches .added {
-  color: var(--difflight-added);
+  color: var(--difflight-color-lines-added);
 }
 .matches .removed {
-  color: var(--difflight-removed);
+  color: var(--difflight-color-lines-removed);
 }
 .note {
   padding: 24px 12px;
-  color: var(--difflight-muted);
-}
-.file-header .removed {
-  margin-right: auto;
+  color: var(--difflight-color-text-muted);
 }
 .comment-file,
 .finish {
@@ -875,25 +978,25 @@ ul ul:has(> li > .row.current) > li::before {
   padding: 0 10px 0 8px;
 }
 .comment-file {
-  box-shadow: 0 0 0 1px var(--difflight-line);
-  color: var(--difflight-ink);
+  box-shadow: 0 0 0 1px var(--difflight-color-border);
+  color: var(--difflight-color-text);
 }
 .comment-file:hover {
-  background: var(--difflight-hover);
+  background: var(--difflight-color-background-hover);
 }
 .finish {
-  background: var(--difflight-accent);
-  color: var(--difflight-on-accent);
+  background: var(--difflight-color-primary);
+  color: var(--difflight-color-on-primary);
 }
 .finish:hover {
-  background: var(--difflight-accent-hover);
+  background: var(--difflight-color-primary-hover);
 }
 .finish.done {
-  background: var(--difflight-good-soft);
-  color: var(--difflight-added);
+  background: var(--difflight-color-success-soft);
+  color: var(--difflight-color-success-text);
 }
 .finish.done:hover {
-  box-shadow: 0 0 0 1px var(--difflight-added);
+  box-shadow: 0 0 0 1px var(--difflight-color-success-text);
 }
 .finish .line-icon {
   stroke-width: 2;
@@ -905,7 +1008,7 @@ ul ul:has(> li > .row.current) > li::before {
 .file-preview {
   display: grid;
   gap: 1px;
-  background: var(--difflight-line);
+  background: var(--difflight-color-border);
 }
 .file-preview.split {
   grid-auto-columns: minmax(0, 1fr);
@@ -914,11 +1017,11 @@ ul ul:has(> li > .row.current) > li::before {
 .version {
   min-width: 0;
   padding: 12px;
-  background: var(--difflight-surface);
+  background: var(--difflight-color-background);
 }
 .version h3 {
   margin-bottom: 12px;
-  color: var(--difflight-muted);
+  color: var(--difflight-color-text-muted);
 }
 .version.picture {
   text-align: center;
@@ -928,12 +1031,15 @@ ul ul:has(> li > .row.current) > li::before {
   max-width: 100%;
   margin: 0 auto 8px;
   /* So that what is transparent can be seen */
-  background: repeating-conic-gradient(var(--difflight-hover) 0 25%, transparent 0 50%) 0 0 / 16px
-    16px;
-  box-shadow: 0 0 0 1px var(--difflight-line);
+  background: repeating-conic-gradient(
+      var(--difflight-color-background-hover) 0 25%,
+      transparent 0 50%
+    )
+    0 0 / 16px 16px;
+  box-shadow: 0 0 0 1px var(--difflight-color-border);
 }
 .version .size {
-  color: var(--difflight-muted);
+  color: var(--difflight-color-text-muted);
   font-size: var(--difflight-small);
 }
 /* A page chooses its own colours, and expects white */
@@ -941,8 +1047,8 @@ ul ul:has(> li > .row.current) > li::before {
   display: block;
   width: 100%;
   height: calc(100vh - 2 * var(--difflight-bar) - 60px);
-  border: 1px solid var(--difflight-line);
-  background: #ffffff;
+  border: 1px solid var(--difflight-color-border);
+  background: var(--difflight-color-page);
   color-scheme: light;
 }
 .schema {
@@ -954,35 +1060,35 @@ ul ul:has(> li > .row.current) > li::before {
   font: var(--difflight-text) var(--difflight-code-font);
 }
 .schema text {
-  fill: var(--difflight-ink);
+  fill: var(--difflight-color-text);
   dominant-baseline: central;
 }
 .schema path {
   fill: none;
-  stroke: var(--difflight-control-line);
+  stroke: var(--difflight-color-border-strong);
   stroke-width: 1.5;
 }
 .schema .count {
-  fill: var(--difflight-muted);
+  fill: var(--difflight-color-text-muted);
   dominant-baseline: auto;
   text-anchor: middle;
 }
 .schema .type {
-  fill: var(--difflight-muted);
+  fill: var(--difflight-color-text-muted);
   text-anchor: end;
 }
 .schema .key {
   font-weight: 600;
 }
 .schema rect {
-  fill: var(--difflight-surface);
+  fill: var(--difflight-color-background);
 }
 .schema .title {
-  fill: var(--difflight-hover);
+  fill: var(--difflight-color-background-hover);
 }
 .schema .edge {
   fill: none;
-  stroke: var(--difflight-control-line);
+  stroke: var(--difflight-color-border-strong);
 }
 .new .changed {
   fill: var(--added-line);
@@ -1022,8 +1128,8 @@ ul ul:has(> li > .row.current) > li::before {
 .hunk-bar {
   display: flex;
   overflow: hidden;
-  background: var(--difflight-side);
-  color: var(--difflight-muted);
+  background: var(--difflight-color-background-side);
+  color: var(--difflight-color-text-muted);
 }
 .hunk-bar:empty,
 .hunk-bar:not(:has(*)) {
@@ -1037,24 +1143,24 @@ ul ul:has(> li > .row.current) > li::before {
 }
 .hidden-lines button {
   padding: 0 12px;
-  color: var(--difflight-accent);
+  color: var(--difflight-color-primary);
 }
 .hidden-lines button:hover {
-  background: var(--difflight-hover);
+  background: var(--difflight-color-background-hover);
 }
 .hunk h3 {
   overflow: hidden;
   height: var(--difflight-control);
   padding: 0 12px;
-  background: var(--difflight-side);
-  color: var(--difflight-muted);
+  background: var(--difflight-color-background-side);
+  color: var(--difflight-color-text-muted);
   font: var(--difflight-small) / var(--difflight-control) var(--difflight-code-font);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .hunk:not(:first-of-type) .hunk-bar,
 .file > .hunk-bar {
-  border-top: 1px solid var(--difflight-line);
+  border-top: 1px solid var(--difflight-color-border);
 }
 table.unified,
 table.split {
@@ -1073,7 +1179,7 @@ td {
 .number {
   position: relative;
   padding-right: 8px;
-  color: var(--difflight-muted);
+  color: var(--difflight-color-text-muted);
   font-size: 0.88em;
   line-height: 1.82;
   text-align: right;
@@ -1091,17 +1197,17 @@ td {
   content: ' ';
   display: inline-block;
   width: calc(12px * var(--zoom));
-  color: var(--difflight-muted);
+  color: var(--difflight-color-text-muted);
   text-indent: 0;
   user-select: none;
 }
 .code.added::before {
   content: '+';
-  color: var(--difflight-added);
+  color: var(--difflight-color-lines-added);
 }
 .code.removed::before {
   content: '−';
-  color: var(--difflight-removed);
+  color: var(--difflight-color-lines-removed);
 }
 :is(.code, .number).added {
   background: var(--added-line);
@@ -1110,10 +1216,10 @@ td {
   background: var(--removed-line);
 }
 .empty:is(.code, .number) {
-  background: var(--difflight-side);
+  background: var(--difflight-color-background-side);
 }
 .split td:nth-child(3) {
-  border-left: 1px solid var(--difflight-line);
+  border-left: 1px solid var(--difflight-color-border);
 }
 .code mark {
   border-radius: 2px;
@@ -1130,8 +1236,8 @@ td {
 }
 
 .number.chosen {
-  background: var(--difflight-selected);
-  color: var(--difflight-ink);
+  background: var(--difflight-color-background-selected);
+  color: var(--difflight-color-text);
 }
 .dragging {
   cursor: row-resize;
@@ -1148,8 +1254,8 @@ td {
   z-index: 1;
   width: 20px;
   height: 20px;
-  background: var(--difflight-accent);
-  color: var(--difflight-on-accent);
+  background: var(--difflight-color-primary);
+  color: var(--difflight-color-on-primary);
   font: 600 15px/20px var(--difflight-font);
   opacity: 0;
 }
@@ -1162,19 +1268,19 @@ tr:hover > td > .add,
   padding: 4px 12px 8px calc(60px * var(--zoom));
 }
 .discussions td:empty {
-  background: var(--difflight-side);
+  background: var(--difflight-color-background-side);
 }
 .split .discussions td + td {
-  border-left: 1px solid var(--difflight-line);
+  border-left: 1px solid var(--difflight-color-border);
 }
 .thread {
   max-width: 640px;
   margin: 4px 0;
   overflow: hidden;
-  border: 1px solid var(--difflight-line);
-  border-left: 3px solid var(--difflight-attention);
+  border: 1px solid var(--difflight-color-border);
+  border-left: 3px solid var(--difflight-color-comment-open);
   border-radius: var(--difflight-popup-corner);
-  background: var(--difflight-surface);
+  background: var(--difflight-color-background);
   box-shadow: var(--difflight-popup-shadow);
   font: var(--difflight-reading) / 1.5 var(--difflight-font);
 }
@@ -1185,14 +1291,14 @@ tr:hover > td > .add,
   scroll-margin: 60px;
 }
 .thread.current {
-  outline: 2px solid var(--difflight-accent);
+  outline: 2px solid var(--difflight-color-primary);
 }
 .old-code {
   margin: 0;
   padding: 4px 0;
   overflow: auto;
-  border-bottom: 1px solid var(--difflight-line);
-  background: var(--difflight-side);
+  border-bottom: 1px solid var(--difflight-color-border);
+  background: var(--difflight-color-background-side);
   font: var(--difflight-text) / 1.6 var(--difflight-code-font);
 }
 .old-code span {
@@ -1210,7 +1316,7 @@ tr:hover > td > .add,
   border-left-color: var(--resolved);
 }
 .thread.new {
-  border-left-color: var(--difflight-accent);
+  border-left-color: var(--difflight-color-primary);
 }
 .comment {
   display: grid;
@@ -1221,7 +1327,7 @@ tr:hover > td > .add,
 }
 .comment + .comment {
   padding-top: 8px;
-  border-top: 1px solid var(--difflight-line);
+  border-top: 1px solid var(--difflight-color-border);
 }
 .comment > strong {
   font-weight: 600;
@@ -1240,14 +1346,14 @@ tr:hover > td > .add,
   line-height: 18px;
 }
 .comment time {
-  color: var(--difflight-muted);
+  color: var(--difflight-color-text-muted);
   font-size: var(--difflight-small);
 }
 .avatar {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--difflight-selected);
+  background: var(--difflight-color-background-selected);
   font-size: var(--difflight-small);
   line-height: 20px;
   text-align: center;
@@ -1266,7 +1372,7 @@ tr:hover > td > .add,
   list-style: revert;
 }
 .content a {
-  color: var(--difflight-accent);
+  color: var(--difflight-color-primary);
 }
 .content img {
   max-width: 100%;
@@ -1277,19 +1383,19 @@ tr:hover > td > .add,
 .content blockquote {
   margin-inline: 0;
   padding-left: 12px;
-  border-left: 3px solid var(--difflight-line);
-  color: var(--difflight-muted);
+  border-left: 3px solid var(--difflight-color-border);
+  color: var(--difflight-color-text-muted);
 }
 .content :is(code, pre) {
   border-radius: 4px;
-  background: var(--difflight-hover);
+  background: var(--difflight-color-background-hover);
   font-family: var(--difflight-code-font);
   font-size: 12px;
 }
 .content .suggestion {
   max-height: 320px;
   padding: 0;
-  border: 1px solid var(--difflight-line);
+  border: 1px solid var(--difflight-color-border);
   background: none;
 }
 .suggestion span {
@@ -1318,13 +1424,13 @@ tr:hover > td > .add,
 }
 .content :is(td, th) {
   padding: 4px 8px;
-  border: 1px solid var(--difflight-line);
+  border: 1px solid var(--difflight-color-border);
 }
 
 .edited {
   grid-column: 1 / -1;
   overflow: hidden;
-  border: 1px solid var(--difflight-line);
+  border: 1px solid var(--difflight-color-border);
   border-radius: var(--difflight-corner);
 }
 .own {
@@ -1341,15 +1447,15 @@ tr:hover > td > .add,
   font-size: var(--difflight-small);
 }
 .own :is(.edit, .delete) {
-  color: var(--difflight-muted);
+  color: var(--difflight-color-text-muted);
 }
 .own .edit:hover {
-  background: var(--difflight-selected);
-  color: var(--difflight-accent);
+  background: var(--difflight-color-background-selected);
+  color: var(--difflight-color-primary);
 }
 .own .delete:hover {
-  background: var(--difflight-stop-soft);
-  color: var(--difflight-removed);
+  background: var(--difflight-color-danger-soft);
+  color: var(--difflight-color-danger-text);
 }
 /* Over the date when the box is narrow */
 .picker {
@@ -1358,8 +1464,8 @@ tr:hover > td > .add,
   right: calc(100% + 4px);
   display: flex;
   border-radius: var(--difflight-corner);
-  background: var(--difflight-surface);
-  box-shadow: 0 0 0 1px var(--difflight-line);
+  background: var(--difflight-color-background);
+  box-shadow: 0 0 0 1px var(--difflight-color-border);
   opacity: 0;
   pointer-events: none;
 }
@@ -1373,7 +1479,7 @@ tr:hover > td > .add,
   font-size: var(--difflight-text);
 }
 .own .picker button:hover {
-  background: var(--difflight-hover);
+  background: var(--difflight-color-background-hover);
 }
 .reactions {
   display: flex;
@@ -1384,33 +1490,33 @@ tr:hover > td > .add,
   height: 22px;
   padding: 0 8px;
   border-radius: 11px;
-  box-shadow: 0 0 0 1px var(--difflight-line);
+  box-shadow: 0 0 0 1px var(--difflight-color-border);
   font-size: var(--difflight-small);
   font-variant-numeric: tabular-nums;
 }
 .reactions button:enabled:hover {
-  background: var(--difflight-hover);
+  background: var(--difflight-color-background-hover);
 }
 .reactions [aria-pressed='true'] {
-  box-shadow: 0 0 0 1px var(--difflight-accent);
-  background: var(--difflight-selected);
-  color: var(--difflight-accent);
+  box-shadow: 0 0 0 1px var(--difflight-color-primary);
+  background: var(--difflight-color-background-selected);
+  color: var(--difflight-color-primary);
 }
 .reactions > * + * {
   margin-top: 0;
 }
 .own .delete.confirm {
   padding: 0 8px;
-  background: var(--difflight-stop);
-  color: var(--difflight-on-strong);
+  background: var(--difflight-color-danger);
+  color: var(--difflight-color-on-status);
 }
 .written {
   white-space: pre-wrap;
 }
 .range {
   padding: 4px 12px;
-  border-bottom: 1px solid var(--difflight-line);
-  color: var(--difflight-muted);
+  border-bottom: 1px solid var(--difflight-color-border);
+  color: var(--difflight-color-text-muted);
   font-size: var(--difflight-small);
 }
 .proposal .actions {
@@ -1418,7 +1524,7 @@ tr:hover > td > .add,
 }
 .applied {
   margin-top: 8px;
-  color: var(--difflight-added);
+  color: var(--difflight-color-success-text);
 }
 
 .actions {
@@ -1431,7 +1537,7 @@ tr:hover > td > .add,
 }
 .thread > .actions,
 .comment + .composer {
-  border-top: 1px solid var(--difflight-line);
+  border-top: 1px solid var(--difflight-color-border);
 }
 .thread > .actions:not(:has(button:not([hidden]))) {
   display: none;
@@ -1444,18 +1550,18 @@ tr:hover > td > .add,
 }
 .actions .reply {
   flex: 1;
-  background: var(--difflight-side);
-  color: var(--difflight-muted);
+  background: var(--difflight-color-background-side);
+  color: var(--difflight-color-text-muted);
   text-align: left;
   cursor: text;
 }
 .actions .primary {
   box-shadow: none;
-  background: var(--difflight-accent);
-  color: var(--difflight-on-accent);
+  background: var(--difflight-color-primary);
+  color: var(--difflight-color-on-primary);
 }
 .actions .primary:hover {
-  background: var(--difflight-accent-hover);
+  background: var(--difflight-color-primary-hover);
 }
 .actions :disabled {
   opacity: 0.5;
@@ -1466,7 +1572,7 @@ tr:hover > td > .add,
   align-items: center;
   height: var(--difflight-control);
   overflow: hidden;
-  border-bottom: 1px solid var(--difflight-line);
+  border-bottom: 1px solid var(--difflight-color-border);
 }
 .tools button {
   flex: none;
@@ -1476,13 +1582,13 @@ tr:hover > td > .add,
   border: 0;
   border-radius: 0;
   background: none;
-  color: var(--difflight-muted);
+  color: var(--difflight-color-text-muted);
   font-size: var(--difflight-small);
 }
 .tools button:hover,
 .tools button:focus-visible {
-  background: var(--difflight-hover);
-  color: var(--difflight-ink);
+  background: var(--difflight-color-background-hover);
+  color: var(--difflight-color-text);
 }
 .tools .tool {
   padding: 0;
@@ -1514,7 +1620,7 @@ tr:hover > td > .add,
   margin: 0 8px 0 12px;
   padding-left: 12px;
   overflow: hidden;
-  border-left: 1px solid var(--difflight-line);
+  border-left: 1px solid var(--difflight-color-border);
   opacity: 0.6;
 }
 .emojis:is(:hover, :focus-within) {
@@ -1525,7 +1631,7 @@ tr:hover > td > .add,
   padding: 0;
 }
 .tools .preview {
-  color: var(--difflight-accent);
+  color: var(--difflight-color-primary);
 }
 .tools :disabled {
   opacity: 0.4;
@@ -1548,13 +1654,13 @@ tr:hover > td > .add,
   resize: vertical;
 }
 .thread:has(textarea:focus) {
-  border-color: var(--difflight-accent);
+  border-color: var(--difflight-color-primary);
 }
 
 /* The colours of the code */
 .hljs-comment,
 .hljs-quote {
-  color: var(--difflight-code-comment);
+  color: var(--difflight-color-code-comment);
   font-style: italic;
 }
 .hljs-keyword,
@@ -1562,13 +1668,13 @@ tr:hover > td > .add,
 .hljs-type,
 .hljs-selector-tag,
 .hljs-meta {
-  color: var(--difflight-code-keyword);
+  color: var(--difflight-color-code-keyword);
 }
 .hljs-string,
 .hljs-regexp,
 .hljs-addition,
 .hljs-link {
-  color: var(--difflight-code-string);
+  color: var(--difflight-color-code-string);
 }
 .hljs-number,
 .hljs-symbol,
@@ -1576,7 +1682,7 @@ tr:hover > td > .add,
 .hljs-attr,
 .hljs-attribute,
 .hljs-property {
-  color: var(--difflight-code-value);
+  color: var(--difflight-color-code-value);
 }
 .hljs-title,
 .hljs-section,
@@ -1584,7 +1690,7 @@ tr:hover > td > .add,
 .hljs-built_in,
 .hljs-selector-class,
 .hljs-selector-id {
-  color: var(--difflight-code-name);
+  color: var(--difflight-color-code-name);
 }
 .hljs-strong {
   font-weight: 600;
@@ -1611,9 +1717,9 @@ mark[class] {
   z-index: 5;
   flex-direction: column;
   width: max(min(var(--files-width), 60vw), 320px);
-  border-right: 1px solid var(--difflight-line);
-  background: var(--difflight-surface);
-  box-shadow: 8px 0 24px -8px rgb(0 0 0 / 20%);
+  border-right: 1px solid var(--difflight-color-border);
+  background: var(--difflight-color-background);
+  box-shadow: 8px 0 24px -8px var(--difflight-color-shadow-panel);
   transform: translateX(calc(-100% - 32px));
   transition:
     transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1),
@@ -1648,25 +1754,25 @@ mark[class] {
 }
 .filters {
   padding-bottom: 8px;
-  border-bottom: 1px solid var(--difflight-line);
+  border-bottom: 1px solid var(--difflight-color-border);
 }
 .search input {
   flex: 1;
   min-width: 0;
   height: 28px;
   padding: 0 8px;
-  background: var(--difflight-hover);
+  background: var(--difflight-color-background-hover);
 }
 .search .close {
   width: 28px;
   height: 28px;
   margin-right: -4px;
   padding: 0;
-  color: var(--difflight-muted);
+  color: var(--difflight-color-text-muted);
 }
 .search .close:hover {
-  background: var(--difflight-hover);
-  color: var(--difflight-ink);
+  background: var(--difflight-color-background-hover);
+  color: var(--difflight-color-text);
 }
 .filters .group button {
   height: var(--difflight-control);
@@ -1675,7 +1781,7 @@ mark[class] {
 }
 .filters .count {
   margin-left: 2px;
-  color: var(--difflight-muted);
+  color: var(--difflight-color-text-muted);
   font-size: var(--difflight-small);
   font-variant-numeric: tabular-nums;
 }
@@ -1691,15 +1797,15 @@ mark[class] {
   border: 0;
   border-radius: var(--difflight-corner);
   appearance: none;
-  background: var(--difflight-surface);
-  box-shadow: 0 0 0 1px var(--difflight-line);
+  background: var(--difflight-color-background);
+  box-shadow: 0 0 0 1px var(--difflight-color-border);
   color: inherit;
   font: inherit;
   text-overflow: ellipsis;
   cursor: pointer;
 }
 .person select:hover {
-  background: var(--difflight-hover);
+  background: var(--difflight-color-background-hover);
 }
 .person .line-icon {
   position: absolute;
@@ -1722,15 +1828,15 @@ mark[class] {
   grid-template-columns: 20px minmax(0, 1fr);
   gap: 2px 8px;
   padding: 8px 12px;
-  border-bottom: 1px solid var(--difflight-line);
+  border-bottom: 1px solid var(--difflight-color-border);
   color: inherit;
   text-decoration: none;
 }
 .requests a:is(:hover, :focus-visible) {
-  background: var(--difflight-hover);
+  background: var(--difflight-color-background-hover);
 }
 .requests a[aria-current] {
-  background: var(--difflight-selected);
+  background: var(--difflight-color-background-selected);
 }
 .requests .avatar {
   width: 20px;
@@ -1748,7 +1854,7 @@ mark[class] {
 }
 .request-number {
   margin-right: 2px;
-  color: var(--difflight-accent);
+  color: var(--difflight-color-primary);
   font-weight: 700;
 }
 .details {
@@ -1756,7 +1862,7 @@ mark[class] {
   grid-column: 2;
   align-items: center;
   gap: 8px;
-  color: var(--difflight-muted);
+  color: var(--difflight-color-text-muted);
   font-size: var(--difflight-small);
   white-space: nowrap;
 }
@@ -1764,7 +1870,7 @@ mark[class] {
   display: flex;
   grid-column: 2;
   gap: 12px;
-  color: var(--difflight-muted);
+  color: var(--difflight-color-text-muted);
   font-size: var(--difflight-small);
   white-space: nowrap;
 }
@@ -1774,16 +1880,16 @@ mark[class] {
   gap: 4px;
 }
 .status-label.approved {
-  color: var(--difflight-added);
+  color: var(--difflight-color-success-text);
 }
 .status-label.changes {
-  color: var(--difflight-removed);
+  color: var(--difflight-color-danger-text);
 }
 .status-label.open-threads {
-  color: var(--difflight-ink);
+  color: var(--difflight-color-text);
 }
-.open-threads .line-icon {
-  fill: var(--difflight-attention);
+:is(.open-threads, .threads) .line-icon {
+  fill: var(--difflight-color-comment-open);
 }
 .author {
   overflow: hidden;
@@ -1792,18 +1898,21 @@ mark[class] {
 .mark {
   padding: 0 6px;
   border-radius: 8px;
-  background: var(--difflight-hover);
+  background: var(--difflight-color-background-hover);
   line-height: 16px;
 }
 .mark.done {
-  background: var(--difflight-good-soft);
-  color: var(--difflight-added);
+  background: var(--difflight-color-success-soft);
+  color: var(--difflight-color-success-text);
 }
 /* The shape of the rows to come */
 .waiting {
   height: 100%;
-  background: repeating-linear-gradient(var(--difflight-side) 0 53px, transparent 53px 56px);
-  mask-image: linear-gradient(#000, transparent 60%);
+  background: repeating-linear-gradient(
+    var(--difflight-color-background-side) 0 53px,
+    transparent 53px 56px
+  );
+  mask-image: linear-gradient(black, transparent 60%);
   animation: breathe 1.2s ease-in-out infinite alternate;
 }
 @keyframes breathe {
@@ -1819,10 +1928,10 @@ mark[class] {
   touch-action: none;
 }
 .grip:is(:hover, :active) {
-  background: linear-gradient(var(--difflight-accent)) center / 2px 100% no-repeat;
+  background: linear-gradient(var(--difflight-color-primary)) center / 2px 100% no-repeat;
 }
 .people {
-  border-top: 1px solid var(--difflight-line);
+  border-top: 1px solid var(--difflight-color-border);
 }
 .people button {
   display: flex;
@@ -1835,7 +1944,7 @@ mark[class] {
 }
 .people [aria-selected='true'],
 .people button:hover {
-  background: var(--difflight-selected);
+  background: var(--difflight-color-background-selected);
 }
 .people img {
   width: 16px;
@@ -1843,5 +1952,5 @@ mark[class] {
   border-radius: 50%;
 }
 .people span {
-  color: var(--difflight-muted);
+  color: var(--difflight-color-text-muted);
 }

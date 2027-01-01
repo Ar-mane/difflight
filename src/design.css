@@ -1,40 +1,83 @@
 /* Every colour and size of Difflight, for the pop-up and for the review.
-   Small, flat and dense, like a code editor. Only comments float above the code. */
+   Small, flat and dense, like a code editor. Only comments float above the code.
+
+   A theme is another value for each --difflight-color. Only two kinds of colours are not here:
+   those that the user chooses for the diff and the resolved threads (lib/settings.ts),
+   and the combinations that the pop-up proposes for them (popup/palettes.ts).
+   The words after each colour are shown by "pnpm colors". */
 :root,
 :host {
-  --difflight-surface: light-dark(#ffffff, #1e1f22);
-  --difflight-side: light-dark(#f6f7f9, #18191c);
-  --difflight-hover: light-dark(#eceef1, #2a2c31);
-  --difflight-line: light-dark(#dfe2e7, #33353b);
-  --difflight-control-line: light-dark(#868d98, #727986);
+  /* Backgrounds */
+  --difflight-color-background: light-dark(#ffffff, #1e1f22); /* The code, cards and buttons */
+  --difflight-color-background-side: light-dark(#f6f7f9, #18191c); /* The bars and side lists */
+  --difflight-color-background-hover: light-dark(#eceef1, #2a2c31); /* Under the mouse */
+  --difflight-color-background-selected: light-dark(#dcebff, #1a3353); /* The open file */
+  --difflight-color-page: #ffffff; /* Behind the preview of a web page */
 
-  --difflight-ink: light-dark(#1f2328, #d7dae0);
-  --difflight-muted: light-dark(#5f6772, #979ea9);
+  /* Texts */
+  --difflight-color-text: light-dark(#1f2328, #d7dae0); /* What is read first */
+  --difflight-color-text-muted: light-dark(#5f6772, #979ea9); /* Details and folders */
+  --difflight-color-text-faint: light-dark(#7d8590, #7d8490); /* Files in a folder */
 
-  --difflight-accent: light-dark(#0a64c9, #6cb0ff);
-  --difflight-accent-hover: light-dark(#0853a8, #8cc1ff);
-  --difflight-on-accent: light-dark(#ffffff, #10243a);
-  --difflight-selected: light-dark(#dcebff, #1a3353);
+  /* Borders */
+  --difflight-color-border: light-dark(#dfe2e7, #33353b); /* Between two parts */
+  --difflight-color-border-strong: light-dark(#868d98, #727986); /* Checkboxes and fields */
 
-  /* Go or done, stop, and needs attention */
-  --difflight-good: light-dark(#1a7f37, #238636);
-  --difflight-good-hover: light-dark(#14662c, #1c6e2c);
-  --difflight-good-soft: light-dark(#d9f5e0, #173a22);
-  --difflight-stop: light-dark(#cf222e, #d1302d);
-  --difflight-stop-hover: light-dark(#a81b25, #b32724);
-  --difflight-stop-soft: light-dark(#ffe3e1, #4a1f1e);
-  --difflight-on-strong: #ffffff;
-  --difflight-attention: light-dark(#ffc02e, #f0b429);
-  --difflight-on-attention: #2e1f00;
+  /* Primary: where the user is, and the next step */
+  --difflight-color-primary: light-dark(#0a64c9, #6cb0ff); /* Main buttons, links, the focus */
+  --difflight-color-primary-hover: light-dark(#0853a8, #8cc1ff); /* Under the mouse */
+  --difflight-color-on-primary: light-dark(#ffffff, #10243a); /* Text on primary */
 
-  --difflight-added: light-dark(#0b7a43, #5fd38f);
-  --difflight-removed: light-dark(#b3261e, #ff9d8f);
+  /* Success: approve, passed, reviewed */
+  --difflight-color-success: light-dark(#1a7f37, #238636); /* Approve, the progress */
+  --difflight-color-success-hover: light-dark(#14662c, #1c6e2c); /* Under the mouse */
+  --difflight-color-success-soft: light-dark(#d9f5e0, #173a22); /* Behind what is done */
+  --difflight-color-success-text: light-dark(#0b7a43, #5fd38f); /* Text of what is done */
 
-  --difflight-code-comment: light-dark(#66707b, #8b929c);
-  --difflight-code-keyword: light-dark(#a626a4, #d19ae8);
-  --difflight-code-string: light-dark(#50701c, #a5cc7f);
-  --difflight-code-value: light-dark(#a34a00, #e5a96b);
-  --difflight-code-name: light-dark(#0a5fbf, #7ab8ff);
+  /* Danger: request changes, failed, delete, errors */
+  --difflight-color-danger: light-dark(#cf222e, #d1302d); /* Request changes, failed */
+  --difflight-color-danger-hover: light-dark(#a81b25, #b32724); /* Under the mouse */
+  --difflight-color-danger-soft: light-dark(#ffe3e1, #4a1f1e); /* Behind a refusal */
+  --difflight-color-danger-text: light-dark(#b3261e, #ff9d8f); /* Errors */
+  --difflight-color-on-status: #ffffff; /* Text on success and on danger */
+
+  /* Warning: a click to confirm, a notice */
+  --difflight-color-warning: light-dark(#ffc02e, #f0b429); /* Confirm, waiting, notices */
+  --difflight-color-on-warning: #2e1f00; /* Text on warning */
+
+  /* Comments. The colour of a resolved one is chosen by the user */
+  --difflight-color-comment-open: light-dark(#ffc02e, #f0b429); /* A thread to resolve */
+
+  /* What happened to a file: its name and its letter */
+  --difflight-color-file-added: light-dark(#0b7a43, #5fd38f); /* A, a new file */
+  --difflight-color-file-deleted: light-dark(#b3261e, #ff9d8f); /* D, a deleted file */
+  --difflight-color-file-modified: light-dark(#0a64c9, #6cb0ff); /* M, a modified file */
+  --difflight-color-file-renamed: light-dark(#7a3fc4, #c4a1ff); /* R, a renamed file */
+
+  /* The sections of a project, which chooses one of these names in its .difflight file */
+  --difflight-color-section-blue: light-dark(#0a64c9, #6cb0ff); /* color=blue */
+  --difflight-color-section-green: light-dark(#0b7a43, #5fd38f); /* color=green */
+  --difflight-color-section-orange: light-dark(#a34a00, #f0a35e); /* color=orange */
+  --difflight-color-section-pink: light-dark(#b52a76, #ff9acb); /* color=pink */
+  --difflight-color-section-purple: light-dark(#7a3fc4, #c4a1ff); /* color=purple */
+  --difflight-color-section-red: light-dark(#b3261e, #ff9d8f); /* color=red */
+  --difflight-color-section-teal: light-dark(#0b7285, #5ccbdc); /* color=teal */
+
+  /* The numbers and signs of the lines, not their background: the user chooses that one */
+  --difflight-color-lines-added: light-dark(#0b7a43, #5fd38f); /* +12 */
+  --difflight-color-lines-removed: light-dark(#b3261e, #ff9d8f); /* −3 */
+
+  /* The words of the code */
+  --difflight-color-code-comment: light-dark(#66707b, #8b929c); /* // a comment */
+  --difflight-color-code-keyword: light-dark(#a626a4, #d19ae8); /* const, return */
+  --difflight-color-code-string: light-dark(#50701c, #a5cc7f); /* 'some text' */
+  --difflight-color-code-value: light-dark(#a34a00, #e5a96b); /* 42, properties */
+  --difflight-color-code-name: light-dark(#0a5fbf, #7ab8ff); /* Functions and classes */
+
+  /* Shadows */
+  --difflight-color-shadow-near: light-dark(rgb(31 35 40 / 10%), rgb(0 0 0 / 40%)); /* Card edge */
+  --difflight-color-shadow-far: light-dark(rgb(31 35 40 / 22%), rgb(0 0 0 / 60%)); /* Card */
+  --difflight-color-shadow-panel: rgb(0 0 0 / 20%); /* Beside the list of requests */
 
   --difflight-font: 'Segoe UI Variable Text', system-ui, sans-serif;
   --difflight-code-font: 'Cascadia Code', ui-monospace, Consolas, monospace;
@@ -48,6 +91,5 @@
 
   --difflight-popup-corner: 8px;
   --difflight-popup-shadow:
-    0 1px 2px light-dark(rgb(31 35 40 / 10%), rgb(0 0 0 / 40%)),
-    0 8px 24px -6px light-dark(rgb(31 35 40 / 22%), rgb(0 0 0 / 60%));
+    0 1px 2px var(--difflight-color-shadow-near), 0 8px 24px -6px var(--difflight-color-shadow-far);
 }

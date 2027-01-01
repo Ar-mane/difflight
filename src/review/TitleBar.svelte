@@ -39,7 +39,7 @@
       onclick={review.picker.toggle}
     >
       <b>{change?.reference}</b>
-      <strong>{title}</strong>
+      <strong {title}>{title}</strong>
       <Icon name="chevron" />
     </button>
     {#if change?.branches}

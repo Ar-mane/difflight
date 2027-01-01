@@ -204,6 +204,11 @@ export function createGithubSource(address: ChangeAddress): ChangeSource {
     listRequests: () => listRequests(address),
     readStatuses: () => readGithubStatuses(address),
     readFile: async (change, version) => readFileText(await findFile(change, version)),
+    // By its name: the commit that GitHub gives for the target branch can be an old one
+    readTargetFile({ branches, baseSha = '' }, path) {
+      const branch = encodeURIComponent(branches?.target.name ?? baseSha);
+      return readFileText(`repos/${project}/contents/${encodePath(path)}?ref=${branch}`);
+    },
     async findAddress(change, { path, side }) {
       const sha = await findSha(change, side);
       return `${origin}/${project}/raw/${sha}/${encodePath(path)}`;

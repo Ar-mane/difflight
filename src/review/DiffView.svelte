@@ -4,9 +4,11 @@
   import DiffHunk from './DiffHunk.svelte';
   import FileComposer from './FileComposer.svelte';
   import FilePreview from './FilePreview.svelte';
+  import FileTitle from './FileTitle.svelte';
   import HiddenLines from './HiddenLines.svelte';
   import { filePlaceOf, linePlaceOf } from './line-range';
   import Icon from './Icon.svelte';
+  import LineCounts from './LineCounts.svelte';
   import LostDraft from './LostDraft.svelte';
   import { findPreviewKind } from './preview-kind';
   import type { OpenFile, Review } from './review.svelte';
@@ -29,7 +31,8 @@
     {
       added: 'New file',
       deleted: 'Deleted file',
-      renamed: `Renamed from ${file.oldPath}`,
+      // Its title shows both names
+      renamed: '',
       modified: '',
     }[file.status],
   );
@@ -47,13 +50,12 @@
 <div class="file">
   <header class="file-header">
     <TreeIcon kind="file" name={file.name} />
-    <h2 title={file.path}><span>{file.folder}</span>{file.name}</h2>
+    <FileTitle {file} />
     <CopyButton text={file.path} label="Copy the path" />
     {#if fact}
       <span class={`fact is-${file.status}`}>{fact}</span>
     {/if}
-    <span class="added">+{file.added}</span>
-    <span class="removed">−{file.removed}</span>
+    <LineCounts {file} />
     {#if preview?.hasCode}
       <div class="group" role="group" aria-label="What to show">
         <button aria-pressed={!isPreview} onclick={() => (review.isPreviewing = false)}>

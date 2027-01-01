@@ -104,11 +104,21 @@ test('says which files are new, deleted or renamed', async () => {
     row.querySelector('.status')?.getAttribute('aria-label'),
   ]);
   expect(statuses).toEqual([
-    ['changed.js', undefined],
+    ['changed.js', 'Modified file'],
     ['new.js', 'New file'],
     ['old.js', 'Deleted file'],
     ['moved.js', 'Renamed file'],
   ]);
+});
+
+test('shows what changed in the name of a renamed file', async () => {
+  const { findAll, readText } = await openGitlab({
+    'GET ': {
+      body: [gitlabFile('src/new-cart.js', { old_path: 'src/old-cart.js', renamed_file: true })],
+    },
+  });
+  expect(readText('.file-header h2')).toMatch(/src\/\s*old-cart\.js\s*→\s*new-cart\.js/);
+  expect(findAll('.file-header mark').map((mark) => mark.textContent)).toEqual(['old', 'new']);
 });
 
 test('explains a file without text', async () => {

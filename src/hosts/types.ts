@@ -167,6 +167,8 @@ export interface ChangeSource {
   readStatuses: () => Promise<Map<string, RequestStatus>>;
   /** The text of a whole file. */
   readFile: (change: Change, version: FileVersion) => Promise<string>;
+  /** The text of a file of the project, where the change wants to go. */
+  readTargetFile: (change: Change, path: string) => Promise<string>;
   /** The page address of a whole file. */
   findAddress: (change: Change, version: FileVersion) => Promise<string>;
   /** The HTML that the site makes of a Markdown file. */

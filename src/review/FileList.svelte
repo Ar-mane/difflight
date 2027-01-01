@@ -3,8 +3,8 @@
   import FileTree from './FileTree.svelte';
   import Icon from './Icon.svelte';
   import { plural } from './plural';
-  import type { ReviewFile } from './review-tree';
-  import type { FileView, Review } from './review.svelte';
+  import type { FileView, ReviewFile } from './review-tree';
+  import type { Review } from './review.svelte';
 
   let { review }: { review: Review } = $props();
 
@@ -15,10 +15,14 @@
   ];
 
   const FILE_VIEWS: { view: FileView; label: string }[] = [
+    { view: 'sections', label: 'Sections of the project' },
     { view: 'tree', label: 'Folders' },
     { view: 'list', label: 'Files only' },
   ];
 
+  const fileViews = $derived(
+    FILE_VIEWS.filter(({ view }) => view !== 'sections' || review.sections.length > 0),
+  );
   const tree = $derived(review.findTree());
   const reviewedCount = $derived(review.files.filter((file) => file.isReviewed).length);
 
@@ -53,7 +57,7 @@
       bind:value={review.filter}
     />
     <div class="group" role="group" aria-label="Show the files as">
-      {#each FILE_VIEWS as { view, label } (view)}
+      {#each fileViews as { view, label } (view)}
         <button
           title={label}
           aria-label={label}

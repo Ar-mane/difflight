@@ -15,6 +15,7 @@ Difflight is a Chrome extension written in TypeScript. [WXT](https://wxt.dev) bu
     pnpm build        # writes .output/chrome-mv3
     pnpm try          # opens the build on two real pull requests
     pnpm format       # fixes the layout
+    pnpm colors       # a page with every colour, in light and in dark
     pnpm zip          # the file for the Chrome Web Store
 
 ## Releases
@@ -86,14 +87,16 @@ TypeScript checks the types, ESLint the rules marked with ✓, and Prettier hand
 
 Difflight looks like a code editor: small, flat and dense, so that the code stands out.
 
-- **Colours and sizes come from `src/design.css`.** To change the look, change that file. A test refuses any other colour.
+- **Colours and sizes come from `src/design.css`.** To change the look, change that file. A test refuses any other colour, and any name that does not exist or is not used.
+- **A colour is named after its role**, never after how it looks: `primary`, `danger-text`, `file-added`. Two roles can have the same value today, and still change apart. A theme is another value for each `--difflight-color-…`.
+- **The colours that the user chooses are apart**: the changed lines and words, and the resolved threads. They are in `lib/settings.ts`, and a theme never touches them.
 - **Each colour has one meaning**, so that every state is easy to spot:
   - blue: where the user is, and the next step;
   - green: approve, resolve, reviewed;
   - red: request changes, and errors;
   - amber: open threads, and a click to confirm.
 - **Strong fills are for actions**. A decision already made gets a soft fill of the same colour.
-- In the diff, and next to file names, green and red mean added and removed.
+- In the diff, and next to file names, green and red mean added and removed. The letter of a file has its own colour: A green, D red, M blue, R purple.
 - **Three text sizes**: `small` for details, `text` for the interface, `reading` for comments.
 - **Two heights**: `control` for buttons, fields and rows, `bar` for title bars.
 - **Lines, not shadows**, except for comments: they are small pop-ups, so that nobody takes them for code.

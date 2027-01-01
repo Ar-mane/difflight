@@ -39,6 +39,7 @@ What was done, in order, why, and where we stopped. Read "Where we are" first, a
 - **The look of a code editor**, small and flat. Comments are the exception: fully flat was tried and refused, so they are small cards.
 - **Strong colours with one meaning each**: blue for the current file and the next step, green for go or done, red for stop, amber for open threads and confirmations. One accent for everything was too quiet.
 - **The list of files is a tree with checkboxes**, reviewed files first.
+- **No focus view.** Folding the list of files, fading the lines that did not change and enlarging the code was drawn, and refused: the user finds the screen as it is much better.
 - **Everything is in English**, and the license is MIT.
 
 ## What we did
@@ -390,3 +391,50 @@ The first one was a plain list with three tabs, often at zero, and it went away 
 - To know: a hunk has no real height before it is on the screen, so going to a line scrolls twice. Only a real browser shows it.
 - Taken out until they work on both sites, each in its own pull request: pending comments, what changed since the last review, and the description with the general comments.
 - Dropped: one commit at a time, the files too large for GitLab's list, hiding the reviewed files, and tests next to the file they are about. The list keeps the real order of the folders.
+
+### 49. The same style on every row of the list
+
+- **Every file shows the same things, in the same columns**: lines added, lines removed, a letter, the open threads, then the checkbox. Before, a letter or a longer number pushed the others. The numbers of lines end at the same place on every row.
+- **The letter is always there**: M for a modified file, next to A, D and R. Before, a modified file had none, and the user took it for a mistake.
+- **A folder has its number of files right after its name**, in brackets and in a lighter grey, and only its checkbox on the right, always in sight.
+- The numbers of lines have their colours on every row, all the time: the user wants to see what changed at a glance. Grey until the mouse is over the row was tried and refused, as were a list without numbers and small squares in their place.
+- **Three groups on the right**: the lines, the letter, the threads. The two numbers are close to each other and the groups are apart: with even gaps, "−0 A" read as one thing.
+- A grey slash holds the two numbers together, as in +2/−1. It is only there when a file has both.
+- **A zero is not shown**, in the list and above the open file. What is left stays against the letter: a file that only adds has its green number where the red one would be.
+- Each letter has its colour: A green, D red, M blue, R purple. The threads are an amber speech bubble with their number beside it, as in the list of requests, in place of an amber pill.
+
+### 50. Every colour has a name
+
+- The user wants to change the colours later, and maybe to have themes. So each colour is now `--difflight-color-` and its role, in groups, in `src/design.css`. A theme is another value for each of them.
+- One name had several meanings: `added` was for added lines, new files and what is done; `removed` for removed lines, deleted files and errors; `attention` for open threads and warnings. Each meaning has its own name now, with the same value as before.
+- **The colours of the diff stay out of it**: the user chooses them, with those of the resolved threads.
+- Nothing changed on the screen: once each name is replaced by its value, the styles are the same as before, to the character.
+- The test that refuses other colours was gone since step 18, while CONTRIBUTING.md still spoke of it. It is back, and also finds names that do not exist or are not used.
+- `pnpm colors` writes a page with every colour and a few parts of the screen, in light and in dark. It is not in the extension.
+
+### 51. The title has a fixed width
+
+- The button with the title is 360 px wide for every request, and only gets narrower when the window has no room. A long title ends with "…", and the mouse shows it whole. Before, it pushed the branches out of the bar.
+
+### 52. What changed in the name of a renamed file
+
+- Above the open file, a renamed file shows its old name, an arrow and its new name, with **only the words that changed** in colour: those of the removed and added words of the diff, which the user chooses. There is no "Renamed from" badge any more: both names say it.
+- The folders that did not change are written once, in front. When there is no room, they give way first, then the old name.
+- A name is cut into words at each capital letter, `_` or `-`: in `findRoute` and `findNewRoute`, only `New` is marked.
+
+### 53. No more "Same change"
+
+- The group of step 48 is gone, and its files are back in their folders. The author did not understand it: its title only showed the first removed line, the files lost their place, and the same lines can be right in one file and wrong in another.
+- "Quick look" stays the only group at the end of the list.
+
+### 54. Sections, from a `.difflight` file
+
+- A project can split its changes by what they are about (domain, front, tests…) rather than by folder, in a `.difflight` file at its root. Drawn with the author first. It began as a `.difflightignore` file, never published: what nobody has to read is now a `folded` section, so there is one file and not two.
+- **The order of the file is the order of the review**, also for the keys and the faces on the right. **The last section that matches wins**, as in `.gitignore`, so that the tests of the domain can be with the tests.
+- Each file says its folder in grey: the lack of it is one of the reasons why "Same change" was not understood.
+- A section folds once it is reviewed. `folded` ones start folded, count as quick looks, and never hold a file with a comment.
+- It is the first view when the project has the file, until the user chooses another one. Without the file, nothing changes, and nothing is guessed from the names of the folders.
+- **The colours are names**, from the colours of the platform: they stay readable in the dark and follow a theme. The project cannot write its own.
+- **It is read on the target branch**, where it is now. Otherwise a change could hide its own files from who reviews it. The branch is asked by its name: the commit that GitHub gives for the target branch of a pull request can be an old one. Only a real pull request showed it.
+- The rules were compared with `git check-ignore` on 119,000 random cases, without a difference. One known one is left: Git reads `a**/b` in a way its own documentation does not say. Nothing is turned into a RegExp, because the file can come from a project that the user does not know.
+- On GitHub, it is one more question each time a review opens.

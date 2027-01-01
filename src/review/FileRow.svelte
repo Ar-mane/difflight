@@ -1,5 +1,7 @@
 <script lang="ts">
   import { FILE_STATUSES } from './file-status';
+  import Icon from './Icon.svelte';
+  import LineCounts from './LineCounts.svelte';
   import { plural } from './plural';
   import type { ReviewFile } from './review-tree';
   import type { Review } from './review.svelte';
@@ -9,6 +11,8 @@
   let { review, file }: { review: Review; file: ReviewFile } = $props();
 
   const isCurrent = $derived(file.path === review.currentPath);
+  // The title of the section already says it
+  const isInFoldedSection = $derived(review.fileView === 'sections' && file.section?.isFolded);
   const status = $derived(FILE_STATUSES[file.status]);
 
   function keepInView(row: Element) {
@@ -25,24 +29,26 @@
   <button class="open" title={file.path} aria-current={isCurrent} onclick={() => review.open(file)}>
     <TreeIcon kind="file" name={file.name} />
     <strong>{file.name}</strong>
-    {#if file.quickReason}
+    {#if file.quickReason && !isInFoldedSection}
       <span>{file.quickReason}</span>
-    {:else if review.fileView === 'list'}
+    {:else if review.fileView !== 'tree'}
       <span class="where">{file.folder.slice(0, -1)}</span>
     {/if}
     {#if review.hasDraft(file)}
       <span class="draft" title="A comment was not sent">✎</span>
     {/if}
-    {#if file.openThreadCount > 0}
-      <span class="threads" title={plural(file.openThreadCount, 'open thread')}>
-        {file.openThreadCount}
-      </span>
-    {/if}
-    <span class="added">+{file.added}</span>
-    <span class="removed">−{file.removed}</span>
-    {#if status.letter}
-      <span class="status" role="img" aria-label={status.label} title={status.label}>
-        {status.letter}
+    <!-- All end at the same place on every row, whatever is missing -->
+    <LineCounts {file} />
+    <span class="status" role="img" aria-label={status.label} title={status.label}>
+      {status.letter}
+    </span>
+    {#if review.discussedFiles.length > 0}
+      <span class="threads-place">
+        {#if file.openThreadCount > 0}
+          <span class="threads" title={plural(file.openThreadCount, 'open thread')}>
+            <Icon name="comment" />{file.openThreadCount}
+          </span>
+        {/if}
       </span>
     {/if}
   </button>

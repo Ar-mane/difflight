@@ -21,7 +21,7 @@ GitLab colours the whole line and barely marks the words that changed. Difflight
 
 ## Review mode
 
-On a merge request, a pull request or a commit, click **Review with Difflight**, beside the tabs of the page. Difflight opens its own screen above the page: the diff of one file, a title bar and a tree of the files. It is the same on GitLab and on GitHub. Tick a file once you reviewed it, or a folder to tick all its files: they turn green, and stay in their place. If a file changes later, its tick goes away. A tick stays when only the line numbers moved, as after a rebase. Two buttons above the tree switch between folders and a plain list of files. Drag the edge of the tree to widen it. Click the title at the top to slide in the list of what is open in the project, the newest first: search a number, a title, a person or a branch, or keep only yours, or those of one person. Each one says if it is approved, how many threads are left to resolve, and if it has conflicts. On GitHub, this needs a token. Next to it, the branches and their commits are links. An icon copies the name of a branch. Then comes the last pipeline: passed, failed, running, pending or stopped. Click it to open it. It follows a running pipeline by itself. GitHub can run several workflows for one commit: Difflight shows the one that needs a look first, and only knows those of GitHub Actions. **Exit** on the right leaves the review. The same button on the list of merge requests or pull requests starts there. 
+On a merge request, a pull request or a commit, click **Review with Difflight**, beside the tabs of the page. Difflight opens its own screen above the page: the diff of one file, a title bar and a tree of the files. It is the same on GitLab and on GitHub. Tick a file once you reviewed it, or a folder to tick all its files: they turn green, and stay in their place. If a file changes later, its tick goes away. A tick stays when only the line numbers moved, as after a rebase. Buttons above the tree switch between folders and a plain list of files. Drag the edge of the tree to widen it. Click the title at the top to slide in the list of what is open in the project, the newest first: search a number, a title, a person or a branch, or keep only yours, or those of one person. Each one says if it is approved, how many threads are left to resolve, and if it has conflicts. On GitHub, this needs a token. Next to it, the branches and their commits are links. An icon copies the name of a branch. Then comes the last pipeline: passed, failed, running, pending or stopped. Click it to open it. It follows a running pipeline by itself. GitHub can run several workflows for one commit: Difflight shows the one that needs a look first, and only knows those of GitHub Actions. **Exit** on the right leaves the review. The same button on the list of merge requests or pull requests starts there. 
 
 **Preview** shows a file as it looks, before and after the change, side by side in **Split**:
 
@@ -33,6 +33,8 @@ On a merge request, a pull request or a commit, click **Review with Difflight**,
 On the far right, a line of faces shows every thread, file by file, from top to bottom. A face with a yellow ring still waits for an answer, and a green one is resolved. Click one to go to its comment, in any file. When the code of a comment is gone, the comment stays at the top of the file, with the code as it was.
 
 The files that rarely need a careful read wait at the end, in **Quick look**, where one click ticks them all: lock files, snapshots, generated or third-party code, files that only moved, and whitespace changes. You can add your own files in the **Options** tab, one per line or with commas between them, such as `*.Designer.cs` or `docs/*`. A file with a comment, or where indentation matters, such as Python or YAML, stays with the others.
+
+A project can also split its changes into **sections**, such as domain, front and tests: see [the `.difflight` file](#the-difflight-file).
 
 ![Review mode: the list of files on the left, and on the right the diff of one file, with a comment that suggests a change](store/images/review.png)
 
@@ -49,14 +51,65 @@ The files that rarely need a careful read wait at the end, in **Quick look**, wh
 | Apply a suggestion | Merge requests | No, GitHub keeps it for its own page |
 | Approve, request changes | Merge requests | Not yet |
 
-For a large change:
-
-- **Same change** groups the files where exactly the same lines were added and removed, three files or more. Indentation only counts where it matters, such as Python or YAML. Read one, then tick them all.
-- The field above the list also searches the added and removed lines. Files that cannot be shown are not searched.
+The field above the list also searches the added and removed lines. Files that cannot be shown are not searched.
 
 To comment, hover a line and click the `+` next to its number. Drag from that `+` to another line to comment on several lines. To comment on the whole file, use **Comment**, next to its name. **Preview** shows it as the site will. `Ctrl` + `Enter` sends it. Until then, the text is kept in your browser, even if you leave or reload the page. Type `@` to choose someone to mention. Hover a comment to react with an emoji. You can edit and delete your own comments, and **Apply** a suggestion, which adds a commit. A comment is sent at once: there are no pending reviews yet. **Request changes** and **Approve** ask for a second click, because GitLab tells the others at once. When you can comment, new commits and comments are looked for every minute, and when you come back to the page. If new commits arrived since you opened the review, GitLab refuses the approval.
 
 On GitHub, public repositories work without an account, for a few pull requests per hour. To comment, to open private repositories, and to see which threads are resolved, add an access token.
+
+### The `.difflight` file
+
+By default, the review follows the folders. With a `.difflight` file at the root of the project, it follows **sections** that you choose, in the order of the file, so that everyone reads what matters first:
+
+```
+# What matters most
+[Domain] icon=target color=purple focus
+src/domain/**
+
+[Back] icon=server color=orange
+src/api/**
+src/infrastructure/**
+
+[Front] icon=browser color=pink
+web/**
+
+[Tests] icon=flask color=green
+*.test.ts
+e2e/**
+
+# What nobody has to read
+[Ignored] icon=hidden folded
+*.snap
+*.pdf
+/assets/
+```
+
+Each section starts with its name between brackets, then its options on the same line, in any order:
+
+| Option | What it does |
+| --- | --- |
+| `icon=` | `book`, `box`, `browser`, `card`, `code`, `database`, `flask`, `folder`, `globe`, `heart`, `hidden`, `lock`, `route`, `search`, `server`, `sliders` or `target`. Without it, a folder |
+| `color=` | `blue`, `green`, `orange`, `pink`, `purple`, `red` or `teal`. Without it, grey |
+| `focus` | Colours the background of the title, for what matters most |
+| `folded` | For the files to ignore: see below |
+
+**Which files.** Under the name, write one rule per line, as in [`.gitignore`](https://git-scm.com/docs/gitignore#_pattern_format):
+
+| Rule | Files |
+| --- | --- |
+| `*.pdf` | Every PDF, in any folder |
+| `/assets/` | The `assets` folder at the root, with all it contains |
+| `src/domain/**` | Everything in `src/domain` |
+| `!*.sql` | Leaves these files out of the section |
+
+- **When several sections want a file, the last one wins.** Above, `src/domain/price.test.ts` is in **Tests**, not in **Domain**. So put a wide rule, such as `src/**`, before the more precise ones.
+- What no section wants is in **Everything else**, so no file is ever lost.
+
+**Files to ignore.** What counts is the word `folded`, not the name of the section, and you can have several of them. Their files wait at the end, in a closed section, and do not count in what is left to read. One click still opens them. A file with a comment is never there: it goes to **Everything else**.
+
+**On the screen.** A section folds once all its files are reviewed. The buttons above the list switch between the sections, the folders and a plain list. In the last two, the files to ignore are in **Quick look**.
+
+**Where to put it.** Difflight reads the file on the target branch, often `main`, and not in the change itself: nobody can hide files from who reviews them. So it works once it is merged, for every open merge request and pull request to that branch. Without the file, nothing changes.
 
 ### The GitHub access token
 

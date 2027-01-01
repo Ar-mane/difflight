@@ -1,5 +1,5 @@
 import type { ChangedFile, Thread } from '../hosts/types';
-import { SAME_CHANGE_PATH, type SameChange } from './same-change';
+import type { Section } from './sections';
 
 /** A file, with what the user needs to know to review it. */
 export interface ReviewFile extends ChangedFile {
@@ -7,7 +7,7 @@ export interface ReviewFile extends ChangedFile {
   threads: Thread[];
   openThreadCount: number;
   quickReason: string | null;
-  sameChange: SameChange | null;
+  section: Section | null;
   isReviewed: boolean;
 }
 
@@ -17,12 +17,15 @@ export interface Folder {
   children: TreeNode[];
   /** Every file inside, in the order of the tree. */
   files: ReviewFile[];
+  section?: Section;
 }
 
+export type FileView = 'tree' | 'list' | 'sections';
 export type TreeNode = Folder | ReviewFile;
 
-// Not a possible path, so that it never meets a real folder
+// Not possible paths, so that they never meet a real folder
 export const QUICK_LOOK_PATH = '//quick-look/';
+export const OTHER_FILES_PATH = '//other-files/';
 
 export const isFolder = (node: TreeNode): node is Folder => 'children' in node;
 const filesOf = (node: TreeNode) => (isFolder(node) ? node.files : [node]);
@@ -57,36 +60,50 @@ function buildChildren(files: ReviewFile[], parentPath: string): TreeNode[] {
   });
 }
 
-function buildSameChanges(files: ReviewFile[]): Folder[] {
-  const groups = Map.groupBy(files, ({ sameChange }) => sameChange?.path ?? '');
-  const folders = [...groups].map(([path, group]) =>
-    createFolder(path, group[0]?.sameChange?.name ?? '', group),
-  );
-  return folders.length > 0 ? [createFolder(SAME_CHANGE_PATH, 'Same change', folders)] : [];
-}
-
-/** Groups the files by folder. Those that take less time come last: the same change in many files,
-    then the quick looks, in a flat group because their folders say little. */
+/** Groups the files by folder. The quick looks come last, in a flat group: their folders say little. */
 export function buildReviewTree(files: ReviewFile[]): Folder {
-  const others = files.filter(({ quickReason, sameChange }) => !quickReason && !sameChange);
-  const tree = createFolder('', '', buildChildren(others, ''));
+  const filesToRead = files.filter(({ quickReason }) => !quickReason);
+  const tree = createFolder('', '', buildChildren(filesToRead, ''));
   const quickFiles = files.filter(({ quickReason }) => quickReason);
-  const groups = [
-    ...buildSameChanges(files.filter(({ quickReason, sameChange }) => !quickReason && sameChange)),
-    ...(quickFiles.length > 0 ? [createFolder(QUICK_LOOK_PATH, 'Quick look', quickFiles)] : []),
-  ];
-  return {
-    ...tree,
-    children: [...tree.children, ...groups],
-    files: [...tree.files, ...groups.flatMap((group) => group.files)],
-  };
+  return quickFiles.length === 0
+    ? tree
+    : {
+        ...tree,
+        children: [...tree.children, createFolder(QUICK_LOOK_PATH, 'Quick look', quickFiles)],
+        files: [...tree.files, ...quickFiles],
+      };
 }
 
 /** The same files in the same order, without their folders. */
 export const flattenTree = (tree: Folder): Folder => ({
   ...tree,
   children: [
-    ...tree.files.filter(({ quickReason, sameChange }) => !quickReason && !sameChange),
-    ...tree.children.filter(({ path }) => [SAME_CHANGE_PATH, QUICK_LOOK_PATH].includes(path)),
+    ...tree.files.filter(({ quickReason }) => !quickReason),
+    ...tree.children.filter(({ path }) => path === QUICK_LOOK_PATH),
   ],
 });
+
+/** The group of a file outside the folders, if it is in one. */
+export function findGroupPath({ quickReason, section }: ReviewFile, view: FileView): string | null {
+  const groupPath = quickReason ? QUICK_LOOK_PATH : null;
+  return view === 'sections' ? (section?.path ?? groupPath ?? OTHER_FILES_PATH) : groupPath;
+}
+
+/** Groups the files by section, in the order of the project. The files of no section come before
+    those that nobody has to read. */
+export function buildSectionTree(files: ReviewFile[], sections: Section[]): Folder {
+  const groups = Map.groupBy(files, (file) => findGroupPath(file, 'sections'));
+  const nodes: (Pick<Folder, 'path' | 'name'> & { section?: Section })[] = [
+    ...sections.filter(({ isFolded }) => !isFolded).map(toNode),
+    { path: OTHER_FILES_PATH, name: 'Everything else' },
+    ...sections.filter(({ isFolded }) => isFolded).map(toNode),
+    { path: QUICK_LOOK_PATH, name: 'Quick look' },
+  ];
+  const folders = nodes.flatMap(({ path, name, section }) => {
+    const groupFiles = groups.get(path);
+    return groupFiles ? [{ ...createFolder(path, name, groupFiles), section }] : [];
+  });
+  return createFolder('', '', folders);
+}
+
+const toNode = (section: Section) => ({ path: section.path, name: section.name, section });
