@@ -36,6 +36,8 @@ export interface Section {
   isFocused: boolean;
   /** What nobody has to read. */
   isFolded: boolean;
+  /** Without folders, even when the others have them. */
+  isList: boolean;
   includes: (path: string) => boolean;
 }
 
@@ -56,6 +58,7 @@ function readTitle(line: string) {
     color: findChoice('color', COLORS) ?? null,
     isFocused: words.includes('focus'),
     isFolded: words.includes('folded'),
+    isList: words.includes('list'),
   };
 }
 

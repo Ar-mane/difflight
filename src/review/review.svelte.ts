@@ -24,14 +24,13 @@ import { findQuickReason, isInPatterns } from './quick-look';
 import { RequestPicker } from './request-picker.svelte';
 import {
   buildReviewTree,
-  buildSectionTree,
   findGroupPath,
-  flattenTree,
   isFolder,
   QUICK_LOOK_PATH,
   type FileView,
   type Folder,
   type ReviewFile,
+  type TreeOptions,
 } from './review-tree';
 import { loadDrawSchema } from './load-schema';
 import { readReviewedKeys, reviewKeyOf, saveReviewed } from './reviewed-files';
@@ -44,8 +43,10 @@ const LAYOUT_STORAGE_KEY = 'difflight-layout';
 const isLayout = (value: unknown): value is Layout => value === 'split' || value === 'unified';
 
 const FILE_VIEW_STORAGE_KEY = 'difflight-file-view';
-const isFileView = (value: unknown): value is FileView =>
-  value === 'tree' || value === 'list' || value === 'sections';
+const isFileView = (value: unknown): value is FileView => value === 'tree' || value === 'list';
+
+const SECTIONS_STORAGE_KEY = 'difflight-sections';
+const isBoolean = (value: unknown): value is boolean => typeof value === 'boolean';
 
 const FOUND_PLACE = 'found';
 const DRAWING_DELAY_MS = 50;
@@ -97,11 +98,11 @@ export class Review {
   layout = $state(readStored(LAYOUT_STORAGE_KEY, isLayout) ?? 'unified');
   /** How the project splits its files. Most have nothing to say about it. */
   sections = $state.raw<Section[]>([]);
-  #chosenView = $state(readStored(FILE_VIEW_STORAGE_KEY, isFileView));
-  readonly fileView: FileView = $derived.by(() => {
-    const hasSections = this.sections.length > 0;
-    const view = this.#chosenView ?? 'sections';
-    return view === 'sections' && !hasSections ? 'tree' : view;
+  isSplit = $state(readStored(SECTIONS_STORAGE_KEY, isBoolean) ?? true);
+  fileView = $state(readStored(FILE_VIEW_STORAGE_KEY, isFileView) ?? 'tree');
+  readonly treeOptions: TreeOptions = $derived({
+    view: this.fileView,
+    sections: this.isSplit ? this.sections : [],
   });
   isLoading = $state(false);
   filter = $state('');
@@ -163,7 +164,7 @@ export class Review {
     })),
   );
   /** From top to bottom, as in the tree. */
-  readonly #orderedFiles = $derived(this.#buildTree(this.files).files);
+  readonly #orderedFiles = $derived(buildReviewTree(this.files, this.treeOptions).files);
   readonly discussedFiles = $derived(
     this.#orderedFiles.filter(({ threads }) => threads.length > 0),
   );
@@ -239,24 +240,16 @@ export class Review {
   findTree(): Folder {
     const filter = this.filter.trim().toLowerCase();
     const files = this.files.filter(({ path }) => path.toLowerCase().includes(filter));
-    return this.#buildTree(files);
-  }
-
-  #buildTree(files: ReviewFile[]): Folder {
-    if (this.fileView === 'sections') {
-      return buildSectionTree(files, this.sections);
-    }
-    const tree = buildReviewTree(files);
-    return this.fileView === 'list' ? flattenTree(tree) : tree;
+    return buildReviewTree(files, this.treeOptions);
   }
 
   // What is finished makes room for the rest
   #foldSections(files: ReviewFile[]) {
-    if (this.fileView !== 'sections') {
+    if (this.treeOptions.sections.length === 0) {
       return;
     }
-    const paths = files.map((file) => findGroupPath(file, 'sections'));
-    this.#buildTree(this.files)
+    const paths = files.map((file) => findGroupPath(file, this.treeOptions));
+    buildReviewTree(this.files, this.treeOptions)
       .children.filter(isFolder)
       .filter(({ path }) => paths.includes(path) && path !== QUICK_LOOK_PATH)
       .forEach((folder) => {
@@ -282,9 +275,9 @@ export class Review {
     this.currentPath = path;
     this.currentThreadId = '';
     this.foundLine = null;
-    const groupPath = findGroupPath(file, this.fileView);
+    const placeInTree = `${findGroupPath(file, this.treeOptions)}${path}`;
     const hidingFolders = [...this.foldedFolders].filter((folder) =>
-      groupPath ? folder === groupPath : path.startsWith(folder),
+      placeInTree.startsWith(folder),
     );
     hidingFolders.forEach((folder) => this.foldedFolders.delete(folder));
   }
@@ -348,7 +341,12 @@ export class Review {
 
   setFileView(fileView: FileView) {
     writeStored(FILE_VIEW_STORAGE_KEY, fileView);
-    this.#chosenView = fileView;
+    this.fileView = fileView;
+  }
+
+  toggleSections() {
+    this.isSplit = !this.isSplit;
+    writeStored(SECTIONS_STORAGE_KEY, this.isSplit);
     this.#foldSections(this.files);
   }
 

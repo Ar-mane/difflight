@@ -77,7 +77,13 @@ const openGitlab = (options: object = {}) =>
 
 test('splits the files as the target branch of GitLab says, and starts with the first ones', async () => {
   const review = await openGitlab();
-  expect(review.readTexts('.folder strong')).toEqual(['New', 'Everything else', 'Locks']);
+  expect(review.readTexts('.folder strong')).toEqual([
+    'New',
+    'src',
+    'Everything else',
+    'src',
+    'Locks',
+  ]);
   expect(review.readTexts('.open strong')).toEqual(['new.js', 'cart.js']);
   expect(review.readText('.file-header h2')).toBe('src/new.js');
   expect(review.has('.section.is-purple.is-focused')).toBe(true);
@@ -94,12 +100,39 @@ test('folds a section once it is reviewed, and goes to the next one', async () =
   expect(review.readTexts('.open strong')).toEqual(['new.js', 'cart.js']);
 });
 
-test('keeps the folders one click away, where the folded files wait at the end', async () => {
+test('shows the folders alone without the sections, and the folded files wait at the end', async () => {
   const review = await openGitlab();
-  await review.click('.find button', 'Folders');
+  await review.click('.find button', 'Sections');
   expect(review.readTexts('.folder strong')).toEqual(['src', 'Quick look']);
   await review.click('.fold', 'Quick look');
   expect(review.readTexts('.open span')).toContain('Locks');
+});
+
+test('shows the sections with folders or as plain lists, as the user likes', async () => {
+  const review = await openGitlab();
+  expect(review.has('.where')).toBe(false);
+  await review.click('.find button', 'Files only');
+  expect(review.readTexts('.folder strong')).toEqual(['New', 'Everything else', 'Locks']);
+  expect(review.readTexts('.where')).toEqual(['src', 'src']);
+  await review.click('.find button', 'Sections');
+  expect(review.readTexts('.folder strong')).toEqual(['Quick look']);
+});
+
+test('folds a folder in one section and not in the others', async () => {
+  const review = await openGitlab();
+  await review.click('.fold', 'src');
+  expect(review.readTexts('.open strong')).toEqual(['cart.js']);
+  await review.press('n');
+  await review.press('b');
+  expect(review.readTexts('.open strong')).toEqual(['new.js', 'cart.js']);
+});
+
+test('lets the project show a section without its folders', async () => {
+  const review = await openGitlab({
+    'files/.difflight/raw': { body: '[New] list\nnew.js\n[Rest]\ncart.js' },
+  });
+  expect(review.readTexts('.folder strong')).toEqual(['New', 'Rest', 'src', 'Quick look']);
+  expect(review.readTexts('.where')).toEqual(['src']);
 });
 
 test('does not fold a file that someone commented', async () => {
@@ -107,7 +140,7 @@ test('does not fold a file that someone commented', async () => {
     threads: [gitlabThread({})],
     'files/.difflight/raw': { body: '[Nothing] folded\n*' },
   });
-  expect(review.readTexts('.folder strong')).toEqual(['Everything else', 'Nothing']);
+  expect(review.readTexts('.folder strong')).toEqual(['Everything else', 'src', 'Nothing']);
   expect(review.readTexts('.open strong')).toEqual(['cart.js']);
 });
 
@@ -126,5 +159,5 @@ test('reads the target branch of GitHub too', async () => {
       },
     }),
   );
-  expect(review.readTexts('.folder strong')).toEqual(['Huge', 'Everything else']);
+  expect(review.readTexts('.folder strong')).toEqual(['Huge', 'Everything else', 'src']);
 });

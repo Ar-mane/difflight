@@ -12,15 +12,18 @@ export interface ReviewFile extends ChangedFile {
 }
 
 export interface Folder {
+  /** Its own on the screen: the same folder can be in several sections. */
   path: string;
   name: string;
+  /** In full, for who wants to know more. */
+  title: string;
   children: TreeNode[];
   /** Every file inside, in the order of the tree. */
   files: ReviewFile[];
   section?: Section;
 }
 
-export type FileView = 'tree' | 'list' | 'sections';
+export type FileView = 'tree' | 'list';
 export type TreeNode = Folder | ReviewFile;
 
 // Not possible paths, so that they never meet a real folder
@@ -30,9 +33,8 @@ export const OTHER_FILES_PATH = '//other-files/';
 export const isFolder = (node: TreeNode): node is Folder => 'children' in node;
 const filesOf = (node: TreeNode) => (isFolder(node) ? node.files : [node]);
 
-const createFolder = (path: string, name: string, children: TreeNode[]): Folder => ({
-  path,
-  name,
+const createFolder = (names: Pick<Folder, 'path' | 'name' | 'title'>, children: TreeNode[]) => ({
+  ...names,
   children,
   files: children.flatMap(filesOf),
 });
@@ -45,7 +47,8 @@ function joinOnlyFolder(folder: Folder): Folder {
     : folder;
 }
 
-function buildChildren(files: ReviewFile[], parentPath: string): TreeNode[] {
+/** Puts the files of a group in their folders. */
+function buildFolders(files: ReviewFile[], groupPath: string, parentPath = ''): TreeNode[] {
   const nextFolder = ({ folder }: ReviewFile) =>
     folder.slice(parentPath.length, folder.indexOf('/', parentPath.length));
   const groups = Map.groupBy(files, (file) =>
@@ -55,55 +58,65 @@ function buildChildren(files: ReviewFile[], parentPath: string): TreeNode[] {
     if (typeof group !== 'string') {
       return group;
     }
-    const path = `${parentPath}${group}/`;
-    return joinOnlyFolder(createFolder(path, group, buildChildren(groupFiles, path)));
+    const title = `${parentPath}${group}/`;
+    const names = { path: `${groupPath}${title}`, name: group, title };
+    return joinOnlyFolder(createFolder(names, buildFolders(groupFiles, groupPath, title)));
   });
 }
 
-/** Groups the files by folder. The quick looks come last, in a flat group: their folders say little. */
-export function buildReviewTree(files: ReviewFile[]): Folder {
-  const filesToRead = files.filter(({ quickReason }) => !quickReason);
-  const tree = createFolder('', '', buildChildren(filesToRead, ''));
-  const quickFiles = files.filter(({ quickReason }) => quickReason);
-  return quickFiles.length === 0
-    ? tree
-    : {
-        ...tree,
-        children: [...tree.children, createFolder(QUICK_LOOK_PATH, 'Quick look', quickFiles)],
-        files: [...tree.files, ...quickFiles],
-      };
+/** How the user looks at the files: in their folders or not, and with the sections or without. */
+export interface TreeOptions {
+  view: FileView;
+  /** None when the project has none, or when the user does not want them. */
+  sections: Section[];
 }
 
-/** The same files in the same order, without their folders. */
-export const flattenTree = (tree: Folder): Folder => ({
-  ...tree,
-  children: [
-    ...tree.files.filter(({ quickReason }) => !quickReason),
-    ...tree.children.filter(({ path }) => path === QUICK_LOOK_PATH),
-  ],
-});
-
-/** The group of a file outside the folders, if it is in one. */
-export function findGroupPath({ quickReason, section }: ReviewFile, view: FileView): string | null {
-  const groupPath = quickReason ? QUICK_LOOK_PATH : null;
-  return view === 'sections' ? (section?.path ?? groupPath ?? OTHER_FILES_PATH) : groupPath;
+/** The group of a file above its folders, or nothing. */
+export function findGroupPath({ quickReason, section }: ReviewFile, { sections }: TreeOptions) {
+  if (sections.length > 0 && section) {
+    return section.path;
+  }
+  if (quickReason) {
+    return QUICK_LOOK_PATH;
+  }
+  return sections.length > 0 ? OTHER_FILES_PATH : '';
 }
 
-/** Groups the files by section, in the order of the project. The files of no section come before
-    those that nobody has to read. */
-export function buildSectionTree(files: ReviewFile[], sections: Section[]): Folder {
-  const groups = Map.groupBy(files, (file) => findGroupPath(file, 'sections'));
-  const nodes: (Pick<Folder, 'path' | 'name'> & { section?: Section })[] = [
-    ...sections.filter(({ isFolded }) => !isFolded).map(toNode),
+/** The folders say little about what nobody has to read. */
+const isFlat = (view: FileView, section?: Section | null) =>
+  view === 'list' || section?.isList || section?.isFolded || false;
+
+/** Whether the row of a file must say its folder, because nothing above does. */
+export const isOutOfFolders = ({ section }: ReviewFile, { view, sections }: TreeOptions) =>
+  isFlat(view, sections.length > 0 ? section : null);
+
+const nodeOf = (section: Section) => ({ path: section.path, name: section.name, section });
+
+/** Groups the files by section, in the order of the project, then by folder. The files of no section
+    come before those that nobody has to read, and the quick looks come last. */
+export function buildReviewTree(files: ReviewFile[], options: TreeOptions): Folder {
+  const { view, sections } = options;
+  const groups = Map.groupBy(files, (file) => findGroupPath(file, options));
+  const readFolders = (path: string, section?: Section) => {
+    const folders = buildFolders(groups.get(path) ?? [], path);
+    return isFlat(view, section) ? folders.flatMap(filesOf) : folders;
+  };
+  const nodes: { path: string; name: string; section?: Section }[] = [
+    ...sections.filter(({ isFolded }) => !isFolded).map(nodeOf),
     { path: OTHER_FILES_PATH, name: 'Everything else' },
-    ...sections.filter(({ isFolded }) => isFolded).map(toNode),
-    { path: QUICK_LOOK_PATH, name: 'Quick look' },
+    ...sections.filter(({ isFolded }) => isFolded).map(nodeOf),
   ];
-  const folders = nodes.flatMap(({ path, name, section }) => {
-    const groupFiles = groups.get(path);
-    return groupFiles ? [{ ...createFolder(path, name, groupFiles), section }] : [];
-  });
-  return createFolder('', '', folders);
+  const shownGroups = nodes
+    .filter(({ path }) => groups.has(path))
+    .map(({ section, ...node }) => ({
+      ...createFolder({ ...node, title: node.name }, readFolders(node.path, section)),
+      section,
+    }));
+  const quickLook = { path: QUICK_LOOK_PATH, name: 'Quick look', title: 'Quick look' };
+  const quickFiles = groups.get(QUICK_LOOK_PATH);
+  return createFolder({ path: '', name: '', title: '' }, [
+    ...readFolders(''),
+    ...shownGroups,
+    ...(quickFiles ? [createFolder(quickLook, quickFiles)] : []),
+  ]);
 }
-
-const toNode = (section: Section) => ({ path: section.path, name: section.name, section });

@@ -453,3 +453,9 @@ The first one was a plain list with three tabs, often at zero, and it went away 
 
 - The name is larger, and the icon is white on the colour of the section.
 - A line under the title fills as its files are reviewed: how far each section is shows without reading the numbers.
+
+### 57. Sections with folders, or with a plain list
+
+- The sections were a third view, always without folders. They are now a button of their own, which works with the folders as with the plain list: four combinations. Folders come first, as without sections.
+- The same folder can be in several sections, and folds in each one apart.
+- In `.difflight`, `list` keeps one section without folders, for those where they say little. Folded sections never have them, as "Quick look".

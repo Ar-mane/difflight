@@ -14,7 +14,7 @@
     [OTHER_FILES_PATH]: 'The files that are in no section of the project',
   };
 
-  const { path, name, files, section } = $derived(folder);
+  const { path, name, title, files, section } = $derived(folder);
   const isQuickLook = $derived(path === QUICK_LOOK_PATH);
   const isSection = $derived(section !== undefined || path === OTHER_FILES_PATH);
   const isOpen = $derived(!review.isFolded(folder));
@@ -36,7 +36,7 @@
 >
   <button
     class="fold"
-    title={HINTS[path] ?? (isSection ? name : path)}
+    title={HINTS[path] ?? title}
     aria-expanded={isOpen}
     onclick={() => review.toggleFolder(folder)}
   >
@@ -52,7 +52,7 @@
       ({reviewedCount > 0 ? `${reviewedCount}/${files.length}` : files.length})
     </span>
   </button>
-  <ReviewedCheckbox {review} {files} label={isQuickLook || isSection ? name : path} />
+  <ReviewedCheckbox {review} {files} label={title} />
 </div>
 {#if isOpen}
   <FileTree {review} nodes={folder.children} />

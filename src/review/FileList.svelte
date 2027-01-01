@@ -15,14 +15,10 @@
   ];
 
   const FILE_VIEWS: { view: FileView; label: string }[] = [
-    { view: 'sections', label: 'Sections of the project' },
     { view: 'tree', label: 'Folders' },
     { view: 'list', label: 'Files only' },
   ];
 
-  const fileViews = $derived(
-    FILE_VIEWS.filter(({ view }) => view !== 'sections' || review.sections.length > 0),
-  );
   const tree = $derived(review.findTree());
   const reviewedCount = $derived(review.files.filter((file) => file.isReviewed).length);
 
@@ -56,8 +52,20 @@
       aria-label="Find a file or changed code"
       bind:value={review.filter}
     />
+    {#if review.sections.length > 0}
+      <div class="group">
+        <button
+          title="Sections of the project"
+          aria-label="Sections of the project"
+          aria-pressed={review.isSplit}
+          onclick={() => review.toggleSections()}
+        >
+          <Icon name="sections" />
+        </button>
+      </div>
+    {/if}
     <div class="group" role="group" aria-label="Show the files as">
-      {#each fileViews as { view, label } (view)}
+      {#each FILE_VIEWS as { view, label } (view)}
         <button
           title={label}
           aria-label={label}

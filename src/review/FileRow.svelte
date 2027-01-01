@@ -3,7 +3,7 @@
   import Icon from './Icon.svelte';
   import LineCounts from './LineCounts.svelte';
   import { plural } from './plural';
-  import type { ReviewFile } from './review-tree';
+  import { isOutOfFolders, type ReviewFile } from './review-tree';
   import type { Review } from './review.svelte';
   import ReviewedCheckbox from './ReviewedCheckbox.svelte';
   import TreeIcon from './TreeIcon.svelte';
@@ -12,7 +12,9 @@
 
   const isCurrent = $derived(file.path === review.currentPath);
   // The title of the section already says it
-  const isInFoldedSection = $derived(review.fileView === 'sections' && file.section?.isFolded);
+  const isInFoldedSection = $derived(
+    review.treeOptions.sections.length > 0 && file.section?.isFolded,
+  );
   const status = $derived(FILE_STATUSES[file.status]);
 
   function keepInView(row: Element) {
@@ -31,7 +33,7 @@
     <strong>{file.name}</strong>
     {#if file.quickReason && !isInFoldedSection}
       <span>{file.quickReason}</span>
-    {:else if review.fileView !== 'tree'}
+    {:else if isOutOfFolders(file, review.treeOptions)}
       <span class="where">{file.folder.slice(0, -1)}</span>
     {/if}
     {#if review.hasDraft(file)}

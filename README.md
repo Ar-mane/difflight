@@ -73,7 +73,7 @@ src/infrastructure/**
 [Front] icon=browser color=pink
 web/**
 
-[Tests] icon=flask color=green
+[Tests] icon=flask color=green list
 *.test.ts
 e2e/**
 
@@ -92,6 +92,7 @@ Each section starts with its name between brackets, then its options on the same
 | `color=` | `blue`, `green`, `orange`, `pink`, `purple`, `red` or `teal`. Without it, grey |
 | `focus` | Colours the background of the title, for what matters most |
 | `folded` | For the files to ignore: see below |
+| `list` | Shows this section as a plain list, even when the others show their folders |
 
 **Which files.** Under the name, write one rule per line, as in [`.gitignore`](https://git-scm.com/docs/gitignore#_pattern_format):
 
@@ -107,7 +108,7 @@ Each section starts with its name between brackets, then its options on the same
 
 **Files to ignore.** What counts is the word `folded`, not the name of the section, and you can have several of them. Their files wait at the end, in a closed section, and do not count in what is left to read. One click still opens them. A file with a comment is never there: it goes to **Everything else**.
 
-**On the screen.** A section folds once all its files are reviewed. The buttons above the list switch between the sections, the folders and a plain list. In the last two, the files to ignore are in **Quick look**.
+**On the screen.** A section folds once all its files are reviewed. Inside a section, the files are in their folders. Above the list, one button turns the sections on or off, and two others choose between folders and a plain list: they work together, in any combination. Without the sections, the files to ignore are in **Quick look**.
 
 **Where to put it.** Difflight reads the file on the target branch, often `main`, and not in the change itself: nobody can hide files from who reviews them. So it works once it is merged, for every open merge request and pull request to that branch. Without the file, nothing changes.
 
