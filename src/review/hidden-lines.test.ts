@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { parsePatch } from '../hosts/parse-patch';
-import { findGap, revealLines } from './hidden-lines';
+import { findGap, hasHiddenLines, revealFile, revealLines } from './hidden-lines';
 
 // Two lines were added at the top, so the old numbers are two behind
 const PATCH = `@@ -1,3 +1,5 @@
@@ -54,4 +54,31 @@ test('stops at both ends of the file', () => {
   const untilEnd = parsePatch('@@ -7,3 +7,3 @@\n line 7\n-old\n+line 8\n line 9\n');
   expect(findGap(untilEnd, 1).size).toBe(0);
   expect(findGap(untilEnd, 0).size).toBe(6);
+});
+
+test('shows the whole file, with its changes in place', () => {
+  expect(hasHiddenLines(hunks)).toBe(true);
+  const shown = revealFile(hunks, TEXTS);
+  expect(shown).toHaveLength(1);
+  const lines = shown[0]?.lines ?? [];
+  // 60 lines, and the one that was removed
+  expect(lines).toHaveLength(61);
+  expect(lines.filter(({ newLine }) => newLine).map(({ text }) => text)).toEqual([
+    'new 1',
+    'new 2',
+    ...TEXTS.slice(2),
+  ]);
+  expect(readNumbers(lines)).toEqual([
+    [null, 1],
+    [58, 60],
+  ]);
+  expect(hasHiddenLines(shown, TEXTS.length)).toBe(false);
+});
+
+test('shows a file that only moved', () => {
+  expect(hasHiddenLines([])).toBe(true);
+  expect(readNumbers(revealFile([], TEXTS)[0]?.lines)).toEqual([
+    [1, 1],
+    [60, 60],
+  ]);
 });

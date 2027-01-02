@@ -12,37 +12,9 @@
   }
   let { picker, current, onChoose }: Props = $props();
 
-  // Dragged this far to the left, the panel closes
-  const CLOSING_DISTANCE = 100;
   let panel = $state<HTMLElement>();
   let field = $state<HTMLInputElement>();
-  let dragStart = $state<number | null>(null);
-  let dragged = $state(0);
-
-  $effect(() => {
-    if (picker.isOpen) {
-      field?.focus({ preventScroll: true });
-    }
-  });
-
-  function startDrag(event: PointerEvent) {
-    (event.currentTarget as Element).setPointerCapture(event.pointerId);
-    dragStart = event.clientX;
-  }
-
-  function drag({ clientX }: PointerEvent) {
-    if (dragStart !== null) {
-      dragged = Math.min(clientX - dragStart, 0);
-    }
-  }
-
-  function endDrag() {
-    if (dragged < -CLOSING_DISTANCE) {
-      picker.close();
-    }
-    dragStart = null;
-    dragged = 0;
-  }
+  $effect(() => field?.focus({ preventScroll: true }));
 
   function choose(event: MouseEvent, request: OpenRequest) {
     // These open another tab or window
@@ -78,34 +50,29 @@
   }
 </script>
 
-<button
-  class={['behind-panel', { 'is-open': picker.isOpen }]}
-  aria-label="Close the list"
-  tabindex="-1"
-  inert={!picker.isOpen}
-  onclick={picker.close}
+<!-- A click anywhere else closes it, and does nothing more -->
+<button class="behind-panel" aria-label="Close the list" tabindex="-1" onclick={picker.close}
 ></button>
+<!-- A menu under the title -->
 <div
-  class={['request-panel', { 'is-open': picker.isOpen, 'is-dragged': dragStart !== null }]}
-  style:--dragged="{dragged}px"
+  class="request-panel"
   role="dialog"
   aria-label="Choose what to review"
   tabindex="-1"
-  inert={!picker.isOpen}
   onkeydown={handleKey}
   bind:this={panel}
 >
-  <div class="search">
-    <input
-      type="text"
-      placeholder="Number, title or person"
-      aria-label="Search"
-      bind:value={picker.text}
-      bind:this={field}
-    />
-    <button class="close" title="Close. Shortcut: Escape" aria-label="Close" onclick={picker.close}>
-      <Icon name="cross" />
-    </button>
+  <div class="find">
+    <div class="search-field">
+      <Icon name="search" />
+      <input
+        type="text"
+        placeholder="Title, person, number"
+        aria-label="Search"
+        bind:value={picker.text}
+        bind:this={field}
+      />
+    </div>
   </div>
   <div class="filters">
     <div class="group" role="group" aria-label="Which ones">
@@ -151,12 +118,4 @@
       <p class="empty">Only the {REQUEST_LIMIT} newest are here.</p>
     {/if}
   </div>
-  <div
-    class="grip"
-    title="Drag to the left to close"
-    role="presentation"
-    onpointerdown={startDrag}
-    onpointermove={drag}
-    onlostpointercapture={endDrag}
-  ></div>
 </div>

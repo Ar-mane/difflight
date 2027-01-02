@@ -6,13 +6,14 @@
   import ReviewedCheckbox from './ReviewedCheckbox.svelte';
   import TreeIcon from './TreeIcon.svelte';
 
-  let { review, folder }: { review: Review; folder: Folder } = $props();
+  let { review, folder, depth }: { review: Review; folder: Folder; depth: number } = $props();
 
-  const HINTS: Record<string, string> = {
-    [QUICK_LOOK_PATH]:
-      'Lock files, snapshots, generated or third-party code, moved files and whitespace changes',
+  const HINTS: Record<string, string> = $derived({
+    [QUICK_LOOK_PATH]: review.projectRules.isQuickLook
+      ? 'What the project finds quick to read'
+      : 'Lock files, snapshots, generated or third-party code, moved files and whitespace changes',
     [OTHER_FILES_PATH]: 'The files that are in no section of the project',
-  };
+  });
 
   const { path, name, title, files, section } = $derived(folder);
   const isQuickLook = $derived(path === QUICK_LOOK_PATH);
@@ -43,7 +44,13 @@
     {#if isQuickLook}
       <span class="icon">⚡</span>
     {:else if isSection}
-      <span class="icon"><Icon name={section?.icon ?? 'folder'} /></span>
+      <span class={['icon', { emoji: section?.emoji }]}>
+        {#if section?.emoji}
+          {section.emoji}
+        {:else}
+          <Icon name={section?.icon ?? 'folder'} />
+        {/if}
+      </span>
     {:else}
       <TreeIcon kind="folder" {name} {isOpen} />
     {/if}
@@ -55,5 +62,5 @@
   <ReviewedCheckbox {review} {files} label={title} />
 </div>
 {#if isOpen}
-  <FileTree {review} nodes={folder.children} />
+  <FileTree {review} nodes={folder.children} depth={depth + 1} />
 {/if}

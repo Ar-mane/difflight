@@ -17,6 +17,9 @@ importers:
       highlight.js:
         specifier: 11.13.0
         version: 11.13.0
+      js-yaml:
+        specifier: 5.7.0
+        version: 5.7.0
     devDependencies:
       '@eslint/js':
         specifier: ^10.0.1
@@ -551,6 +554,9 @@ packages:
     resolution: {integrity: sha512-zbB9rCJAT1rbjiVDb2hqKFHNYLxgtk8NURxZ3IZwD3F6NtxbXZQCnnSi1Lkx+IDohdPlFp222wVALIheZJQSEg==}
     engines: {node: '>=8'}
 
+  argparse@3.0.5:
+    resolution: {integrity: sha512-U1dXhyJkpza1NJXMyVfCTWtELao3TFxb8BW060AdsHFNCOtfRxPCCB9vQTthvAJJv7WdSX1wFBc6r4/y/zeiyw==}
+
   aria-query@5.3.1:
     resolution: {integrity: sha512-Z/ZeOgVl7bcSYZ/u/rh0fOpvEpq//LZmdbkXyc7syVzjPAhfOa9ebsdTSjEBDU4vs5nC98Kfduj1uFo0qyET3g==}
     engines: {node: '>= 0.4'}
@@ -983,6 +989,10 @@ packages:
 
   js-tokens@10.0.3:
     resolution: {integrity: sha512-hnxC4JqFGFv1VxK/R5b7j+0IrrwQlaGkMk/QDe6Ft3J58/5EPrsIMuvjwoxGwtemG98IKH0XtgE1nBOxfImggA==}
+
+  js-yaml@5.7.0:
+    resolution: {integrity: sha512-CA3rknHSGShsUUTKqxYOFiED5LyEVufr5trNeTW7N3Ex+blpzZ4q7z0Ltqal0mZBoJYpWr++A89Rz6JSTPTaEg==}
+    hasBin: true
 
   jsdom@29.1.1:
     resolution: {integrity: sha512-ECi4Fi2f7BdJtUKTflYRTiaMxIB0O6zfR1fX0GXpUrf6flp8QIYn1UT20YQqdSOfk2dfkCwS8LAFoJDEppNK5Q==}
@@ -2129,6 +2139,8 @@ snapshots:
     dependencies:
       color-convert: 2.0.1
 
+  argparse@3.0.5: {}
+
   aria-query@5.3.1: {}
 
   assertion-error@2.0.1: {}
@@ -2529,6 +2541,10 @@ snapshots:
   jiti@2.7.0: {}
 
   js-tokens@10.0.3: {}
+
+  js-yaml@5.7.0:
+    dependencies:
+      argparse: 3.0.5
 
   jsdom@29.1.1:
     dependencies:

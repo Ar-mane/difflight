@@ -24,6 +24,17 @@ test('approves the version on screen, after a second click', async () => {
   expect(review.findSent('POST', '/approve')[0]?.body).toEqual({ sha: 'head' });
 });
 
+test('brings out the answer once every file is reviewed', async () => {
+  const review = await openGitlab();
+  expect(review.has('.decision.is-ready')).toBe(false);
+  await review.press('x');
+  expect(review.has('.decision.is-ready')).toBe(false);
+  await review.press('x');
+  await review.press('x');
+  expect(review.readText('.progress')).toMatch(/All reviewed/);
+  expect(review.has('.decision.is-ready')).toBe(true);
+});
+
 test('explains why changes cannot be requested', async () => {
   const review = await openGitlab({ me: 'sam' });
   const button = review.find<HTMLButtonElement>('.decision button:nth-of-type(1)');

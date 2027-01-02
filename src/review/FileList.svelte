@@ -5,6 +5,7 @@
   import { plural } from './plural';
   import type { FileView, ReviewFile } from './review-tree';
   import type { Review } from './review.svelte';
+  import { SECTION_FILE } from './sections';
 
   let { review }: { review: Review } = $props();
 
@@ -46,13 +47,16 @@
     <p class="progress"></p>
   {/if}
   <div class="find">
-    <input
-      type="text"
-      placeholder="Find a file or changed code"
-      aria-label="Find a file or changed code"
-      bind:value={review.filter}
-    />
-    {#if review.sections.length > 0}
+    <div class="search-field">
+      <Icon name="search" />
+      <input
+        type="text"
+        placeholder="Find a file or code"
+        aria-label="Find a file or changed code"
+        bind:value={review.filter}
+      />
+    </div>
+    {#if review.hasOwnSections}
       <div class="group">
         <button
           title="Sections of the project"
@@ -77,6 +81,14 @@
       {/each}
     </div>
   </div>
+  {#if review.projectRules.mistakes.length > 0}
+    <div class="mistakes" role="status">
+      <strong>{SECTION_FILE} has a mistake</strong>
+      {#each review.projectRules.mistakes as mistake (mistake)}
+        <p>{mistake}</p>
+      {/each}
+    </div>
+  {/if}
   <div class="list">
     {#if tree.files.length > 0}
       <FileTree {review} nodes={tree.children} />

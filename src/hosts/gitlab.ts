@@ -10,7 +10,7 @@ import {
 import { createGitlabDecision } from './gitlab-decision';
 import { readGitlabPipeline } from './gitlab-pipeline';
 import { readGitlabStatuses } from './gitlab-statuses';
-import { createGitlabDiscussion } from './gitlab-threads';
+import { createGitlabDiscussion, readAuthor, type GitlabAuthor } from './gitlab-threads';
 import { encodePath } from './encode-path';
 import { createFile } from './parse-patch';
 import { REQUEST_LIMIT } from './types';
@@ -38,6 +38,7 @@ interface GitlabFile {
 
 interface MergeRequest {
   title: string;
+  author: GitlabAuthor | null;
   sourceBranch: string;
   targetBranch: string;
   sourceProject: { fullPath: string } | null;
@@ -49,6 +50,7 @@ const MERGE_REQUEST_QUERY = `query ($project: ID!, $iid: String!) {
   project(fullPath: $project) {
     mergeRequest(iid: $iid) {
       title
+      author { username name avatarUrl }
       sourceBranch
       targetBranch
       sourceProject { fullPath }
@@ -109,10 +111,11 @@ async function loadMergeRequest(source: MergeRequestSource): Promise<Change> {
     discussion.readThreads(),
   ]);
   const request = readMergeRequest(data);
-  const { title, diffRefs, userPermissions } = request;
+  const { title, author, diffRefs, userPermissions } = request;
   return {
     title,
     reference: `!${id}`,
+    author: readAuthor(author, origin),
     branches: readBranches(address, request),
     version: diffRefs,
     headSha: diffRefs.headSha,

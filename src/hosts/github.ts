@@ -33,6 +33,7 @@ interface GithubBranch {
 
 interface PullRequest {
   title: string;
+  user: GithubUser | null;
   head: GithubBranch;
   base: GithubBranch;
 }
@@ -120,10 +121,11 @@ async function loadPullRequest(
     readEveryPage<GithubFile>(`${path}/files`),
     readThreads(),
   ]);
-  const { title, head, base } = answer as PullRequest;
+  const { title, user, head, base } = answer as PullRequest;
   return {
     title,
     reference: `#${address.id}`,
+    author: { name: user?.login ?? 'ghost', picture: user?.avatar_url ?? '' },
     branches: {
       source: readBranch(address, head),
       target: readBranch(address, base),

@@ -19,7 +19,7 @@ import type {
 } from './types';
 import { MAX_PEOPLE, OLD_CODE_CONTEXT } from './types';
 
-interface GitlabAuthor {
+export interface GitlabAuthor {
   username: string;
   name: string;
   avatarUrl: string | null;
@@ -133,7 +133,7 @@ interface Reading {
 }
 
 // GitLab sends short addresses, such as "/uploads/…", for its own pictures
-const readAuthor = (author: GitlabAuthor | null, origin: string) => ({
+export const readAuthor = (author: GitlabAuthor | null, origin: string) => ({
   name: author?.name ?? 'Deleted user',
   picture: author?.avatarUrl ? new URL(author.avatarUrl, origin).href : '',
 });

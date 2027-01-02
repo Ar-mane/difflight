@@ -31,7 +31,7 @@ const readTitles = ({ readTexts }: Review) => readTexts('.requests strong');
 
 test('lists what is open, and filters it', async () => {
   const review = await openReview(GITLAB_URL, answers);
-  expect(review.has('.request-panel.is-open')).toBe(false);
+  expect(review.has('.request-panel')).toBe(false);
   await review.click('.switch');
   expect(review.readTexts('.request-number')).toEqual(['!7', '!8', '!9']);
   expect(review.readText('.requests [aria-current] strong')).toBe('Add taxes');
@@ -47,14 +47,14 @@ test('lists what is open, and filters it', async () => {
   field.dispatchEvent(new Event('input', { bubbles: true }));
   await review.press('Shift');
   expect(readTitles(review)).toEqual(['Draw the logo']);
-  await review.click('.request-panel .close');
-  expect(review.has('.request-panel.is-open')).toBe(false);
+  await review.click('.behind-panel');
+  expect(review.has('.request-panel')).toBe(false);
 });
 
 test('shows only one person', async () => {
   const review = await openReview(GITLAB_URL, answers);
   await review.click('.switch');
-  const list = review.find<HTMLSelectElement>('.filters select');
+  const list = review.find<HTMLSelectElement>('.person select');
   list.value = 'sam';
   list.dispatchEvent(new Event('change', { bubbles: true }));
   await review.press('Shift');
@@ -116,9 +116,9 @@ test('says where each GitLab review stands', async () => {
   });
   await review.click('.switch');
   expect(readStatuses(review)).toEqual([
-    ['Approved', '5 to resolve'],
-    ['Not approved', '2 resolved'],
-    ['Changes requested', 'Conflicts'],
+    ['5 to resolve', 'Approved'],
+    ['2 resolved', 'Not approved'],
+    ['Conflicts', 'Changes requested'],
   ]);
 });
 
@@ -149,9 +149,9 @@ test('says where each GitHub review stands, even where no review is required', a
     graphql: { body: { data: { repository: { pullRequests: { nodes } } } } },
   });
   expect(readStatuses(review)).toEqual([
-    ['Approved', '1 to resolve'],
-    ['Not approved', '2 resolved'],
-    ['Changes requested', '2 resolved', 'Conflicts'],
+    ['1 to resolve', 'Approved'],
+    ['2 resolved', 'Not approved'],
+    ['Conflicts', '2 resolved', 'Changes requested'],
   ]);
 });
 
@@ -180,7 +180,8 @@ test.each([
 ])('opens the list first on %s', async (url, siteAnswers, count) => {
   const review = await openReview(url, siteAnswers);
   expect(readTitles(review).length).toBe(count);
-  await review.click('.request-panel .close');
+  await review.click('.behind-panel');
+  expect(review.has('.request-panel')).toBe(false);
   expect(review.readText('.message')).toMatch(/Nothing is chosen/);
 });
 

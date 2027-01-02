@@ -8,17 +8,19 @@
 
 <!-- In a new tab, to stay in the review -->
 <code class="branch">
-  <a
-    class="branch-name"
-    href={branch.url}
-    title={branch.url ? `Open the branch ${branch.name}` : branch.name}
-    target="_blank"
-    rel="noreferrer"
-  >
-    <Icon name="branch" />
-    <span>{branch.name}</span>
-  </a>
-  <CopyButton text={branch.name} label="Copy the name of the branch" />
+  <span class="branch-tag">
+    <a
+      class="branch-name"
+      href={branch.url}
+      title={branch.url ? `Open the branch ${branch.name}` : branch.name}
+      target="_blank"
+      rel="noreferrer"
+    >
+      <Icon name="branch" />
+      <span>{branch.name}</span>
+    </a>
+    <CopyButton text={branch.name} label="Copy the name of the branch" />
+  </span>
   <a
     class="branch-commit"
     href={branch.commitUrl}

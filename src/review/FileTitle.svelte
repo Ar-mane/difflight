@@ -26,7 +26,7 @@
 {/snippet}
 
 {#if file.oldPath === file.path}
-  <h2 title={file.path}><span class="folder">{file.folder}</span>{file.name}</h2>
+  <h2 title={file.path}><span class="folder">{file.folder}</span><b>{file.name}</b></h2>
 {:else}
   <!-- The folders that did not change are only written once -->
   <h2 class="renamed" title={`${file.oldPath} → ${file.path}`}>

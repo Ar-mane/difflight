@@ -284,6 +284,27 @@ test('shows the hidden lines of a file of GitLab', async () => {
   expect(review.has('.hidden-lines')).toBe(false);
 });
 
+test('shows the whole file, then only its changes again', async () => {
+  const review = await openGitlab({
+    'diffs?per_page=100&page=1': { body: [gitlabFile('src/a b.js', { diff: FAR_PATCH })] },
+    'files/src%2Fa%20b.js/raw?ref=head': { body: WHOLE_FILE },
+  });
+  await review.click('.whole-file', 'Whole file');
+  expect(review.readTexts('td.code')).toEqual(['é1', 'é2', 'é3', 'old', 'new', 'é5']);
+  expect(review.has('.hidden-lines')).toBe(false);
+  await review.click('.whole-file', 'Only changes');
+  expect(review.readTexts('td.code')).toEqual(['old', 'new', 'é5']);
+});
+
+test('does not show the whole of a file that is not a text', async () => {
+  const review = await openGitlab({
+    'diffs?per_page=100&page=1': { body: [gitlabFile('a.bin', { diff: '', renamed_file: true })] },
+    'files/a.bin/raw?ref=head': { body: 'a\0b' },
+  });
+  await review.click('.whole-file');
+  expect(review.readText('.note.error')).toBe('This file is not a text.');
+});
+
 test('shows the hidden lines of a file of GitHub, and says when it cannot', async () => {
   const content = Buffer.from(WHOLE_FILE).toString('base64');
   const file = { filename: 'a.js', status: 'modified', changes: 2, patch: FAR_PATCH };

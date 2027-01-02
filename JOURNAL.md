@@ -13,7 +13,7 @@ What was done, in order, why, and where we stopped. Read "Where we are" first, a
 1. Pending reviews: write several comments, then send them together. Today, each one is sent at once.
 2. Comments on the whole change, written on the page of the request and not on a line: teammates asked for them, for example at the top of the review. Also its description, and attached files.
 3. On GitHub: approve and request changes.
-4. Make the extension public in the Chrome Web Store. Version 1.0.1 is approved and online, but unlisted: the search of the store does not show it. To change in the dashboard: Distribution, Visibility, Public, then submit again. Version 1.0.2 is ready but not sent: upload `.output/difflight-1.0.2-chrome.zip`, made by `pnpm zip`, then copy the texts and pictures of `store/`. Remove the picture of the profiles there.
+4. Make the extension public in the Chrome Web Store. Version 1.0.1 is approved and online, but unlisted: the search of the store does not show it. To change in the dashboard: Distribution, Visibility, Public, then submit again. Version 1.0.2 was never sent. Version 1.1.0 is ready but not sent: take new pictures first, those of `store/` still show the old design. Then upload `.output/difflight-1.1.0-chrome.zip`, made by `pnpm zip`, and copy the texts and pictures of `store/`. Remove the picture of the profiles there.
 
 ### Never tried
 
@@ -36,7 +36,7 @@ What was done, in order, why, and where we stopped. Read "Where we are" first, a
 - **One set of colours and options, for all sites.** Profiles were removed in step 40: the user had no use for them.
 - **TypeScript, WXT and Svelte**, chosen by the user for less code that is simple to read and maintain. This ends the rule of having no build step. Small files with one job, and comments only when they are needed.
 - **TypeScript stays on version 6** until typescript-eslint accepts 7.
-- **The look of a code editor**, small and flat. Comments are the exception: fully flat was tried and refused, so they are small cards.
+- **Quiet and flat**: the code is a sheet on a soft background, and comments are small cards (step 58). Fully flat comments were tried and refused.
 - **Strong colours with one meaning each**: blue for the current file and the next step, green for go or done, red for stop, amber for open threads and confirmations. One accent for everything was too quiet.
 - **The list of files is a tree with checkboxes**, reviewed files first.
 - **No focus view.** Folding the list of files, fading the lines that did not change and enlarging the code was drawn, and refused: the user finds the screen as it is much better.
@@ -459,3 +459,55 @@ The first one was a plain list with three tabs, often at zero, and it went away 
 - The sections were a third view, always without folders. They are now a button of their own, which works with the folders as with the plain list: four combinations. Folders come first, as without sections.
 - The same folder can be in several sections, and folds in each one apart.
 - In `.difflight`, `list` keeps one section without folders, for those where they say little. Folded sections never have them, as "Quick look".
+
+### 58. A calmer screen, the same on both sites
+
+- The user asked for a complete new design with the same features: smooth, clean and professional, and one view for GitHub and GitLab.
+- **The title is on two lines**: the title, then the branches, the pipeline and "Read only". On one line, GitLab had two buttons more than GitHub, and its target branch was cut to one letter. Now nothing that follows the title can move, so its fixed width (step 51) is gone.
+- **The way out is on the left**, as an arrow and the logo. The layouts are icons.
+- **The code is the only sheet.** The lists and bars around it share one background, without lines between them.
+- **A reviewed file fades behind a green tick.** The green rows of before were stronger than the code. Its place, its letter and its numbers do not change.
+- **File names have no colour**: the letter already says what happened. A deleted file is still struck through.
+- **The title of a section stays in sight** while its files scroll, and a level of folders takes 12 px rather than 16: in deep folders, names were cut to three letters.
+- **Approve is quiet until every file is reviewed**, then green. It can be used at any time.
+- A thread has a thin edge all around, in its colour, in place of a thick one on the left.
+- No fade when a file opens: it must show at once.
+- Approve and Request changes are still only on GitLab, as before.
+
+### 59. What is open, in a menu under the title
+
+- The list of what to review was a card over the files, with a dark layer over the code. The user found it imperfect.
+- Tried and refused: the list in the place of the files. One place then showed two kinds of things, and a click outside did not close it.
+- It is now a menu under the title, which opens it. The side list only ever shows files. A click anywhere else closes it, or Escape. The dark layer and the drag to close (steps 30 to 32) are gone.
+- A row is the title, then one line: number, person, age, and the signs on the right, always in the same order. The words of the signs are in their tooltip: "Not approved" on every row said little and took a third line.
+- **The branches have room.** The copy button only showed under the mouse, over the arrow or the next branch. It is now always in sight, beside the name that it copies. The commit is under the name, smaller and lighter, as the user asked.
+- **The title is one large button**, with the face, the title, then the number and who opened it, and two arrows on the right. A click anywhere on it opens the list. Drawn in three ways first, and chosen by the user.
+- Tried and refused for it: plain text with a grey arrow, which nobody took for a button; a white box with an edge, which looked like a form; a small "Switch" button after the title, when the whole title should be the button.
+- The branches are beside it, then the pipeline with "Read only" under it. In a narrow window, the title and the branches share the room.
+- **The way out has its own icon**, a door with an arrow going out, in a soft square. An arrow beside the logo looked like a brand, not like a button. The logo stays on the button that opens Difflight.
+- **Fewer boxes in the title bar**: the branches are plain text again, and only space parts the person, the branches and the pipeline.
+
+### 60. `.difflight.yml`: the quick looks, what is hidden, and the sections
+
+- The user opened the `.difflight` file to see how Difflight knows what is generated, and found nothing: the rules were only in the code. They also asked if the format was the right one.
+- **It is now YAML**, in place of our own format of step 54. Kept in mind and not chosen: our format, the shortest, but no editor knew it; TOML, with quotes around every rule; JSON, without comments.
+- **Two parts have a known name, `quick-look` and `hidden`, and `sections` holds those of the project.** `hidden` takes the place of the word `folded`.
+- **`quick-look` takes the place of all the rules of Difflight.** Adding to them was not enough: what is not written would still be a surprise. Without it, nothing changes.
+- **Rules are in a text, after `|`**, and stay as in `.gitignore`. In a YAML list, `*.lock` without quotes is an error, because `*` has another meaning there. A list is still accepted, and the error says to add quotes.
+- Three things are not in the name of a file: `is:moved`, `is:whitespace` and `is:generated`. They work everywhere.
+- **Mistakes are written above the list.** Before, an unknown colour did nothing and said nothing.
+- A file with a comment now stays in its section, rather than going to "Everything else".
+- The old `.difflight` is not read any more. It was published for one day, and no other project is known to use it.
+- `js-yaml` reads it: the file can come from a project that the user does not know, and it runs nothing.
+- **An icon can be any emoji.** The 17 drawings are made by hand for Difflight, and a project wanted its own. A picture of the project was not chosen: it is one more file to ask for, and it can be anything.
+- **`difflight.schema.json` tells editors what can be written.** It is read on `main`, so it only works once pushed. A test compares it with what Difflight reads.
+
+### 61. The whole file
+
+- **Whole file** shows all the lines, with the changes in place, and **Only changes** goes back. Opening the raw file in a new tab was the other idea: it loses the changes, the comments and the place in the review.
+- The line that the user looks at stays at the same height. At the top of the file, it shows from line 1.
+- It also opens a file that only moved, where there was nothing to see. A new or deleted file is already whole.
+
+### 62. Version 1.1.0
+
+- The new design, `.difflight.yml` and the whole file make a new version, so the release 1.0.2 stays.

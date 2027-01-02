@@ -249,8 +249,7 @@ input[type='range']::-webkit-slider-thumb {
 }
 .preview .resolved {
   padding: 4px 12px;
-  border: 1px solid var(--difflight-color-border);
-  border-left: 3px solid var(--resolved);
+  border: 1px solid color-mix(in srgb, var(--resolved) 70%, var(--difflight-color-border));
   border-radius: var(--difflight-corner);
   background: var(--difflight-color-background);
   color: var(--difflight-color-text);

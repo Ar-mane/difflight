@@ -46,6 +46,9 @@
 <div class="screen" {style}>
   <TitleBar {review} {onLeave} />
   <FileList {review} />
+  {#if review.picker.isOpen}
+    <RequestPanel picker={review.picker} current={review.change?.reference} {onChoose} />
+  {/if}
   <!-- A new element for each file starts at the top -->
   {#key review.currentPath}
     <main class="diff" tabindex="-1">
@@ -60,7 +63,9 @@
         {:else}
           <div class="message">
             <p>Nothing is chosen yet.</p>
-            <button class="show-all" onclick={review.picker.open}>Choose what to review</button>
+            {#if !review.picker.isOpen}
+              <button class="show-all" onclick={review.picker.open}>Choose what to review</button>
+            {/if}
           </div>
         {/if}
       {:else if review.openFile}
@@ -75,5 +80,4 @@
     <Notice {review} />
   {/if}
   <Resizer bind:width={filesWidth} />
-  <RequestPanel picker={review.picker} current={review.change?.reference} {onChoose} />
 </div>

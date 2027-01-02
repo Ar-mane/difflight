@@ -12,20 +12,21 @@
   const decision = $derived(DECISIONS[status.decision]);
 </script>
 
+<!-- Signs, always in this order from the right. Their words are for the mouse and screen readers -->
 <span class="statuses">
-  <span class={['status-label', status.decision]}>
-    <Icon name={decision.icon} />{decision.label}
-  </span>
-  {#if status.openThreadCount > 0}
-    <span class="status-label open-threads" title="Threads that are not resolved">
-      <Icon name="comment" />{status.openThreadCount} to resolve
-    </span>
-  {:else if status.threadCount > 0}
-    <span class="status-label" title="Every thread is resolved">
-      <Icon name="comment" />{status.threadCount} resolved
-    </span>
-  {/if}
   {#if status.hasConflicts}
     <span class="status-label changes" title="It cannot be merged as it is">Conflicts</span>
   {/if}
+  {#if status.openThreadCount > 0}
+    <span class="status-label open-threads" title="Threads to resolve">
+      <Icon name="comment" />{status.openThreadCount} <span class="unseen">to resolve</span>
+    </span>
+  {:else if status.threadCount > 0}
+    <span class="status-label" title="Every thread is resolved">
+      <Icon name="comment" />{status.threadCount} <span class="unseen">resolved</span>
+    </span>
+  {/if}
+  <span class={['status-label', status.decision]} title={decision.label}>
+    <Icon name={decision.icon} /><span class="unseen">{decision.label}</span>
+  </span>
 </span>

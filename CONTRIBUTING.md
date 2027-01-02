@@ -58,6 +58,7 @@ Each push on `main` runs `pnpm check`, then puts the zip in the [release](https:
 | `src/test/` | Small copies of GitLab and GitHub, a fake Chrome, and the tests of the entry points |
 | `src/design.css` | Every colour and size of Difflight |
 | `public/` | Copied as it is: icons and licenses |
+| `difflight.schema.json` | What an editor knows about `.difflight.yml`. Editors read it on `main`: a test keeps it the same as `review/sections.ts` |
 
 The files to know first:
 
@@ -99,7 +100,7 @@ TypeScript checks the types, ESLint the rules marked with ✓, and Prettier hand
 
 ### Design
 
-Difflight looks like a code editor: small, flat and dense, so that the code stands out.
+Difflight is quiet and flat, so that the code stands out.
 
 - **Colours and sizes come from `src/design.css`.** To change the look, change that file. A test refuses any other colour, and any name that does not exist or is not used.
 - **A colour is named after its role**, never after how it looks: `primary`, `danger-text`, `file-added`. Two roles can have the same value today, and still change apart. A theme is another value for each `--difflight-color-…`.
@@ -110,9 +111,10 @@ Difflight looks like a code editor: small, flat and dense, so that the code stan
   - red: request changes, and errors;
   - amber: open threads, and a click to confirm.
 - **Strong fills are for actions**. A decision already made gets a soft fill of the same colour.
-- In the diff, and next to file names, green and red mean added and removed. The letter of a file has its own colour: A green, D red, M blue, R purple.
+- In the diff, and next to file names, green and red mean added and removed. File names have no colour of their own. The letter of a file has its own colour: A green, D red, M blue, R purple.
 - **Three text sizes**: `small` for details, `text` for the interface, `reading` for comments.
-- **Two heights**: `control` for buttons, fields and rows, `bar` for title bars.
+- **Three heights**: `control` for buttons, fields and rows, `bar` for the title of a file, `top` for the title of the review.
+- **One sheet**: everything around the code shares one background, without lines between its parts. Only the code is on a sheet.
 - **Lines, not shadows**, except for comments: they are small pop-ups, so that nobody takes them for code.
 - **Spaces** are 4, 8 or 12 pixels.
 

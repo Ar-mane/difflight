@@ -1,0 +1,112 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/Ar-mane/difflight/main/difflight.schema.json",
+  "title": "Difflight",
+  "description": "How a project wants its changes to be reviewed: .difflight.yml",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "quick-look": {
+      "description": "What is quick to read. Takes the place of what Difflight chooses by itself",
+      "allOf": [
+        {
+          "$ref": "#/definitions/rules"
+        }
+      ]
+    },
+    "hidden": {
+      "description": "What nobody has to read: closed, at the end of the list",
+      "allOf": [
+        {
+          "$ref": "#/definitions/rules"
+        }
+      ]
+    },
+    "sections": {
+      "description": "The parts of the project, in the order of the review. The last one that wants a file wins",
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/section"
+      }
+    }
+  },
+  "definitions": {
+    "rules": {
+      "description": "One rule per line, as in .gitignore. Also is:moved, is:whitespace and is:generated",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "enum": ["is:moved", "is:whitespace", "is:generated"]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "files"],
+      "properties": {
+        "name": {
+          "description": "The title on the screen",
+          "type": ["string", "number"]
+        },
+        "icon": {
+          "description": "One of these names, or any emoji",
+          "anyOf": [
+            {
+              "enum": [
+                "book",
+                "box",
+                "browser",
+                "card",
+                "code",
+                "database",
+                "flask",
+                "folder",
+                "globe",
+                "heart",
+                "hidden",
+                "lock",
+                "route",
+                "search",
+                "server",
+                "sliders",
+                "target"
+              ]
+            },
+            {
+              "type": "string",
+              "pattern": "[^ -~]$"
+            }
+          ]
+        },
+        "color": {
+          "description": "Grey without it",
+          "enum": ["blue", "green", "orange", "pink", "purple", "red", "teal"]
+        },
+        "focus": {
+          "description": "Colours the background of the title, for what matters most",
+          "type": "boolean"
+        },
+        "list": {
+          "description": "Without folders, even when the others have them",
+          "type": "boolean"
+        },
+        "files": {
+          "$ref": "#/definitions/rules"
+        }
+      }
+    }
+  }
+}

@@ -2,7 +2,8 @@
 export interface Change {
   title: string;
   reference: string;
-  /** A commit has none. */
+  /** Who asks for the review. A commit has none, and no branches either. */
+  author?: Author;
   branches?: { source: Branch; target: Branch };
   files: ChangedFile[];
   threads: Thread[];
@@ -16,6 +17,11 @@ export interface Change {
   commentHint?: string;
   /** The commits on screen, for the sites that need them to place a comment or an approval. */
   version?: Version;
+}
+
+export interface Author {
+  name: string;
+  picture: string;
 }
 
 export interface Person {
@@ -93,7 +99,7 @@ export interface ThreadList {
 
 export interface Comment {
   id: string;
-  author: { name: string; picture: string };
+  author: Author;
   html: string;
   /** As it was written, for the comments that the user can change. */
   text: string;

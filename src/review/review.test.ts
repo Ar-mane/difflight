@@ -42,6 +42,18 @@ test('shows the same screen for GitHub', async () => {
   expect(review.findAll('.add, .decision button').length).toBe(0);
 });
 
+test('says who asks for the review', async () => {
+  const readAuthor = ({ find, readText }: Review) => [
+    readText('.asker'),
+    find<HTMLImageElement>('.switch img').src,
+  ];
+  expect(readAuthor(await openGitlab())).toEqual([
+    'Sam Lee',
+    'https://gitlab.test/uploads/sam.png',
+  ]);
+  expect(readAuthor(await openGithub())).toEqual(['sam', 'https://github.com/sam.png']);
+});
+
 test('links the branches and their last commits, also from a fork', async () => {
   const readLinks = ({ findAll }: Review) =>
     findAll<HTMLAnchorElement>('.branch a').map((link) => link.href);

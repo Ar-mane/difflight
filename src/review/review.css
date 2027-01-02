@@ -35,6 +35,15 @@ summary {
   cursor: pointer;
   user-select: none;
 }
+button,
+a,
+input {
+  transition:
+    background-color 120ms,
+    box-shadow 120ms,
+    color 120ms,
+    opacity 120ms;
+}
 :focus-visible {
   outline: 2px solid var(--difflight-color-primary);
   outline-offset: -1px;
@@ -43,20 +52,20 @@ kbd {
   display: inline-block;
   min-width: 18px;
   padding: 0 4px;
-  border: 1px solid var(--difflight-color-border);
   border-radius: 4px;
-  background: var(--difflight-color-background);
+  background: var(--difflight-color-background-hover);
   color: var(--difflight-color-text-muted);
-  font: var(--difflight-small) / 16px var(--difflight-font);
+  font: 11px/18px var(--difflight-font);
   text-align: center;
 }
+/* One background for what is around, and the code on a sheet of its own */
 .screen {
   display: grid;
   grid-template:
-    var(--difflight-bar) minmax(0, 1fr) / min(var(--files-width), 60vw) minmax(0, 1fr)
+    var(--difflight-top) minmax(0, 1fr) / min(var(--files-width), 60vw) minmax(0, 1fr)
     auto;
   height: 100%;
-  background: var(--difflight-color-background);
+  background: var(--difflight-color-background-side);
   color: var(--difflight-color-text);
   font: var(--difflight-text) / 1.5 var(--difflight-font);
 }
@@ -66,118 +75,148 @@ kbd {
   grid-column: 1 / -1;
   align-items: center;
   gap: 8px;
-  padding: 0 8px;
-  border-bottom: 1px solid var(--difflight-color-border);
-  background: var(--difflight-color-background-side);
-}
-.bar h1 {
-  display: flex;
-  align-items: center;
-  flex: 1;
-  gap: 8px;
   min-width: 0;
-  white-space: nowrap;
+  padding: 0 12px;
 }
-.bar h1 strong {
-  flex: 1;
-  overflow: hidden;
-  font-weight: 400;
-  text-align: left;
-  text-overflow: ellipsis;
-}
-.branches,
-.read-only {
-  color: var(--difflight-color-text-muted);
-}
-.bar .full-screen {
+.bar .leave {
   display: grid;
+  flex: none;
   place-items: center;
-  width: 28px;
+  width: 36px;
+  height: 36px;
   padding: 0;
+  border-radius: var(--difflight-popup-corner);
+  background: var(--difflight-color-background-hover);
 }
-.full-screen .line-icon {
-  stroke-width: 1.4;
+.bar .leave:hover {
+  background: var(--difflight-color-background-selected);
+  color: var(--difflight-color-primary);
 }
-/* The same width for every title, so that what follows never moves */
+.quit-icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.way-out {
+  transition: transform 120ms;
+}
+.leave:hover .way-out {
+  transform: translateX(-1.5px);
+}
+.request {
+  container-type: inline-size;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+  margin-right: 16px;
+}
+.request h1 {
+  flex: 0 1 420px;
+  min-width: 200px;
+}
+/* One large button: a click anywhere on it opens the list */
 .bar .switch {
   display: flex;
-  flex: 0 1 360px;
   align-items: center;
-  gap: 6px;
-  min-width: 0;
+  gap: 10px;
+  width: 100%;
+  height: 50px;
+  padding: 0 12px 0 10px;
+  border-radius: var(--difflight-popup-corner);
+  text-align: left;
 }
 .bar .switch[aria-expanded='true'] {
   background: var(--difflight-color-background-selected);
 }
+.switch .avatar {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  line-height: 32px;
+}
+.switch .what {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.switch strong,
+.switch .opened {
+  overflow: hidden;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.switch strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.switch .opened {
+  color: var(--difflight-color-text-muted);
+  font-size: var(--difflight-small);
+}
 .switch b {
-  color: var(--difflight-color-primary);
-  font-weight: 700;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
 }
 .switch .line-icon {
   flex: none;
-  color: var(--difflight-color-primary);
+  color: var(--difflight-color-text-muted);
   stroke-width: 1.6;
 }
-.bar .leave {
+.about {
   display: flex;
-  position: relative;
+  flex: 1;
   align-items: center;
-  gap: 6px;
-  margin-left: 17px;
-  box-shadow: none;
-  background: var(--difflight-color-background-selected);
-  color: var(--difflight-color-primary);
+  gap: 24px;
+  min-width: 0;
+  color: var(--difflight-color-text-muted);
+  font-size: var(--difflight-small);
+  white-space: nowrap;
 }
-/* Like the button that opens the review, and apart from what acts on it */
-.leave::before {
-  position: absolute;
-  inset: 0 auto 0 -13px;
-  width: 1px;
-  background: var(--difflight-color-border);
-  content: '';
+.states {
+  display: grid;
+  flex: none;
+  justify-items: start;
+  gap: 2px;
 }
-.bar .leave:hover {
-  background: var(--difflight-color-primary);
-  color: var(--difflight-color-on-primary);
-}
-.leave img {
-  width: 16px;
-  height: 16px;
-}
-.leave .line-icon {
-  stroke-width: 1.6;
+.states:empty {
+  display: none;
 }
 .branches {
   display: flex;
-  flex: 0 1000 auto;
-  align-items: center;
-  gap: 6px;
+  align-items: flex-start;
+  gap: 8px;
   min-width: 0;
-  /* Room for the borders */
-  padding: 1px;
-  overflow: hidden;
 }
+/* The name, then its commit under it */
 .branch {
-  display: flex;
+  display: grid;
   min-width: 0;
-  overflow: hidden;
-  border-radius: var(--difflight-corner);
-  background: var(--difflight-color-background);
-  box-shadow: 0 0 0 1px var(--difflight-color-border);
-  color: var(--difflight-color-text);
-  font: var(--difflight-text) / 22px var(--difflight-code-font);
+  font: var(--difflight-small) / 20px var(--difflight-code-font);
+}
+/* The long name of the source gives way before the target */
+.branch:last-child {
+  flex-shrink: 0;
+  max-width: 300px;
+}
+.branch-tag {
+  display: flex;
+  align-items: center;
+  min-width: 0;
 }
 .branch a {
-  padding: 0 6px;
   color: inherit;
   text-decoration: none;
 }
-.branch a[href]:hover {
-  background: var(--difflight-color-background-selected);
+.branch a[href]:hover,
+.branch a[href]:hover span {
   color: var(--difflight-color-primary);
-}
-.branch a:focus-visible {
-  outline-offset: -2px;
 }
 .branch-name {
   display: flex;
@@ -187,24 +226,58 @@ kbd {
 }
 .branch-name span {
   overflow: hidden;
+  color: var(--difflight-color-text);
   text-overflow: ellipsis;
 }
 .branch-name .line-icon {
   flex: none;
-  color: var(--difflight-color-primary);
+}
+/* It starts under the name, after the icon */
+.branch .branch-commit {
+  justify-self: start;
+  padding-left: 20px;
+  color: var(--difflight-color-text-faint);
+  font-size: 11px;
+  line-height: 16px;
+}
+/* In a narrow window, the title and the branches share what is left */
+@container (width < 840px) {
+  .request h1 {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .about {
+    flex: 1.3 1 0;
+    gap: 12px;
+  }
+  .branches .branch:first-child {
+    min-width: 84px;
+  }
+  .branches .branch:last-child {
+    max-width: 50%;
+  }
 }
 .branch .copy {
   width: 22px;
-  height: 22px;
+  height: 20px;
   margin: 0;
   padding: 0;
-  border-radius: 0;
 }
-.branch .branch-commit {
-  flex: none;
-  border-left: 1px solid var(--difflight-color-border);
-  background: var(--difflight-color-background-side);
-  color: var(--difflight-color-text-muted);
+/* In half a screen, the sign of the pipeline is enough: its words are in the tooltip */
+@container (width < 480px) {
+  .branches {
+    gap: 4px;
+  }
+  .branch .copy {
+    display: none;
+  }
+  .about .pipeline {
+    gap: 0;
+    font-size: 0;
+  }
+}
+.branch .copy:hover {
+  background: none;
 }
 .pipeline {
   --light: var(--difflight-color-text-muted);
@@ -212,10 +285,10 @@ kbd {
   flex: none;
   align-items: center;
   gap: 6px;
-  height: var(--difflight-control);
-  padding: 0 8px 0 4px;
-  border-radius: 12px;
+  padding: 0 6px 0 4px;
+  border-radius: 10px;
   color: var(--difflight-color-text);
+  line-height: 20px;
   text-decoration: none;
 }
 .pipeline:hover {
@@ -224,16 +297,16 @@ kbd {
 .light {
   display: grid;
   place-items: center;
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: var(--light);
   color: var(--difflight-color-background);
 }
 .light .line-icon {
-  width: 12px;
-  height: 12px;
-  stroke-width: 2;
+  width: 10px;
+  height: 10px;
+  stroke-width: 2.2;
 }
 .pipeline.passed {
   --light: var(--difflight-color-success);
@@ -261,46 +334,90 @@ kbd {
     transform: rotate(1turn);
   }
 }
+.read-only {
+  flex: none;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: var(--difflight-color-background-hover);
+  line-height: 20px;
+}
 .bar button,
 .actions button,
 .show-all {
   height: var(--difflight-control);
-  padding: 0 8px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+.actions button,
+.show-all,
+.decision button {
   background: var(--difflight-color-background);
   box-shadow: 0 0 0 1px var(--difflight-color-border);
-  white-space: nowrap;
 }
 :is(.bar, .actions) button:hover,
 .show-all:hover {
   background: var(--difflight-color-background-hover);
 }
-.group,
+/* A choice: what is chosen is a small sheet on a track */
+.group {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--difflight-color-background-hover);
+}
+.group button,
+.bar .group button {
+  display: grid;
+  place-items: center;
+  height: 24px;
+  padding: 0 8px;
+  color: var(--difflight-color-text-muted);
+}
+:is(.group, .bar .group) button:hover {
+  background: none;
+  color: var(--difflight-color-text);
+}
+:is(.group, .bar .group) [aria-pressed='true'] {
+  background: var(--difflight-color-background);
+  box-shadow: 0 1px 2px var(--difflight-color-shadow-far);
+  color: var(--difflight-color-text);
+}
 .zoom {
   display: flex;
-  border-radius: var(--difflight-corner);
-  background: var(--difflight-color-background);
-  box-shadow: 0 0 0 1px var(--difflight-color-border);
+  flex: none;
 }
-.bar :is(.group, .zoom) button {
-  box-shadow: none;
+.bar :is(.zoom button, .full-screen) {
+  display: grid;
+  place-items: center;
+  width: var(--difflight-control);
+  padding: 0;
+  color: var(--difflight-color-text-muted);
+}
+.bar :is(.zoom button, .full-screen):enabled:hover {
+  color: var(--difflight-color-text);
 }
 .bar .zoom .size {
-  min-width: 48px;
-  padding: 0;
+  width: 44px;
+  font-size: var(--difflight-small);
   font-variant-numeric: tabular-nums;
 }
 .zoom :disabled {
   opacity: 0.4;
   cursor: default;
 }
-.group [aria-pressed='true'] {
-  background: var(--difflight-color-background-selected);
-  color: var(--difflight-color-primary);
+.full-screen .line-icon {
+  stroke-width: 1.4;
 }
 .decision {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 8px;
+}
+.decision:has(button) {
+  margin-left: 8px;
 }
 .decision span {
   max-width: 280px;
@@ -309,21 +426,21 @@ kbd {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-:is(.bar, .actions) :is(.good, .stop) {
+/* Quiet while there are files to read, then the answer is the next step */
+.decision .good {
+  color: var(--difflight-color-success-text);
+}
+.decision .stop {
+  color: var(--difflight-color-danger-text);
+}
+.actions .good,
+.is-ready .good {
   box-shadow: none;
+  background: var(--difflight-color-success);
   color: var(--difflight-color-on-status);
 }
-:is(.bar, .actions) .good {
-  background: var(--difflight-color-success);
-}
-:is(.bar, .actions) .good:hover {
+:is(.actions, .is-ready) .good:hover {
   background: var(--difflight-color-success-hover);
-}
-.bar .stop {
-  background: var(--difflight-color-danger);
-}
-.bar .stop:hover {
-  background: var(--difflight-color-danger-hover);
 }
 .bar .decision :disabled {
   box-shadow: 0 0 0 1px var(--difflight-color-border);
@@ -331,17 +448,19 @@ kbd {
   color: var(--difflight-color-text-muted);
   cursor: default;
 }
-.bar .good.done {
+.bar .decision .good.done {
   box-shadow: none;
   background: var(--difflight-color-success-soft);
   color: var(--difflight-color-success-text);
 }
-.bar .stop.done {
+.bar .decision .stop.done {
   box-shadow: none;
   background: var(--difflight-color-danger-soft);
   color: var(--difflight-color-danger-text);
 }
-:is(.bar .decision, .proposal, .composer) .confirm {
+:is(.bar .decision, .proposal, .composer) .confirm,
+.bar .decision .confirm.done {
+  box-shadow: none;
   background: var(--difflight-color-warning);
   color: var(--difflight-color-on-warning);
 }
@@ -350,12 +469,11 @@ kbd {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  border-right: 1px solid var(--difflight-color-border);
-  background: var(--difflight-color-background-side);
 }
 .resizer {
   position: fixed;
-  inset: var(--difflight-bar) auto 0 calc(min(var(--files-width), 60vw) - 4px);
+  inset: var(--difflight-top) auto 8px calc(min(var(--files-width), 60vw) - 4px);
+  z-index: 1;
   width: 8px;
   outline: none;
   cursor: col-resize;
@@ -365,7 +483,9 @@ kbd {
 .resizer::before {
   content: '';
   position: absolute;
-  inset: 0 3px;
+  inset: 10px 3px;
+  border-radius: 1px;
+  transition: background-color 120ms;
 }
 .resizer:hover::before,
 .resizer:active::before,
@@ -377,22 +497,26 @@ kbd {
   position: relative;
   display: flex;
   flex: none;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  height: var(--difflight-bar);
-  padding: 0 12px;
+  height: 36px;
+  margin: 0 12px;
+  padding-top: 4px;
   color: var(--difflight-color-text-muted);
+  font-size: var(--difflight-small);
+  font-variant-numeric: tabular-nums;
 }
-.progress::before,
-.progress::after {
+.progress:not(:empty)::before,
+.progress:not(:empty)::after {
   content: '';
   position: absolute;
-  inset: auto 0 0;
-  height: 3px;
+  inset: auto 0 4px;
+  height: 4px;
+  border-radius: 2px;
   background: var(--difflight-color-border);
 }
-.progress::after {
+.progress:not(:empty)::after {
   right: auto;
   width: var(--reviewed);
   background: var(--difflight-color-success);
@@ -406,36 +530,62 @@ kbd {
 .progress strong {
   flex: none;
   color: var(--difflight-color-text);
-  font-weight: 400;
-}
-@media (prefers-reduced-motion: reduce) {
-  .progress::after {
-    transition: none;
-  }
+  font-size: var(--difflight-text);
+  font-weight: 600;
+  line-height: 18px;
 }
 .find {
   display: flex;
   flex: none;
+  align-items: center;
   gap: 8px;
-  padding: 8px;
+  padding: 8px 12px;
 }
-.find button {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: var(--difflight-control);
+.find .group button {
+  width: 26px;
   padding: 0;
+}
+/* For who wrote the file of the project: without it, a mistake would just do nothing */
+.mistakes {
+  flex: none;
+  max-height: 140px;
+  margin: 0 12px 8px;
+  padding: 8px 12px;
+  overflow-y: auto;
+  border: 1px solid var(--difflight-color-warning);
+  border-radius: var(--difflight-corner);
+  background: var(--difflight-color-background);
+  font-size: var(--difflight-small);
+  overflow-wrap: anywhere;
+}
+.mistakes p {
   color: var(--difflight-color-text-muted);
 }
-.files input {
+.search-field {
+  position: relative;
   flex: 1;
   min-width: 0;
-  height: var(--difflight-control);
-  padding: 0 8px;
-  border: 1px solid var(--difflight-color-border);
-  background: var(--difflight-color-background);
 }
-.files input::placeholder {
+.search-field .line-icon {
+  position: absolute;
+  top: 50%;
+  left: 8px;
+  color: var(--difflight-color-text-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.search-field input {
+  width: 100%;
+  height: var(--difflight-control);
+  padding: 0 8px 0 28px;
+  background: var(--difflight-color-background);
+  box-shadow: 0 0 0 1px var(--difflight-color-border);
+}
+.search-field input:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--difflight-color-primary);
+}
+.search-field input::placeholder {
   color: var(--difflight-color-text-muted);
   opacity: 1;
 }
@@ -446,21 +596,26 @@ kbd {
   padding: 0 8px 8px;
   overflow: hidden auto;
   isolation: isolate;
+}
+:is(.list, .diff, .requests) {
   scrollbar-color: var(--difflight-color-border) transparent;
   scrollbar-width: thin;
+}
+:is(.list, .diff, .requests):hover {
+  scrollbar-color: var(--difflight-color-border-strong) transparent;
 }
 li {
   position: relative;
 }
 ul ul {
-  padding-left: 16px;
+  padding-left: 12px;
 }
 ul ul > li::before {
   content: '';
   position: absolute;
-  inset: 0 auto 0 -9px;
+  inset: 0 auto 0 -4px;
   border-left: 1px solid
-    var(--section, color-mix(in srgb, var(--difflight-color-border-strong) 60%, transparent));
+    color-mix(in srgb, var(--section, var(--difflight-color-border-strong)) 35%, transparent);
 }
 /* A section gives its colour to its title, and to the line beside its files */
 li:has(> .section.is-blue) {
@@ -491,34 +646,27 @@ ul ul:has(> li > .row.current) > li::before {
 
 .row {
   position: relative;
-  scroll-margin: 12px;
+  /* Room for the title of the section, which stays in sight */
+  scroll-margin: 44px 0 12px;
 }
-/* The whole width of the list, however deep the file is */
+/* As wide on every row, however deep the file is */
 .row::before {
   content: '';
   position: absolute;
-  inset: 0 -8px 0 -100vw;
+  inset: 0 0 0 calc(var(--depth, 0) * -12px);
   z-index: -1;
+  border-radius: var(--difflight-corner);
 }
-.row.is-focused::before {
-  background: color-mix(
-    in srgb,
-    var(--section, var(--difflight-color-text-muted)) 14%,
-    transparent
-  );
-}
-.row.reviewed::before {
-  background: var(--difflight-color-success-soft);
-}
-.row:not(.folder):hover::before {
+.row:not(.section):hover::before {
   background: var(--difflight-color-background-hover);
 }
-.row.current::before {
+.row.current::before,
+.row.current:hover::before {
   background: var(--difflight-color-background-selected);
-  box-shadow: inset -3px 0 var(--difflight-color-primary);
 }
 .row.current strong {
   color: var(--difflight-color-text);
+  font-weight: 600;
 }
 .open,
 .fold {
@@ -526,8 +674,8 @@ ul ul:has(> li > .row.current) > li::before {
   align-items: center;
   gap: 6px;
   width: 100%;
-  height: 26px;
-  padding: 0 28px 0 20px;
+  height: 28px;
+  padding: 0 30px 0 20px;
   color: var(--difflight-color-text-muted);
   font-size: var(--difflight-small);
   font-variant-numeric: tabular-nums;
@@ -543,15 +691,15 @@ ul ul:has(> li > .row.current) > li::before {
   font-weight: 400;
   text-overflow: ellipsis;
 }
-.reviewed strong,
 .row.folder strong {
   color: var(--difflight-color-text-muted);
 }
 .row.folder:hover strong {
   color: var(--difflight-color-text);
 }
-.reviewed .icon {
-  opacity: 0.5;
+/* What is done steps back, and its green tick says why */
+.row.reviewed:not(.current, .section) :is(strong, .line-counts, .status, .icon, .file-count) {
+  opacity: 0.65;
 }
 /* The number of files follows the name: the right side of a folder only has its checkbox */
 .row.folder strong {
@@ -574,27 +722,47 @@ ul ul:has(> li > .row.current) > li::before {
 .fold::before {
   content: '';
   position: absolute;
-  top: 10px;
-  left: 4px;
+  top: calc(50% - 3px);
+  left: 6px;
   width: 5px;
   height: 5px;
   border: solid var(--difflight-color-border-strong);
-  border-width: 0 1px 1px 0;
+  border-width: 0 1.5px 1.5px 0;
   transform: rotate(-45deg);
+  transition: transform 120ms;
 }
 .fold[aria-expanded='true']::before {
-  top: 9px;
-  transform: rotate(45deg);
+  transform: translateY(-1px) rotate(45deg);
 }
 
 li + li > .section {
-  margin-top: 6px;
+  margin-top: 8px;
 }
-.row.section :is(strong, .icon),
+/* Stays in sight while its files go under it */
+.row.section {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.row.section::before {
+  background: var(--difflight-color-background-side);
+  border-radius: 0;
+}
+.section .fold {
+  gap: 8px;
+  height: 36px;
+}
+.row.section.is-focused::before {
+  background: color-mix(
+    in srgb,
+    var(--section, var(--difflight-color-text-muted)) 10%,
+    var(--difflight-color-background-side)
+  );
+  border-radius: var(--difflight-corner);
+}
+.row.section strong,
 .row.section:hover strong {
-  color: var(--section, var(--difflight-color-text-muted));
-}
-.row.section strong {
+  color: var(--difflight-color-text);
   font-size: 14px;
   font-weight: 600;
 }
@@ -602,18 +770,33 @@ li + li > .section {
 .row.section::after {
   content: '';
   position: absolute;
-  inset: auto -8px 0 0;
+  inset: auto 0 0;
   height: 2px;
-  background: var(--section, var(--difflight-color-text-muted));
-  transform: scaleX(var(--reviewed));
-  transform-origin: left;
-  transition: transform 0.2s;
+  border-radius: 1px;
+  background: linear-gradient(
+      var(--section, var(--difflight-color-text-muted)),
+      var(--section, var(--difflight-color-text-muted))
+    )
+    0 0 / calc(100% * var(--reviewed)) 100% no-repeat var(--difflight-color-border);
 }
 .row.section .icon {
-  padding: 2px;
+  width: 20px;
+  height: 20px;
+  padding: 3px;
   background: var(--section, var(--difflight-color-text-muted));
   color: var(--difflight-color-background);
-  border-radius: 5px;
+  border-radius: 6px;
+}
+/* It has its own colours: a strong one behind would hide some */
+.row.section .emoji {
+  padding: 0;
+  background: color-mix(
+    in srgb,
+    var(--section, var(--difflight-color-text-muted)) 18%,
+    var(--difflight-color-background)
+  );
+  font-size: 13px;
+  line-height: 20px;
 }
 .section .line-icon {
   display: block;
@@ -621,11 +804,6 @@ li + li > .section {
   stroke-width: 1.5;
 }
 .quick-look {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--difflight-color-border);
-}
-.quick-look .fold::before {
   margin-top: 8px;
 }
 .icon {
@@ -637,26 +815,25 @@ li + li > .section {
 }
 .check {
   position: absolute;
-  right: -4px;
+  right: 0;
   bottom: 0;
   display: grid;
   place-items: center;
   width: 28px;
-  height: 26px;
+  height: 100%;
   padding: 0;
 }
 .check::before {
   content: '';
-  width: 12px;
-  height: 12px;
-  border: 1px solid var(--difflight-color-border-strong);
-  border-radius: 3px;
-  color: var(--difflight-color-success-text);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 12px;
-  opacity: 0.5;
-  transition: opacity 0.15s;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--difflight-color-border-strong);
+  border-radius: 4px;
+  opacity: 0.6;
+  transition:
+    background-color 120ms,
+    border-color 120ms,
+    opacity 120ms;
 }
 .row:hover .check::before,
 .check:focus-visible::before {
@@ -666,19 +843,41 @@ li + li > .section {
   border-color: var(--difflight-color-success);
   background: var(--difflight-color-success-soft);
 }
-.check[aria-checked='true']::before {
-  content: '✓';
-  border-color: transparent;
+.check[aria-checked='true']::before,
+.check[aria-checked='mixed']::before {
+  border-color: var(--difflight-color-success);
+  background: var(--difflight-color-success);
   opacity: 1;
 }
+.check:is([aria-checked='true'], [aria-checked='mixed'])::after {
+  content: '';
+  position: absolute;
+  width: 4px;
+  height: 7px;
+  margin-bottom: 2px;
+  border: solid var(--difflight-color-on-status);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+/* A folder that is only started */
 .check[aria-checked='mixed']::before {
-  content: '–';
+  background: none;
+}
+.check[aria-checked='mixed']::after {
+  width: 6px;
+  height: 0;
+  margin: 0;
+  border-color: var(--difflight-color-success);
+  border-width: 0 0 2px;
+  transform: none;
 }
 /* Three groups: the lines, the letter, the threads. Both numbers meet, so that they read as one. */
 .line-counts {
   display: flex;
   flex: none;
   gap: 2px;
+  font-size: var(--difflight-small);
+  font-variant-numeric: tabular-nums;
 }
 .line-counts .slash {
   color: var(--difflight-color-text-faint);
@@ -695,15 +894,15 @@ li + li > .section {
 .line-counts .removed {
   color: var(--difflight-color-lines-removed);
 }
+/* The letter has the colour: names stay easy to read */
 .row.is-deleted strong {
+  color: var(--difflight-color-text-muted);
   text-decoration: line-through;
 }
-.row.is-deleted:not(.reviewed) strong,
 .is-deleted .status,
 .file-header .is-deleted {
   color: var(--difflight-color-file-deleted);
 }
-.row.is-added:not(.reviewed) strong,
 .is-added .status,
 .file-header .is-added {
   color: var(--difflight-color-file-added);
@@ -736,59 +935,68 @@ li + li > .section {
   font-weight: 600;
 }
 .empty {
-  padding: 4px;
+  padding: 24px 12px;
   color: var(--difflight-color-text-muted);
+  text-align: center;
 }
 .shortcuts {
   display: flex;
   flex: none;
   align-items: center;
-  justify-content: space-between;
-  height: var(--difflight-control);
+  gap: 16px;
+  height: 36px;
   padding: 0 12px;
-  border-top: 1px solid var(--difflight-color-border);
   color: var(--difflight-color-text-muted);
   font-size: var(--difflight-small);
   white-space: nowrap;
 }
 .shortcuts kbd {
-  margin-right: 4px;
+  margin-right: 6px;
 }
 
 .diff {
   min-width: 0;
+  margin: 0 8px 8px 0;
   overflow: auto;
+  border: 1px solid var(--difflight-color-border);
+  border-radius: var(--difflight-popup-corner);
   outline: none;
+  background: var(--difflight-color-background);
+}
+.diff:has(+ .rail) {
+  margin-right: 0;
 }
 /* One long line, with a face for each thread */
 .rail {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  width: var(--difflight-bar);
-  padding: 12px 0;
+  gap: 12px;
+  width: 44px;
+  margin-bottom: 8px;
+  padding: 8px 0;
   overflow: hidden auto;
-  border-left: 1px solid var(--difflight-color-border);
-  background: var(--difflight-color-background-side);
   scrollbar-width: none;
 }
 .rail ul {
   display: grid;
   position: relative;
   flex: none;
-  gap: 8px;
+  gap: 6px;
+  margin: 0 7px;
   scroll-margin: 24px;
   justify-items: center;
-  padding: 4px 0;
+  padding: 5px 0;
+  border-radius: 15px;
 }
-.rail ul::before {
+.rail ul + ul::before {
   content: '';
   position: absolute;
-  inset: -16px auto 0 calc(50% - 1px);
+  inset: -12px auto auto calc(50% - 0.5px);
+  height: 12px;
   border-left: 1px solid var(--difflight-color-border);
 }
 .rail ul.current {
-  box-shadow: inset -3px 0 var(--difflight-color-primary);
+  background: var(--difflight-color-background-selected);
 }
 .rail button {
   display: block;
@@ -801,10 +1009,10 @@ li + li > .section {
   display: block;
 }
 .rail .resolved {
-  box-shadow: 0 0 0 2px var(--resolved);
+  box-shadow: 0 0 0 1.5px var(--resolved);
 }
 .rail .resolved .avatar {
-  opacity: 0.4;
+  opacity: 0.45;
 }
 .rail button:is(:hover, [aria-current='true']) {
   box-shadow: 0 0 0 3px var(--difflight-color-primary);
@@ -839,27 +1047,52 @@ li + li > .section {
 .notice {
   display: flex;
   position: absolute;
-  right: 24px;
+  right: 64px;
   bottom: 24px;
   z-index: 3;
   align-items: center;
   gap: 12px;
   max-width: 420px;
   padding: 8px 8px 8px 16px;
+  border: 1px solid var(--difflight-color-border);
   border-radius: var(--difflight-popup-corner);
-  background: var(--difflight-color-warning);
+  background: var(--difflight-color-background);
   box-shadow: var(--difflight-popup-shadow);
-  color: var(--difflight-color-on-warning);
+  animation: arrive 180ms ease-out;
+}
+.notice::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--difflight-color-warning);
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 .notice button {
   flex: none;
   height: var(--difflight-control);
   padding: 0 12px;
-  background: var(--difflight-color-background);
-  color: var(--difflight-color-text);
+  background: var(--difflight-color-primary);
+  color: var(--difflight-color-on-primary);
+}
+.notice button:hover {
+  background: var(--difflight-color-primary-hover);
 }
 .file {
+  container-type: inline-size;
   padding-bottom: 50vh;
+}
+/* The signs are enough when there is little room: the words are in the tooltips */
+@container (width < 640px) {
+  :is(.whole-file, .comment-file) span {
+    display: none;
+  }
 }
 .file-header {
   position: sticky;
@@ -869,7 +1102,7 @@ li + li > .section {
   align-items: center;
   gap: 12px;
   height: var(--difflight-bar);
-  padding: 0 12px;
+  padding: 0 8px 0 16px;
   border-bottom: 1px solid var(--difflight-color-border);
   background: var(--difflight-color-background);
   color: var(--difflight-color-text-muted);
@@ -879,6 +1112,9 @@ li + li > .section {
   display: flex;
   min-width: 0;
   color: var(--difflight-color-text);
+}
+.file-header h2 b {
+  font-weight: 600;
 }
 /* The folder gives way, the name stays */
 .file-header .folder {
@@ -921,8 +1157,8 @@ li + li > .section {
   display: grid;
   place-items: center;
   flex: none;
-  width: var(--difflight-control);
-  height: var(--difflight-control);
+  width: 24px;
+  height: 24px;
   margin-left: -8px;
   padding: 0;
   color: var(--difflight-color-text-muted);
@@ -953,14 +1189,14 @@ li + li > .section {
   border-block: 1px solid var(--difflight-color-primary);
 }
 .matches-title {
-  padding: 16px 4px 4px;
+  padding: 16px 8px 4px;
   color: var(--difflight-color-text-muted);
   font-size: var(--difflight-small);
 }
 .matches button {
   display: block;
   width: 100%;
-  padding: 4px;
+  padding: 6px 8px;
   text-align: left;
 }
 .matches button:hover {
@@ -983,9 +1219,10 @@ li + li > .section {
   color: var(--difflight-color-lines-removed);
 }
 .note {
-  padding: 24px 12px;
+  padding: 24px 16px;
   color: var(--difflight-color-text-muted);
 }
+.whole-file,
 .comment-file,
 .finish {
   display: flex;
@@ -993,13 +1230,12 @@ li + li > .section {
   align-items: center;
   gap: 6px;
   height: var(--difflight-control);
-  padding: 0 10px 0 8px;
+  padding: 0 12px 0 10px;
 }
-.comment-file {
-  box-shadow: 0 0 0 1px var(--difflight-color-border);
+:is(.whole-file, .comment-file) {
   color: var(--difflight-color-text);
 }
-.comment-file:hover {
+:is(.whole-file, .comment-file):hover {
   background: var(--difflight-color-background-hover);
 }
 .finish {
@@ -1019,10 +1255,6 @@ li + li > .section {
 .finish .line-icon {
   stroke-width: 2;
 }
-.file-header .group button {
-  height: 24px;
-  padding: 0 8px;
-}
 .file-preview {
   display: grid;
   gap: 1px;
@@ -1034,7 +1266,7 @@ li + li > .section {
 }
 .version {
   min-width: 0;
-  padding: 12px;
+  padding: 16px;
   background: var(--difflight-color-background);
 }
 .version h3 {
@@ -1064,7 +1296,8 @@ li + li > .section {
 .version iframe {
   display: block;
   width: 100%;
-  height: calc(100vh - 2 * var(--difflight-bar) - 60px);
+  height: calc(100vh - var(--difflight-top) - var(--difflight-bar) - 70px);
+  border-radius: var(--difflight-corner);
   border: 1px solid var(--difflight-color-border);
   background: var(--difflight-color-page);
   color-scheme: light;
@@ -1157,9 +1390,10 @@ li + li > .section {
   display: flex;
   flex: none;
   font-size: var(--difflight-small);
-  line-height: var(--difflight-control);
+  line-height: 28px;
 }
 .hidden-lines button {
+  border-radius: 0;
   padding: 0 12px;
   color: var(--difflight-color-primary);
 }
@@ -1172,20 +1406,20 @@ li + li > .section {
   padding: 0 12px;
   background: var(--difflight-color-background-side);
   color: var(--difflight-color-text-muted);
-  font: var(--difflight-small) / var(--difflight-control) var(--difflight-code-font);
+  font: var(--difflight-small) / 28px var(--difflight-code-font);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .hunk:not(:first-of-type) .hunk-bar,
 .file > .hunk-bar {
-  border-top: 1px solid var(--difflight-color-border);
+  border-block: 1px solid var(--difflight-color-border);
 }
 table.unified,
 table.split {
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
-  font: calc(12.5px * var(--zoom)) / 1.6 var(--difflight-code-font);
+  font: calc(12.5px * var(--zoom)) / 1.65 var(--difflight-code-font);
 }
 col.number {
   width: calc(48px * var(--zoom));
@@ -1197,9 +1431,9 @@ td {
 .number {
   position: relative;
   padding-right: 8px;
-  color: var(--difflight-color-text-muted);
+  color: var(--difflight-color-text-faint);
   font-size: 0.88em;
-  line-height: 1.82;
+  line-height: 1.875;
   text-align: right;
   user-select: none;
 }
@@ -1240,7 +1474,7 @@ td {
   border-left: 1px solid var(--difflight-color-border);
 }
 .code mark {
-  border-radius: 2px;
+  border-radius: 3px;
   font-weight: var(--word-weight);
   text-decoration: var(--word-line);
 }
@@ -1283,27 +1517,25 @@ tr:hover > td > .add,
 }
 
 .discussions td {
-  padding: 4px 12px 8px calc(60px * var(--zoom));
-}
-.discussions td:empty {
+  padding: 6px 16px 10px calc(60px * var(--zoom));
   background: var(--difflight-color-background-side);
 }
 .split .discussions td + td {
   border-left: 1px solid var(--difflight-color-border);
 }
 .thread {
-  max-width: 640px;
+  --edge: var(--difflight-color-comment-open);
+  max-width: 680px;
   margin: 4px 0;
   overflow: hidden;
-  border: 1px solid var(--difflight-color-border);
-  border-left: 3px solid var(--difflight-color-comment-open);
+  border: 1px solid color-mix(in srgb, var(--edge) 70%, var(--difflight-color-border));
   border-radius: var(--difflight-popup-corner);
   background: var(--difflight-color-background);
   box-shadow: var(--difflight-popup-shadow);
   font: var(--difflight-reading) / 1.5 var(--difflight-font);
 }
 .file > .thread {
-  margin: 12px;
+  margin: 16px;
 }
 .thread {
   scroll-margin: 60px;
@@ -1331,21 +1563,26 @@ tr:hover > td > .add,
   background: var(--removed-line);
 }
 .thread.resolved {
-  border-left-color: var(--resolved);
+  --edge: var(--resolved);
 }
 .thread.new {
-  border-left-color: var(--difflight-color-primary);
+  --edge: var(--difflight-color-primary);
+  animation: arrive 160ms ease-out;
 }
 .comment {
   display: grid;
-  grid-template-columns: 20px minmax(0, auto) 1fr auto;
-  gap: 4px 8px;
+  grid-template-columns: 24px minmax(0, auto) 1fr auto;
+  gap: 2px 8px;
   align-items: center;
-  padding: 8px 12px;
+  padding: 12px 12px 12px 14px;
 }
 .comment + .comment {
-  padding-top: 8px;
-  border-top: 1px solid var(--difflight-color-border);
+  padding-top: 0;
+}
+.comment > .avatar {
+  width: 24px;
+  height: 24px;
+  line-height: 24px;
 }
 .comment > strong {
   font-weight: 600;
@@ -1503,6 +1740,7 @@ tr:hover > td > .add,
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
+  margin-top: 6px;
 }
 .reactions button {
   height: 22px;
@@ -1527,6 +1765,9 @@ tr:hover > td > .add,
   padding: 0 8px;
   background: var(--difflight-color-danger);
   color: var(--difflight-color-on-status);
+}
+.own .delete.confirm:hover {
+  background: var(--difflight-color-danger-hover);
 }
 .written {
   white-space: pre-wrap;
@@ -1569,6 +1810,7 @@ tr:hover > td > .add,
 .actions .reply {
   flex: 1;
   background: var(--difflight-color-background-side);
+  box-shadow: none;
   color: var(--difflight-color-text-muted);
   text-align: left;
   cursor: text;
@@ -1588,7 +1830,8 @@ tr:hover > td > .add,
 .tools {
   display: flex;
   align-items: center;
-  height: var(--difflight-control);
+  height: 32px;
+  padding: 0 4px;
   overflow: hidden;
   border-bottom: 1px solid var(--difflight-color-border);
 }
@@ -1717,84 +1960,42 @@ mark[class] {
   font-style: normal;
 }
 
-/* Over the files, under the title bar: it slides in from the left, and follows the mouse */
+/* What is open in the project: a menu under the title */
 .behind-panel {
-  display: none;
   position: absolute;
-  inset: var(--difflight-bar) 0 0;
+  inset: 0;
   z-index: 4;
+  border-radius: 0;
   cursor: default;
-}
-.behind-panel.is-open {
-  display: block;
 }
 .request-panel {
   display: flex;
   position: absolute;
-  inset: var(--difflight-bar) auto 0 0;
+  top: 60px;
+  left: 56px;
   z-index: 5;
   flex-direction: column;
-  width: max(min(var(--files-width), 60vw), 320px);
-  border-right: 1px solid var(--difflight-color-border);
+  width: min(520px, 100vw - 72px);
+  max-height: min(600px, 100vh - 76px);
+  overflow: hidden;
+  border: 1px solid var(--difflight-color-border);
+  border-radius: var(--difflight-popup-corner);
   background: var(--difflight-color-background);
-  box-shadow: 8px 0 24px -8px var(--difflight-color-shadow-panel);
-  transform: translateX(calc(-100% - 32px));
-  transition:
-    transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1),
-    visibility 0s 220ms;
-  visibility: hidden;
+  box-shadow: var(--difflight-popup-shadow);
 }
-.request-panel.is-open {
-  transform: translateX(var(--dragged));
-  /* At once, for the search to take the focus */
-  transition-delay: 0s;
-  visibility: visible;
+.request-panel .find {
+  padding: 12px 12px 8px;
 }
-.request-panel.is-dragged {
-  transition: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .request-panel {
-    transition: none;
-  }
-  .loading-code,
-  .waiting,
-  .pipeline.running .line-icon {
-    animation: none;
-  }
-}
-.search,
 .filters {
   display: flex;
   flex: none;
-  gap: 8px;
-  padding: 8px 12px 0;
-}
-.filters {
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--difflight-color-border);
-}
-.search input {
-  flex: 1;
-  min-width: 0;
-  height: 28px;
-  padding: 0 8px;
-  background: var(--difflight-color-background-hover);
-}
-.search .close {
-  width: 28px;
-  height: 28px;
-  margin-right: -4px;
-  padding: 0;
-  color: var(--difflight-color-text-muted);
-}
-.search .close:hover {
-  background: var(--difflight-color-background-hover);
-  color: var(--difflight-color-text);
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 12px 8px;
 }
 .filters .group button {
-  height: var(--difflight-control);
-  padding: 0 8px;
+  display: block;
   white-space: nowrap;
 }
 .filters .count {
@@ -1803,9 +2004,9 @@ mark[class] {
   font-size: var(--difflight-small);
   font-variant-numeric: tabular-nums;
 }
+/* As wide as the name in it */
 .person {
   position: relative;
-  flex: 1;
   min-width: 0;
 }
 .person select {
@@ -1815,19 +2016,20 @@ mark[class] {
   border: 0;
   border-radius: var(--difflight-corner);
   appearance: none;
+  field-sizing: content;
   background: var(--difflight-color-background);
-  box-shadow: 0 0 0 1px var(--difflight-color-border);
-  color: inherit;
+  color: var(--difflight-color-text-muted);
   font: inherit;
   text-overflow: ellipsis;
   cursor: pointer;
 }
 .person select:hover {
   background: var(--difflight-color-background-hover);
+  color: var(--difflight-color-text);
 }
 .person .line-icon {
   position: absolute;
-  top: 5px;
+  top: 7px;
   right: 6px;
   stroke-width: 1.6;
   pointer-events: none;
@@ -1835,7 +2037,10 @@ mark[class] {
 .requests {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
+  padding: 6px;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--difflight-color-border);
+  overflow: hidden auto;
 }
 .requests .empty {
   padding: 24px 12px;
@@ -1845,8 +2050,8 @@ mark[class] {
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr);
   gap: 2px 8px;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--difflight-color-border);
+  padding: 8px 6px;
+  border-radius: var(--difflight-corner);
   color: inherit;
   text-decoration: none;
 }
@@ -1861,19 +2066,20 @@ mark[class] {
   height: 20px;
   line-height: 20px;
 }
-.headline {
+.requests strong {
   display: -webkit-box;
   overflow: hidden;
+  font-weight: 400;
+  overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
-.headline strong {
-  font-weight: 400;
+.requests [aria-current] strong {
+  font-weight: 600;
 }
 .request-number {
-  margin-right: 2px;
-  color: var(--difflight-color-primary);
-  font-weight: 700;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
 }
 .details {
   display: flex;
@@ -1886,11 +2092,18 @@ mark[class] {
 }
 .statuses {
   display: flex;
-  grid-column: 2;
-  gap: 12px;
-  color: var(--difflight-color-text-muted);
-  font-size: var(--difflight-small);
-  white-space: nowrap;
+  flex: none;
+  gap: 8px;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+/* Read aloud, and not drawn */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 .status-label {
   display: flex;
@@ -1925,10 +2138,10 @@ mark[class] {
 }
 /* The shape of the rows to come */
 .waiting {
-  height: 100%;
+  height: 240px;
   background: repeating-linear-gradient(
-    var(--difflight-color-background-side) 0 53px,
-    transparent 53px 56px
+    var(--difflight-color-background-hover) 0 54px,
+    transparent 54px 60px
   );
   mask-image: linear-gradient(black, transparent 60%);
   animation: breathe 1.2s ease-in-out infinite alternate;
@@ -1937,16 +2150,6 @@ mark[class] {
   to {
     opacity: 0.4;
   }
-}
-.grip {
-  position: absolute;
-  inset: 0 -4px 0 auto;
-  width: 8px;
-  cursor: ew-resize;
-  touch-action: none;
-}
-.grip:is(:hover, :active) {
-  background: linear-gradient(var(--difflight-color-primary)) center / 2px 100% no-repeat;
 }
 .people {
   border-top: 1px solid var(--difflight-color-border);
@@ -1971,4 +2174,13 @@ mark[class] {
 }
 .people span {
   color: var(--difflight-color-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

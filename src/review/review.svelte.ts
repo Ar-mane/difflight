@@ -18,7 +18,7 @@ import { readStored, writeStored } from '../lib/site-storage';
 import { Conversation, type IsShown } from './conversation.svelte';
 import { readDrafts, saveDraft, type Draft } from './drafts';
 import { filePlaceOf } from './line-range';
-import { revealLines, type Direction } from './hidden-lines';
+import { revealFile, revealLines, type Direction } from './hidden-lines';
 import { findCode } from './find-code';
 import { findQuickReason, isInPatterns } from './quick-look';
 import { RequestPicker } from './request-picker.svelte';
@@ -34,7 +34,15 @@ import {
 } from './review-tree';
 import { loadDrawSchema } from './load-schema';
 import { readReviewedKeys, reviewKeyOf, saveReviewed } from './reviewed-files';
-import { findSection, readSections, SECTION_FILE, type Section } from './sections';
+import {
+  findSection,
+  hasOwnSections,
+  NO_RULES,
+  readProjectRules,
+  SECTION_FILE,
+  type ProjectRules,
+  type Section,
+} from './sections';
 import { createStillPage } from './still-page';
 
 export type Layout = 'unified' | 'split';
@@ -97,12 +105,15 @@ export class Review {
   settings = $state.raw(cleanSettings());
   layout = $state(readStored(LAYOUT_STORAGE_KEY, isLayout) ?? 'unified');
   /** How the project splits its files. Most have nothing to say about it. */
-  sections = $state.raw<Section[]>([]);
+  projectRules = $state.raw<ProjectRules>(NO_RULES);
+  readonly sections = $derived(this.projectRules.sections);
+  /** Without them, the files follow the folders, even when some are hidden. */
+  readonly hasOwnSections = $derived(hasOwnSections(this.sections));
   isSplit = $state(readStored(SECTIONS_STORAGE_KEY, isBoolean) ?? true);
   fileView = $state(readStored(FILE_VIEW_STORAGE_KEY, isFileView) ?? 'tree');
   readonly treeOptions: TreeOptions = $derived({
     view: this.fileView,
-    sections: this.isSplit ? this.sections : [],
+    sections: this.isSplit || !this.hasOwnSections ? this.sections : [],
   });
   isLoading = $state(false);
   filter = $state('');
@@ -129,6 +140,8 @@ export class Review {
   );
   readonly picker = new RequestPicker(() => this.source);
   readonly #revealedHunks = new SvelteMap<string, Hunk[]>();
+  /** The files shown from their first line to their last. */
+  readonly wholeFiles = new SvelteSet<string>();
 
   // Apart from the other settings, so that a new colour does not sort the files again
   readonly #quickLook = $derived(this.settings.quickLook);
@@ -142,8 +155,12 @@ export class Review {
         .sort(compareThreads);
       // Someone had something to say about it: it deserves a real look
       const isDiscussed = threads.length > 0;
-      const found = findSection(this.sections, file.path);
-      const section = isDiscussed && found?.isFolded ? null : found;
+      const section = isDiscussed
+        ? findSection(
+            this.sections.filter(({ isFolded }) => !isFolded),
+            file,
+          )
+        : this.#findSection(file);
       return {
         ...file,
         hunks: this.#revealedHunks.get(file.path) ?? file.hunks,
@@ -193,10 +210,11 @@ export class Review {
     this.error = '';
     try {
       const change = await this.source.load();
-      this.sections = await this.#readSections(change);
+      this.projectRules = await this.#readProjectRules(change);
       this.conversation.show(change);
       this.texts.clear();
       this.#revealedHunks.clear();
+      this.wholeFiles.clear();
       this.change = change;
       const files = this.#orderedFiles;
       const firstFile = findFileToReview(files) ?? files[0];
@@ -211,14 +229,29 @@ export class Review {
   };
 
   // From the target branch: a change must not hide its own files. Most projects have no such file
-  #readSections = async (change: Change) =>
-    readSections(await this.source.readTargetFile(change, SECTION_FILE).catch(() => ''));
+  #readProjectRules = async (change: Change) =>
+    readProjectRules(await this.source.readTargetFile(change, SECTION_FILE).catch(() => ''));
 
   #findQuickReason(file: ChangedFile, section: Section | null) {
     if (section?.isFolded) {
       return section.name;
     }
-    return isInPatterns(file, this.#quickLook) ? 'your list' : findQuickReason(file);
+    if (isInPatterns(file, this.#quickLook)) {
+      return 'your list';
+    }
+    const { isQuickLook } = this.projectRules;
+    const reason = findQuickReason(file);
+    if (!isQuickLook) {
+      return reason;
+    }
+    // The project can write its own rules, and then these are the only ones
+    return isQuickLook(file) ? (reason ?? 'project list') : null;
+  }
+
+  // What the project wants to read quickly leaves its section, but what it hides stays hidden
+  #findSection(file: ChangedFile) {
+    const section = findSection(this.sections, file);
+    return !section?.isFolded && this.projectRules.isQuickLook?.(file) ? null : section;
   }
 
   /** Only for who can comment: without a token, GitHub only answers a few times an hour. */
@@ -392,10 +425,29 @@ export class Review {
   }
 
   async revealLines({ path }: OpenFile, gap: { index: number; direction: Direction }) {
+    const texts = await this.#readTexts(path);
+    this.#revealedHunks.set(path, revealLines(this.#findHunks(path), texts, gap));
+  }
+
+  /** Shows the whole file, or only its changes again. */
+  async toggleWholeFile({ path }: OpenFile) {
+    if (this.wholeFiles.delete(path)) {
+      this.#revealedHunks.delete(path);
+      return;
+    }
+    const texts = await this.#readTexts(path);
+    this.#revealedHunks.set(path, revealFile(this.#findHunks(path), texts));
+    this.wholeFiles.add(path);
+  }
+
+  #findHunks(path: string) {
+    return this.files.find((file) => file.path === path)?.hunks ?? [];
+  }
+
+  async #readTexts(path: string) {
     const texts = this.texts.get(path) ?? (await this.#readLines(path));
     this.texts.set(path, texts);
-    const { hunks = [] } = this.files.find((file) => file.path === path) ?? {};
-    this.#revealedHunks.set(path, revealLines(hunks, texts, gap));
+    return texts;
   }
 
   async readFile(version: FileVersion): Promise<string> {
@@ -404,6 +456,9 @@ export class Review {
 
   async #readLines(path: string): Promise<string[]> {
     const text = await this.readFile({ path, side: 'new' });
+    if (text.includes('\0')) {
+      throw new Error('This file is not a text.');
+    }
     return text.replace(/\n$/, '').split(/\r?\n/);
   }
 

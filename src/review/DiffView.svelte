@@ -1,10 +1,12 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import CopyButton from './CopyButton.svelte';
   import { countLines, findUnplacedThreads, limitHunks, MAX_DRAWN_LINES } from './diff-rows';
   import DiffHunk from './DiffHunk.svelte';
   import FileComposer from './FileComposer.svelte';
   import FilePreview from './FilePreview.svelte';
   import FileTitle from './FileTitle.svelte';
+  import { hasHiddenLines } from './hidden-lines';
   import HiddenLines from './HiddenLines.svelte';
   import { filePlaceOf, linePlaceOf } from './line-range';
   import Icon from './Icon.svelte';
@@ -18,6 +20,9 @@
   let { review, file }: { review: Review; file: OpenFile } = $props();
 
   let isWhole = $state(false);
+  let isReading = $state(false);
+  let error = $state('');
+  let header: HTMLElement;
 
   const lineCount = $derived(countLines(file.hunks));
   const isCut = $derived(!isWhole && !review.foundLine && lineCount > MAX_DRAWN_LINES);
@@ -37,6 +42,49 @@
     }[file.status],
   );
 
+  const isWholeFile = $derived(review.wholeFiles.has(file.path));
+  const canShowWholeFile = $derived(
+    !isPreview &&
+      !file.note &&
+      file.status !== 'added' &&
+      file.status !== 'deleted' &&
+      (isWholeFile || hasHiddenLines(file.hunks, review.texts.get(file.path)?.length)),
+  );
+
+  // The same line stays at the same height, unless the user is at the top: they want the start
+  function keepPlace() {
+    const screen = header.closest('.diff');
+    const findRows = () => [...(screen?.querySelectorAll('.hunk tr:has(.number)') ?? [])];
+    const nameRow = (row: Element) =>
+      [...row.querySelectorAll('.number')].map((cell) => parseInt(cell.textContent)).join();
+    const isSeen = (row: Element) =>
+      row.getBoundingClientRect().top >= header.getBoundingClientRect().bottom;
+    const row = screen?.scrollTop ? findRows().find(isSeen) : undefined;
+    if (!screen || !row) {
+      return () => {};
+    }
+    const name = nameRow(row);
+    const { top } = row.getBoundingClientRect();
+    return () => {
+      const same = findRows().find((other) => nameRow(other) === name);
+      screen.scrollTop += same ? same.getBoundingClientRect().top - top : 0;
+    };
+  }
+
+  async function toggleWholeFile() {
+    isReading = true;
+    error = '';
+    try {
+      const restorePlace = keepPlace();
+      await review.toggleWholeFile(file);
+      await tick();
+      restorePlace();
+    } catch (reason) {
+      error = (reason as Error).message;
+    }
+    isReading = false;
+  }
+
   const shownPlaces = $derived(
     new Set(file.hunks.flatMap(({ lines }) => lines.map((line) => linePlaceOf(file, line)))),
   );
@@ -48,7 +96,7 @@
 </script>
 
 <div class="file">
-  <header class="file-header">
+  <header class="file-header" bind:this={header}>
     <TreeIcon kind="file" name={file.name} />
     <FileTitle {file} />
     <CopyButton text={file.path} label="Copy the path" />
@@ -66,6 +114,17 @@
         </button>
       </div>
     {/if}
+    {#if canShowWholeFile}
+      <button
+        class="whole-file"
+        title={isWholeFile ? 'Show only the changes' : 'Show all the content of the file'}
+        disabled={isReading}
+        onclick={toggleWholeFile}
+      >
+        <Icon name="unfold" />
+        <span>{isWholeFile ? 'Only changes' : 'Whole file'}</span>
+      </button>
+    {/if}
     {#if review.change?.canComment}
       <button
         class="comment-file"
@@ -73,7 +132,7 @@
         onclick={() => review.write(filePlaceOf(file))}
       >
         <Icon name="comment" />
-        Comment
+        <span>Comment</span>
       </button>
     {/if}
     <button
@@ -87,6 +146,9 @@
       {review.isOpenFileReviewed ? 'Reviewed' : 'Mark as reviewed'}
     </button>
   </header>
+  {#if error}
+    <p class="note error" role="alert">{error}</p>
+  {/if}
   {#if note && !isPreview}
     <p class="note">{note}</p>
   {/if}

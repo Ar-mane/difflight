@@ -23,17 +23,19 @@
   onclick={onChoose}
 >
   <Face person={request.author} />
-  <span class="headline">
-    <b class="request-number">{request.reference}</b>
-    <strong>{request.title}</strong>
-  </span>
+  <strong>{request.title}</strong>
   <span class="details">
+    <b class="request-number">{request.reference}</b>
     <span class="author">{request.author.name}</span>
     <time datetime={request.date} title="Created {describeDate(request.date)}">
       {describeAge(request.date)}
     </time>
     {#if request.isDraft}<span class="mark">Draft</span>{/if}
-    {#if reviewedCount > 0}<span class="mark done">✓ {reviewedCount} reviewed</span>{/if}
+    {#if reviewedCount > 0}
+      <span class="mark done" title="Files that you reviewed">
+        ✓ {reviewedCount} <span class="unseen">reviewed</span>
+      </span>
+    {/if}
+    {#if status}<RequestStatuses {status} />{/if}
   </span>
-  {#if status}<RequestStatuses {status} />{/if}
 </a>

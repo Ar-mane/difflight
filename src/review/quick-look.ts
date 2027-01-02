@@ -22,6 +22,9 @@ const MEANINGFUL_INDENTATION =
 
 const removeSpaces = (lines: Line[]) => lines.map(({ text }) => text.replace(/\s/g, '')).join('');
 
+const isOnlyMoved = ({ status, hunks, note }: ChangedFile) =>
+  status === 'renamed' && hunks.length === 0 && !note;
+
 function isOnlyWhitespace({ path, hunks }: ChangedFile) {
   if (hunks.length === 0 || MEANINGFUL_INDENTATION.test(path)) {
     return false;
@@ -32,6 +35,14 @@ function isOnlyWhitespace({ path, hunks }: ChangedFile) {
     return removeSpaces(removed) === removeSpaces(added);
   });
 }
+
+/** What the name of a file cannot say. A project writes these words in its sections. */
+export const CHANGE_RULES: Record<string, (file: ChangedFile) => boolean> = {
+  'is:moved': isOnlyMoved,
+  'is:whitespace': isOnlyWhitespace,
+  // Only GitLab tells it
+  'is:generated': ({ isGenerated }) => isGenerated,
+};
 
 // Only `*` has a meaning. Not turned into a RegExp: a shared profile could make it very slow
 function matchesPattern(text: string, pattern: string) {
@@ -64,7 +75,7 @@ export function isInPatterns({ path, name }: ChangedFile, patterns: string) {
 }
 
 export function findQuickReason(file: ChangedFile): string | null {
-  if (file.status === 'renamed' && file.hunks.length === 0 && !file.note) {
+  if (isOnlyMoved(file)) {
     return 'moved';
   }
   if (file.isGenerated) {

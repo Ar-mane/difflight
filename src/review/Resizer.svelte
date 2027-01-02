@@ -4,7 +4,7 @@
   let { width = $bindable() }: { width: number } = $props();
 
   const STORAGE_KEY = 'difflight-files-width';
-  const LIMITS = { default: 320, min: 240, max: 900, step: 20 };
+  const LIMITS = { default: 340, min: 240, max: 900, step: 20 };
 
   const isNumber = (value: unknown) => typeof value === 'number';
   const limit = (wanted: number) => Math.min(Math.max(Math.round(wanted), LIMITS.min), LIMITS.max);

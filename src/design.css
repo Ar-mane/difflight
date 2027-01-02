@@ -1,5 +1,5 @@
 /* Every colour and size of Difflight, for the pop-up and for the review.
-   Small, flat and dense, like a code editor. Only comments float above the code.
+   Quiet and flat: the code is a sheet on a soft background, and colours are kept for what matters.
 
    A theme is another value for each --difflight-color. Only two kinds of colours are not here:
    those that the user chooses for the diff and the resolved threads (lib/settings.ts),
@@ -8,24 +8,24 @@
 :root,
 :host {
   /* Backgrounds */
-  --difflight-color-background: light-dark(#ffffff, #1e1f22); /* The code, cards and buttons */
-  --difflight-color-background-side: light-dark(#f6f7f9, #18191c); /* The bars and side lists */
-  --difflight-color-background-hover: light-dark(#eceef1, #2a2c31); /* Under the mouse */
-  --difflight-color-background-selected: light-dark(#dcebff, #1a3353); /* The open file */
+  --difflight-color-background: light-dark(#ffffff, #1a1b1f); /* The code, cards and buttons */
+  --difflight-color-background-side: light-dark(#f5f6f8, #111215); /* The bars and side lists */
+  --difflight-color-background-hover: light-dark(#e9ebef, #282a30); /* Under the mouse */
+  --difflight-color-background-selected: light-dark(#deeafd, #1c3050); /* The open file */
   --difflight-color-page: #ffffff; /* Behind the preview of a web page */
 
   /* Texts */
-  --difflight-color-text: light-dark(#1f2328, #d7dae0); /* What is read first */
-  --difflight-color-text-muted: light-dark(#5f6772, #979ea9); /* Details and folders */
-  --difflight-color-text-faint: light-dark(#7d8590, #7d8490); /* Files in a folder */
+  --difflight-color-text: light-dark(#1b1e24, #e1e4e9); /* What is read first */
+  --difflight-color-text-muted: light-dark(#5b636f, #9ba2ad); /* Details and folders */
+  --difflight-color-text-faint: light-dark(#6c7480, #848b97); /* Files in a folder */
 
   /* Borders */
-  --difflight-color-border: light-dark(#dfe2e7, #33353b); /* Between two parts */
+  --difflight-color-border: light-dark(#e2e4e9, #2d2f36); /* Between two parts */
   --difflight-color-border-strong: light-dark(#868d98, #727986); /* Checkboxes and fields */
 
   /* Primary: where the user is, and the next step */
-  --difflight-color-primary: light-dark(#0a64c9, #6cb0ff); /* Main buttons, links, the focus */
-  --difflight-color-primary-hover: light-dark(#0853a8, #8cc1ff); /* Under the mouse */
+  --difflight-color-primary: light-dark(#1a62d0, #78b0ff); /* Main buttons, links, the focus */
+  --difflight-color-primary-hover: light-dark(#124fae, #98c3ff); /* Under the mouse */
   --difflight-color-on-primary: light-dark(#ffffff, #10243a); /* Text on primary */
 
   /* Success: approve, passed, reviewed */
@@ -75,21 +75,21 @@
   --difflight-color-code-name: light-dark(#0a5fbf, #7ab8ff); /* Functions and classes */
 
   /* Shadows */
-  --difflight-color-shadow-near: light-dark(rgb(31 35 40 / 10%), rgb(0 0 0 / 40%)); /* Card edge */
-  --difflight-color-shadow-far: light-dark(rgb(31 35 40 / 22%), rgb(0 0 0 / 60%)); /* Card */
-  --difflight-color-shadow-panel: rgb(0 0 0 / 20%); /* Beside the list of requests */
+  --difflight-color-shadow-near: light-dark(rgb(27 30 36 / 6%), rgb(0 0 0 / 30%)); /* Card edge */
+  --difflight-color-shadow-far: light-dark(rgb(27 30 36 / 16%), rgb(0 0 0 / 55%)); /* Card */
 
   --difflight-font: 'Segoe UI Variable Text', system-ui, sans-serif;
   --difflight-code-font: 'Cascadia Code', ui-monospace, Consolas, monospace;
   --difflight-small: 12px;
   --difflight-text: 13px;
-  --difflight-reading: 13px;
+  --difflight-reading: 14px;
 
-  --difflight-control: 24px;
-  --difflight-bar: 36px;
-  --difflight-corner: 5px;
+  --difflight-control: 28px;
+  --difflight-bar: 44px;
+  --difflight-top: 64px;
+  --difflight-corner: 6px;
 
-  --difflight-popup-corner: 8px;
+  --difflight-popup-corner: 10px;
   --difflight-popup-shadow:
-    0 1px 2px var(--difflight-color-shadow-near), 0 8px 24px -6px var(--difflight-color-shadow-far);
+    0 1px 2px var(--difflight-color-shadow-near), 0 10px 28px -8px var(--difflight-color-shadow-far);
 }

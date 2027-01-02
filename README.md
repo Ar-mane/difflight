@@ -21,7 +21,7 @@ GitLab colours the whole line and barely marks the words that changed. Difflight
 
 ## Review mode
 
-On a merge request, a pull request or a commit, click **Review with Difflight**, beside the tabs of the page. Difflight opens its own screen above the page: the diff of one file, a title bar and a tree of the files. It is the same on GitLab and on GitHub. Tick a file once you reviewed it, or a folder to tick all its files: they turn green, and stay in their place. If a file changes later, its tick goes away. A tick stays when only the line numbers moved, as after a rebase. Buttons above the tree switch between folders and a plain list of files. Drag the edge of the tree to widen it. Click the title at the top to slide in the list of what is open in the project, the newest first: search a number, a title, a person or a branch, or keep only yours, or those of one person. Each one says if it is approved, how many threads are left to resolve, and if it has conflicts. On GitHub, this needs a token. Next to it, the branches and their commits are links. An icon copies the name of a branch. Then comes the last pipeline: passed, failed, running, pending or stopped. Click it to open it. It follows a running pipeline by itself. GitHub can run several workflows for one commit: Difflight shows the one that needs a look first, and only knows those of GitHub Actions. **Exit** on the right leaves the review. The same button on the list of merge requests or pull requests starts there. 
+On a merge request, a pull request or a commit, click **Review with Difflight**, beside the tabs of the page. Difflight opens its own screen above the page: the diff of one file, a title bar and a tree of the files. It is the same on GitLab and on GitHub. Tick a file once you reviewed it, or a folder to tick all its files: they fade behind a green tick, and stay in their place. If a file changes later, its tick goes away. A tick stays when only the line numbers moved, as after a rebase. Buttons above the tree switch between folders and a plain list of files. Drag the edge of the tree to widen it. Click the title at the top to open the menu of what is open in the project, the newest first: search a number, a title, a person or a branch, or keep only yours, or those of one person. Signs on the right of each one say if it is approved, how many threads are left to resolve, and if it has conflicts: hold the mouse over a sign to read it. A click outside closes the menu. On GitHub, this needs a token. Under the title, you see who opened it, and the branches and their commits are links. An icon copies the name of a branch. Then comes the last pipeline: passed, failed, running, pending or stopped. Click it to open it. It follows a running pipeline by itself. GitHub can run several workflows for one commit: Difflight shows the one that needs a look first, and only knows those of GitHub Actions. The arrow on the left leaves the review. The same button on the list of merge requests or pull requests starts there. 
 
 **Preview** shows a file as it looks, before and after the change, side by side in **Split**:
 
@@ -34,7 +34,7 @@ On the far right, a line of faces shows every thread, file by file, from top to 
 
 The files that rarely need a careful read wait at the end, in **Quick look**, where one click ticks them all: lock files, snapshots, generated or third-party code, files that only moved, and whitespace changes. You can add your own files in the **Options** tab, one per line or with commas between them, such as `*.Designer.cs` or `docs/*`. A file with a comment, or where indentation matters, such as Python or YAML, stays with the others.
 
-A project can also split its changes into **sections**, such as domain, front and tests: see [the `.difflight` file](#the-difflight-file).
+A project can also split its changes into **sections**, such as domain, front and tests: see [the `.difflight.yml` file](#the-difflightyml-file).
 
 ![Review mode: the list of files on the left, and on the right the diff of one file, with a comment that suggests a change](store/images/review.png)
 
@@ -53,62 +53,139 @@ A project can also split its changes into **sections**, such as domain, front an
 
 The field above the list also searches the added and removed lines. Files that cannot be shown are not searched.
 
+Between two changes, a click shows 20 more lines. **Whole file**, next to the name, shows all the content of the file with the changes in place, also for a file that only moved. Another click goes back to the changes.
+
 To comment, hover a line and click the `+` next to its number. Drag from that `+` to another line to comment on several lines. To comment on the whole file, use **Comment**, next to its name. **Preview** shows it as the site will. `Ctrl` + `Enter` sends it. Until then, the text is kept in your browser, even if you leave or reload the page. Type `@` to choose someone to mention. Hover a comment to react with an emoji. You can edit and delete your own comments, and **Apply** a suggestion, which adds a commit. A comment is sent at once: there are no pending reviews yet. **Request changes** and **Approve** ask for a second click, because GitLab tells the others at once. When you can comment, new commits and comments are looked for every minute, and when you come back to the page. If new commits arrived since you opened the review, GitLab refuses the approval.
 
 On GitHub, public repositories work without an account, for a few pull requests per hour. To comment, to open private repositories, and to see which threads are resolved, add an access token.
 
-### The `.difflight` file
+### The `.difflight.yml` file
 
-By default, the review follows the folders. With a `.difflight` file at the root of the project, it follows **sections** that you choose, in the order of the file, so that everyone reads what matters first:
+By default, the review follows the folders. With a `.difflight.yml` file at the root of the project, in [YAML](https://yaml.org), the project chooses what everyone reads first, what is quick to read, and what nobody has to read. Its three parts are all optional:
 
+```yaml
+# Quick to read: at the end of the list
+quick-look: |
+  *.lock
+  is:moved
+
+# Nobody has to read them: closed, after all the others
+hidden: |
+  *.pdf
+  /assets/
+
+# Your own parts of the project, in the order of the review
+sections:
+  - name: Domain
+    icon: target
+    color: purple
+    focus: true
+    files: |
+      src/domain/**
+
+  - name: Back
+    icon: server
+    color: orange
+    files: |
+      src/api/**
+      src/infrastructure/**
+
+  - name: Tests
+    icon: flask
+    color: green
+    list: true
+    files: |
+      *.test.ts
+      e2e/**
 ```
-# What matters most
-[Domain] icon=target color=purple focus
-src/domain/**
 
-[Back] icon=server color=orange
-src/api/**
-src/infrastructure/**
-
-[Front] icon=browser color=pink
-web/**
-
-[Tests] icon=flask color=green list
-*.test.ts
-e2e/**
-
-# What nobody has to read
-[Ignored] icon=hidden folded
-*.snap
-*.pdf
-/assets/
-```
-
-Each section starts with its name between brackets, then its options on the same line, in any order:
+**Your sections.** Each one has a `name` and its `files`, then what you want of these:
 
 | Option | What it does |
 | --- | --- |
-| `icon=` | `book`, `box`, `browser`, `card`, `code`, `database`, `flask`, `folder`, `globe`, `heart`, `hidden`, `lock`, `route`, `search`, `server`, `sliders` or `target`. Without it, a folder |
-| `color=` | `blue`, `green`, `orange`, `pink`, `purple`, `red` or `teal`. Without it, grey |
-| `focus` | Colours the background of the title, for what matters most |
-| `folded` | For the files to ignore: see below |
-| `list` | Shows this section as a plain list, even when the others show their folders |
+| `icon` | `book`, `box`, `browser`, `card`, `code`, `database`, `flask`, `folder`, `globe`, `heart`, `hidden`, `lock`, `route`, `search`, `server`, `sliders` or `target`. Or any emoji, such as `🚀`: on Windows, `Win` + `.` opens the list. Without it, a folder |
+| `color` | `blue`, `green`, `orange`, `pink`, `purple`, `red` or `teal`. Without it, grey |
+| `focus: true` | Colours the background of the title, for what matters most |
+| `list: true` | Shows this section as a plain list, even when the others show their folders |
 
-**Which files.** Under the name, write one rule per line, as in [`.gitignore`](https://git-scm.com/docs/gitignore#_pattern_format):
+**Which files.** After the `|`, write one rule per line, as in [`.gitignore`](https://git-scm.com/docs/gitignore#_pattern_format). A list works too, `["*.pdf", "/assets/"]`, but YAML then wants quotes around what starts with `*` or `!`.
 
 | Rule | Files |
 | --- | --- |
 | `*.pdf` | Every PDF, in any folder |
 | `/assets/` | The `assets` folder at the root, with all it contains |
 | `src/domain/**` | Everything in `src/domain` |
-| `!*.sql` | Leaves these files out of the section |
+| `!*.sql` | Takes these files out of the rules above it |
+| `is:moved` | Moved or renamed, without any other change |
+| `is:whitespace` | Only spaces and line breaks changed, where indentation has no meaning |
+| `is:generated` | Those that GitLab marks as generated. GitHub does not say it |
 
-- **When several sections want a file, the last one wins.** Above, `src/domain/price.test.ts` is in **Tests**, not in **Domain**. So put a wide rule, such as `src/**`, before the more precise ones.
-- What no section wants is in **Everything else**, so no file is ever lost.
+The `is:` rules are about what happened to a file, which its name cannot say. `!` does not work on them.
 
-**Files to ignore.** What counts is the word `folded`, not the name of the section, and you can have several of them. Their files wait at the end, in a closed section, and do not count in what is left to read. One click still opens them. A file with a comment is never there: it goes to **Everything else**.
+**When several parts want a file**, `hidden` wins, then `quick-look`, then the last of your sections. Above, `src/domain/price.test.ts` is in **Tests**, not in **Domain**. So put a wide rule, such as `src/**`, before the more precise ones. What no part wants is in **Everything else**, so no file is ever lost.
 
-**On the screen.** A section folds once all its files are reviewed. Inside a section, the files are in their folders. Above the list, one button turns the sections on or off, and two others choose between folders and a plain list: they work together, in any combination. Without the sections, the files to ignore are in **Quick look**.
+**Quick look.** Without `quick-look`, Difflight chooses [these files](#review-mode) by itself. With it, only what you write counts. This one does the same as Difflight by itself, so copy it, then add and remove what you want:
+
+```yaml
+quick-look: |
+  # Lock files
+  *.lock
+  package-lock.json
+  npm-shrinkwrap.json
+  pnpm-lock.yaml
+  packages.lock.json
+  gradle.lockfile
+  .terraform.lock.hcl
+  Package.resolved
+  bun.lockb
+  go.sum
+
+  # Snapshots of the tests
+  *.snap
+  __snapshots__/
+  *-snapshots/
+
+  # Generated code
+  *.min.js
+  *.min.css
+  *.js.map
+  *.css.map
+  *.pb.go
+  *.pb.cc
+  *.pb.h
+  *_pb2.py
+  *_pb2_grpc.py
+  *.g.dart
+  *.g.cs
+  *.gen.ts
+  *.generated.*
+  *_generated.*
+  zz_generated*
+  __generated__/
+  is:generated
+
+  # Code of others
+  vendor/
+  node_modules/
+
+  # Moved or renamed, with nothing else changed
+  is:moved
+
+  # Only spaces and line breaks changed
+  is:whitespace
+```
+
+**Hidden and quick files** do not count in what is left to read. One click still opens them. A file with a comment is never there: it stays in its section.
+
+**On the screen.** A section folds once all its files are reviewed. Inside a section, the files are in their folders. Above the list, one button turns your sections on or off, and two others choose between folders and a plain list: they work together, in any combination. Without the sections, the hidden files are in **Quick look**.
+
+**A mistake in the file**, such as an unknown colour, is written above the list. The rest of the file still counts.
+
+**Help in your editor.** With this first line in the file, the editor suggests the icons, the colours and the options, and underlines what does not exist. In VS Code, it needs the [YAML extension](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml):
+
+```yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Ar-mane/difflight/main/difflight.schema.json
+```
 
 **Where to put it.** Difflight reads the file on the target branch, often `main`, and not in the change itself: nobody can hide files from who reviews them. So it works once it is merged, for every open merge request and pull request to that branch. Without the file, nothing changes.
 
@@ -169,4 +246,4 @@ The author receives no data from you. Difflight only talks to the sites you add:
 
 Difflight is an independent project, not affiliated with GitLab Inc. or GitHub, Inc. GitLab is a trademark of GitLab Inc. and GitHub of GitHub, Inc.
 
-The file and folder icons come from [vscode-icons](https://github.com/vscode-icons/vscode-icons). They keep [their own license](public/icons/vscode/LICENSE.md), CC BY-SA 4.0. The code is coloured by [highlight.js](https://highlightjs.org), and the screens are drawn by [Svelte](https://svelte.dev). [dbml](https://dbml.dbdiagram.io) reads the schemas, and [dagre](https://github.com/dagrejs/dagre) places their tables. [Their licenses](public/licenses) are BSD-3-Clause, MIT and Apache 2.0.
+The file and folder icons come from [vscode-icons](https://github.com/vscode-icons/vscode-icons). They keep [their own license](public/icons/vscode/LICENSE.md), CC BY-SA 4.0. The code is coloured by [highlight.js](https://highlightjs.org), and the screens are drawn by [Svelte](https://svelte.dev). [dbml](https://dbml.dbdiagram.io) reads the schemas, and [dagre](https://github.com/dagrejs/dagre) places their tables. [js-yaml](https://github.com/nodeca/js-yaml) reads the file of a project. [Their licenses](public/licenses) are BSD-3-Clause, MIT and Apache 2.0.

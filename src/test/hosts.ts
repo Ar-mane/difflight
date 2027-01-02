@@ -90,6 +90,7 @@ export function gitlabThread(options: Partial<typeof THREAD>) {
 
 export const MERGE_REQUEST = {
   title: 'Add taxes',
+  author: { username: 'sam', name: 'Sam Lee', avatarUrl: '/uploads/sam.png' },
   sourceBranch: 'taxes',
   targetBranch: 'main',
   sourceProject: { fullPath: 'sam/shop' },
@@ -121,7 +122,7 @@ export function createGitlabAnswers({
   ...rest
 }: GitlabOptions = {}): Answers {
   return {
-    'files/.difflight/raw': { status: 404 },
+    'files/.difflight.yml/raw': { status: 404 },
     ...(rest as Answers),
     [`GET ${GITLAB_API}/notes`]: { body: notes },
     'GET ': { body: GITLAB_FILES },
@@ -189,6 +190,11 @@ const GITHUB_THREAD = {
   },
 };
 
+const PULL_REQUEST = {
+  title: 'Add taxes',
+  user: { login: 'sam', avatar_url: 'https://github.com/sam.png' },
+};
+
 export const createGithubAnswers = (options: object = {}): Answers => ({
   ...options,
   'pulls/7/files': {
@@ -208,7 +214,7 @@ export const createGithubAnswers = (options: object = {}): Answers => ({
   },
   'pulls/7': {
     body: {
-      title: 'Add taxes',
+      ...PULL_REQUEST,
       head: { ref: 'taxes', sha: 'abc', repo: null },
       base: { ref: 'main', sha: 'target', repo: { html_url: 'https://github.com/team/shop' } },
     },

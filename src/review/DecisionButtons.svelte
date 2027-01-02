@@ -3,7 +3,13 @@
   import ConfirmedButton from './ConfirmedButton.svelte';
   import { describeApproval, describeRequest } from './describe-decision';
 
-  let { decision, change }: { decision: Decision; change: Change } = $props();
+  interface Props {
+    decision: Decision;
+    change: Change;
+    /** Every file is reviewed: the answer is the next step. */
+    isReady: boolean;
+  }
+  let { decision, change, isReady }: Props = $props();
 
   let answer = $state.raw<DecisionState | null>(null);
   let error = $state('');
@@ -28,7 +34,7 @@
   refresh();
 </script>
 
-<div class="decision" role="status">
+<div class={['decision', { 'is-ready': isReady }]} role="status">
   {#if answer && request && approval}
     {#if error}
       <span title={error}>{error}</span>
