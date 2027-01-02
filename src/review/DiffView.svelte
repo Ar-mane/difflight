@@ -150,7 +150,7 @@
       onclick={() => review.finishFile()}
     >
       <Icon name="check" />
-      {review.isOpenFileReviewed ? 'Reviewed' : 'Mark as reviewed'}
+      <span>{review.isOpenFileReviewed ? 'Reviewed' : 'Mark as reviewed'}</span>
     </button>
   </header>
   {#if error}

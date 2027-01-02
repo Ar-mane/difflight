@@ -100,7 +100,7 @@
           "enum": ["blue", "green", "orange", "pink", "purple", "red", "teal"]
         },
         "focus": {
-          "description": "Colours the background of the title, for what matters most",
+          "description": "Colours the name too, for what matters most",
           "type": "boolean"
         },
         "list": {

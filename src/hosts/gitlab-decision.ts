@@ -7,6 +7,7 @@ import {
   type InMergeRequest,
 } from './gitlab-api';
 import type { Decision, DecisionState } from './types';
+import { NEWER_COMMITS } from './types';
 
 interface User {
   username: string;
@@ -37,20 +38,31 @@ const REQUEST_CHANGES_QUERY = `mutation ($project: ID!, $iid: String!) {
   mergeRequestRequestChanges(input: { projectPath: $project, iid: $iid }) { errors }
 }`;
 
-const NEWER_COMMITS = 409;
+const CONFLICT = 409;
+
+function explainRefusal(state: string, canAnswer: boolean): string {
+  if (state !== 'opened') {
+    return `This merge request is ${state}`;
+  }
+  return canAnswer ? '' : 'GitLab does not let you approve this merge request';
+}
 
 function readState(data: DecisionData): DecisionState {
   const { state, author, userPermissions, approvedBy, reviewers } = readMergeRequest(data);
   const isMe = ({ username }: User) => username === data.currentUser?.username;
   const myReview = reviewers.nodes.find(isMe)?.mergeRequestInteraction;
   const isMine = author !== null && isMe(author);
+  const isApproved = approvedBy.nodes.some(isMe);
+  const canAnswer = userPermissions.canApprove || isApproved;
+  const refusal = explainRefusal(state, canAnswer);
+  // GitLab keeps this answer on a reviewer, and makes everyone but the author a reviewer
+  const canRequest = !isMine || myReview !== undefined;
   return {
-    state,
-    canApprove: userPermissions.canApprove,
-    isApproved: approvedBy.nodes.some(isMe),
-    // GitLab keeps this answer on a reviewer, and makes everyone but the author a reviewer
-    canRequestChanges: !isMine || myReview !== undefined,
+    isApproved,
     hasRequestedChanges: myReview?.reviewState === 'REQUESTED_CHANGES',
+    approvalRefusal: refusal,
+    requestRefusal:
+      refusal || (canRequest ? '' : 'You cannot request changes on your own merge request'),
   };
 }
 
@@ -61,8 +73,8 @@ export function createGitlabDecision(
   const variables = { project, iid: id };
   const send = (action: string, body: object) =>
     askGitlab(`${requestUrl}/${action}`, { method: 'POST', body }).catch((error) => {
-      throw error instanceof GitlabError && error.status === NEWER_COMMITS
-        ? new Error('New commits arrived: reload the page')
+      throw error instanceof GitlabError && error.status === CONFLICT
+        ? new Error(NEWER_COMMITS)
         : error;
     });
 
@@ -71,7 +83,7 @@ export function createGitlabDecision(
     // With the version that was reviewed, GitLab refuses when there are newer commits
     approve: ({ version }) => send('approve', { sha: version?.headSha }),
     revokeApproval: () => send('unapprove', {}),
-    requestChanges: async () => {
+    requestChanges: async (_change, text) => {
       const { mergeRequestRequestChanges: result } = await queryGitlab<{
         mergeRequestRequestChanges: { errors: string[] };
       }>(origin, REQUEST_CHANGES_QUERY, variables);
@@ -79,6 +91,8 @@ export function createGitlabDecision(
       if (error) {
         throw new Error(error);
       }
+      // GitLab takes no message with this answer: it is a comment of its own
+      await send('notes', { body: text });
     },
   };
 }

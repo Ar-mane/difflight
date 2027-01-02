@@ -1,6 +1,7 @@
 import { describeAddress, type ChangeAddress } from '../lib/change-address';
 import { askGithub, readEveryPage } from './ask-github';
 import { encodePath } from './encode-path';
+import { createGithubDecision } from './github-decision';
 import { readGithubPipeline } from './github-pipeline';
 import { readGithubStatuses } from './github-statuses';
 import { createGithubDiscussion } from './github-threads';
@@ -109,7 +110,7 @@ const readBranch = (
   commitUrl: `${origin}/${project}/commit/${sha}`,
 });
 
-const TOKEN_HINT = 'To comment, add a GitHub token in the Sites tab of the pop-up.';
+const TOKEN_HINT = 'To comment or approve, add a GitHub token in the Sites tab of the pop-up.';
 
 async function loadPullRequest(
   address: ChangeAddress,
@@ -177,6 +178,11 @@ async function readBaseSha(project: string, { targetSha, headSha }: Change): Pro
   return (answer as { merge_base_commit: { sha: string } }).merge_base_commit.sha;
 }
 
+const createRequestTools = (address: ChangeAddress) => ({
+  decision: createGithubDecision(address),
+  readPipeline: (change: Change) => readGithubPipeline(address, change),
+});
+
 export function createGithubSource(address: ChangeAddress): ChangeSource {
   const { origin, project, kind } = address;
   const baseShas = new Map<string, string>();
@@ -199,10 +205,7 @@ export function createGithubSource(address: ChangeAddress): ChangeSource {
 
   return {
     load: () => (kind === 'request' ? loadPullRequest(address, readThreads) : loadCommit(address)),
-    ...(kind === 'request' && {
-      discussion,
-      readPipeline: (change: Change) => readGithubPipeline(address, change),
-    }),
+    ...(kind === 'request' && { discussion, ...createRequestTools(address) }),
     listRequests: () => listRequests(address),
     readStatuses: () => readGithubStatuses(address),
     readFile: async (change, version) => readFileText(await findFile(change, version)),

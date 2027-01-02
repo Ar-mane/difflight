@@ -49,13 +49,13 @@ A project can also split its changes into **sections**, such as domain, front an
 | Read the changes and the threads | Yes | Yes |
 | Comment, suggest, reply, react, resolve | Merge requests | Pull requests, with a token |
 | Apply a suggestion | Merge requests | No, GitHub keeps it for its own page |
-| Approve, request changes | Merge requests | Not yet |
+| Approve, request changes | Merge requests | Pull requests of others, with a token |
 
 The field above the list also searches the added and removed lines. Files that cannot be shown are not searched.
 
 Between two changes, a click shows 20 more lines. **Whole file**, next to the name, shows all the content of the file with the changes in place, also for a file that only moved. Another click goes back to the changes.
 
-To comment, hover a line and click the `+` next to its number. Drag from that `+` to another line to comment on several lines. To comment on the whole file, use **Comment**, next to its name. **Preview** shows it as the site will. `Ctrl` + `Enter` sends it. Until then, the text is kept in your browser, even if you leave or reload the page. Type `@` to choose someone to mention. Hover a comment to react with an emoji. You can edit and delete your own comments, and **Apply** a suggestion, which adds a commit. A comment is sent at once: there are no pending reviews yet. **Request changes** and **Approve** ask for a second click, because GitLab tells the others at once. When you can comment, new commits and comments are looked for every minute, and when you come back to the page. If new commits arrived since you opened the review, GitLab refuses the approval.
+To comment, hover a line and click the `+` next to its number. Drag from that `+` to another line to comment on several lines. To comment on the whole file, use **Comment**, next to its name. **Preview** shows it as the site will. `Ctrl` + `Enter` sends it. Until then, the text is kept in your browser, even if you leave or reload the page. Type `@` to choose someone to mention. Hover a comment to react with an emoji. You can edit and delete your own comments, and **Apply** a suggestion, which adds a commit. A comment is sent at once: there are no pending reviews yet. **Request changes** opens a box to write what has to change: GitHub sends it with the answer, and GitLab as a comment. **Approve** asks for a second click, because the others are told at once. On GitHub, taking an approval back needs the right to write in the repository. When you can comment, new commits and comments are looked for every minute, and when you come back to the page. If new commits arrived since you opened the review, the approval is refused.
 
 On GitHub, public repositories work without an account, for a few pull requests per hour. To comment, to open private repositories, and to see which threads are resolved, add an access token.
 
@@ -105,7 +105,7 @@ sections:
 | --- | --- |
 | `icon` | `book`, `box`, `browser`, `card`, `code`, `database`, `flask`, `folder`, `globe`, `heart`, `hidden`, `lock`, `route`, `search`, `server`, `sliders` or `target`. Or any emoji, such as `🚀`: on Windows, `Win` + `.` opens the list. Or [your own drawing](#your-own-icon). Without it, or when it is wrong, a folder |
 | `color` | `blue`, `green`, `orange`, `pink`, `purple`, `red` or `teal`. Without it, grey |
-| `focus: true` | Colours the background of the title, for what matters most |
+| `focus: true` | Colours the name too, for what matters most |
 | `list: true` | Shows this section as a plain list, even when the others show their folders |
 
 <a id="your-own-icon"></a>**Your own icon.** `icon` can be a drawing: the `d` of a `<path>` in an SVG, on a grid of 24, as on [Lucide](https://lucide.dev) or [Tabler](https://tabler.io/icons). It is drawn with a line, in the colour of the section:
@@ -204,7 +204,7 @@ It is optional. GitLab does not need one: there, Difflight uses your session, wh
 In the **Sites** tab of the pop-up, add `github.com` or the address of your company's GitHub, in the **GitHub** part. Then **Create a token** opens the right page of that GitHub, with the permissions already filled in. Paste the token beside it. What it needs:
 
 - **Repository access**: only the repositories you review.
-- **Pull requests**: Read and write, to comment, reply and react. Read-only is enough to only read.
+- **Pull requests**: Read and write, to comment, reply, react, approve and request changes. Read-only is enough to only read.
 - **Contents**: Read and write. GitHub wants it to resolve and reopen threads, and Difflight never uses it to change code. Read-only is enough if you do not resolve any: whole files still show.
 - **Actions**: Read-only, to show the last pipeline of a private repository. A token made before this feature does not have it: edit it on GitHub, or do without the pipeline.
 - For a project where you are not a member, GitHub only accepts a **classic token**, which has its own link, with `public_repo`, or `repo` when it is private. It opens every repository you can reach, so prefer the other kind when you can.
@@ -214,7 +214,7 @@ How Difflight uses and protects it:
 - It stays in this browser (`chrome.storage.local`). Chrome does not sync it, and the author never receives it.
 - Each GitHub has its own token, only sent to the API of that GitHub, over an encrypted connection: `https://api.github.com` for github.com. A GitHub without https is refused.
 - Only the extension itself can read it. Web pages, other extensions, and even the part of Difflight that runs in the page cannot. The pop-up never shows it again.
-- Difflight only answers requests that come from a page of a GitHub in your list, for that same GitHub, and only those on a fixed list: read your user name, the people you can mention, pull requests, their comments, pipelines, commits and files; preview, send, edit and delete comments; react; resolve and reopen threads. Nothing in it can merge, push, or change code or settings, even if the token could.
+- Difflight only answers requests that come from a page of a GitHub in your list, for that same GitHub, and only those on a fixed list: read your user name, the people you can mention, pull requests, their comments, pipelines, commits and files; preview, send, edit and delete comments; react; resolve and reopen threads; approve, take an approval back and request changes. Nothing in it can merge, push, or change code or settings, even if the token could.
 - It is erased at once when you remove it, or when you remove its GitHub from your sites. Uninstalling the extension erases it too.
 - You decide what it can do: choose the repositories, give only the permissions above, and an expiry date. The link in the pop-up proposes 90 days. You can revoke it on GitHub at any time.
 - Chrome keeps it in your profile without encrypting it, as it does for the data of every extension. Someone who can open your computer session could read it, so lock your computer.

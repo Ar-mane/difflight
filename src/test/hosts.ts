@@ -195,7 +195,37 @@ const PULL_REQUEST = {
   user: { login: 'sam', avatar_url: 'https://github.com/sam.png' },
 };
 
+export const githubDecision = (pullRequest?: object, viewerPermission = 'READ') => ({
+  body: {
+    data: {
+      repository: {
+        viewerPermission,
+        pullRequest: {
+          state: 'OPEN',
+          headRefOid: 'abc',
+          viewerDidAuthor: false,
+          latestOpinionatedReviews: { nodes: [] },
+          ...pullRequest,
+        },
+      },
+    },
+  },
+});
+
+const GITHUB_COMMENTS = [
+  githubComment(),
+  githubComment({ id: 2, in_reply_to_id: 1, body_html: 'Because' }),
+  githubComment({ id: 3, line: null, body_html: 'Old one' }),
+  githubComment({ id: 4, line: null, subject_type: 'file', body_html: 'Whole file' }),
+];
+
+const GITHUB_DECISION: Answers = {
+  readDecision: githubDecision(),
+  'POST repos/team/shop/pulls/7/reviews': { body: {} },
+};
+
 export const createGithubAnswers = (options: object = {}): Answers => ({
+  ...GITHUB_DECISION,
   ...options,
   'pulls/7/files': {
     body: [
@@ -205,12 +235,7 @@ export const createGithubAnswers = (options: object = {}): Answers => ({
     ],
   },
   'pulls/7/comments': {
-    body: [
-      githubComment(),
-      githubComment({ id: 2, in_reply_to_id: 1, body_html: 'Because' }),
-      githubComment({ id: 3, line: null, body_html: 'Old one' }),
-      githubComment({ id: 4, line: null, subject_type: 'file', body_html: 'Whole file' }),
-    ],
+    body: GITHUB_COMMENTS,
   },
   'pulls/7': {
     body: {

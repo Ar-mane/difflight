@@ -218,16 +218,21 @@ export interface NewThread {
 }
 
 export interface Decision {
-  read: () => Promise<DecisionState>;
+  read: (change: Change) => Promise<DecisionState>;
+  /** Fails when there are newer commits than the ones on screen. */
   approve: (change: Change) => Promise<unknown>;
   revokeApproval: () => Promise<unknown>;
-  requestChanges: () => Promise<unknown>;
+  /** The author is told what has to change. */
+  requestChanges: (change: Change, text: string) => Promise<unknown>;
 }
 
+/** What the user answered, and why the site would refuse another answer: empty when it would not. */
 export interface DecisionState {
-  state: string;
-  canApprove: boolean;
   isApproved: boolean;
-  canRequestChanges: boolean;
   hasRequestedChanges: boolean;
+  /** To approve, or to take the approval back. */
+  approvalRefusal: string;
+  requestRefusal: string;
 }
+
+export const NEWER_COMMITS = 'New commits arrived: reload the page';

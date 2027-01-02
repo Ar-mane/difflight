@@ -17,7 +17,11 @@
 
   const { path, name, title, files, section } = $derived(folder);
   const isQuickLook = $derived(path === QUICK_LOOK_PATH);
-  const isSection = $derived(section !== undefined || path === OTHER_FILES_PATH);
+  const isSection = $derived(
+    section !== undefined ||
+      path === OTHER_FILES_PATH ||
+      (isQuickLook && review.hasOwnSections && review.isSplit),
+  );
   const isOpen = $derived(!review.isFolded(folder));
   const reviewedCount = $derived(files.filter((file) => file.isReviewed).length);
 </script>
@@ -33,7 +37,6 @@
       reviewed: reviewedCount === files.length,
     },
   ]}
-  style:--reviewed={reviewedCount / files.length}
 >
   <button
     class="fold"

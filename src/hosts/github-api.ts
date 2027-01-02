@@ -12,7 +12,7 @@ function findApi(site: string) {
 
 export type QueryVariables = Record<string, string | number | null>;
 
-type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export type GithubQuestion =
   | { path: string; isPage?: boolean; method?: Method; body?: object }
@@ -29,7 +29,8 @@ export interface GithubAnswer {
 const REPOSITORY = '^/repos/[^/]+/[^/]+';
 const ALLOWED_ADDRESSES: Record<Method, RegExp> = {
   GET: new RegExp(`${REPOSITORY}/((pulls|commits|contents|compare)(/|$)|actions/runs$)`),
-  POST: new RegExp(`${REPOSITORY}/pulls/\\d+/comments(/\\d+/replies)?$|^/markdown$`),
+  POST: new RegExp(`${REPOSITORY}/pulls/\\d+/(comments(/\\d+/replies)?|reviews)$|^/markdown$`),
+  PUT: new RegExp(`${REPOSITORY}/pulls/\\d+/reviews/\\d+/dismissals$`),
   PATCH: new RegExp(`${REPOSITORY}/pulls/comments/\\d+$`),
   DELETE: new RegExp(`${REPOSITORY}/pulls/comments/\\d+$`),
 };

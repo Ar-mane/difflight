@@ -59,6 +59,9 @@ test('only asks GitHub for what a review needs, whatever a page wants', async ()
     { path: 'user/repos' },
     { path: 'repos/a/b/contents/../../../../user' },
     { path: 'repos/a/b/pulls/1/merge', method: 'POST' },
+    { path: 'repos/a/b/pulls/1/merge', method: 'PUT' },
+    { path: 'repos/a/b/contents/x.js', method: 'PUT' },
+    { path: 'repos/a/b/pulls/1/reviews/2', method: 'DELETE' },
     { path: 'repos/a/b/contents/x.js', method: 'DELETE' },
     { path: 'repos/a/b/issues/comments/1', method: 'PATCH' },
   ];

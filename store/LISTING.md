@@ -26,7 +26,10 @@ A normal diff colours the whole line and barely marks the words that changed. Di
 • The changed words stand out, both added and removed.
 • New sentences and lines are marked too.
 • Review mode: only the diff, one file at a time, with the list of what is left to review, as folders or as plain files.
-• Comment on a line, several lines or a whole file, suggest a change, preview it, reply, react with an emoji and resolve, without leaving review mode. On GitLab, also approve or request changes.
+• Your own sections: a .difflight.yml file in the project sorts the changes in the order to read them, with your names, icons and colours.
+• Show the whole file, with its changes in place, or preview Markdown, pages, pictures and database schemas.
+• Comment on a line, several lines or a whole file, suggest a change, preview it, reply, react with an emoji and resolve, without leaving review mode.
+• Approve or request changes, the same way on GitLab and GitHub.
 • The list of open requests says which are approved, how many comments are left to resolve, and which have conflicts. On GitHub, this needs a token.
 • Side-by-side and inline views.
 • A gallery of twelve combinations of colours, and your own: every colour changes with a click in the preview.
@@ -41,11 +44,11 @@ On GitHub, public pull requests open without an account. To comment, or to open 
 • It stays in your browser. Chrome does not sync it, and the author never receives it.
 • Each GitHub has its own token, only sent to the official API of that GitHub, over an encrypted connection.
 • Web pages and other extensions cannot read it, and it is never shown again.
-• Difflight only uses it to read your user name, the people you can mention, pull requests, commits and files, and to send the comments, reactions and resolved threads you ask for. It cannot merge, push or change code.
+• Difflight only uses it to read your user name, the people you can mention, pull requests, commits and files, and to send the comments, reactions, resolved threads, approvals and requests for changes you ask for. It cannot merge, push or change code.
 • You choose its repositories, its permissions and its expiry date. The pop-up tells which ones are needed.
 • Remove it in one click, or remove its GitHub from your sites: it is erased at once.
 
-GitHub's own pages keep their colours. Approving on GitHub is not supported yet. You can add your company's own GitHub, but it was not tested yet.
+GitHub's own pages keep their colours. Applying a suggestion only works on GitLab, as GitHub keeps it for its own page. You can add your company's own GitHub, but it was not tested yet.
 
 Difflight is an independent project, not affiliated with GitLab Inc. or GitHub, Inc. GitLab is a trademark of GitLab Inc. and GitHub of GitHub, Inc.
 ```
@@ -57,11 +60,11 @@ Difflight is an independent project, not affiliated with GitLab Inc. or GitHub, 
 | Field | File |
 |---|---|
 | Store icon | `icon-128.png` |
-| Screenshots | `1-before-after.png`, `2-review-mode.png`, `3-comments.png`, `4-colours.png` |
+| Screenshots | `1-before-after.png`, `2-review-mode.png`, `3-sections.png`, `4-comments.png`, `5-colours.png` |
 | Small promo tile | `promo-440x280.png` |
 | Marquee promo tile | `marquee-1400x560.png` |
 
-The merge request in the pictures of review mode and comments is invented.
+The merge request in the pictures of review mode, sections and comments is invented.
 
 **Homepage**: https://github.com/Ar-mane/difflight. **Support**: https://github.com/Ar-mane/difflight/issues
 

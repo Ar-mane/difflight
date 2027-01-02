@@ -53,21 +53,16 @@
         {#if change?.author}
           <Face person={change.author} />
         {/if}
-        <span class="what">
-          <strong {title}>{title}</strong>
-          {#if change}
-            <span class="opened">
-              <b>{change.reference}</b>
-              {#if change.author}
-                by <span class="asker">{change.author.name}</span>
-              {/if}
-            </span>
-          {/if}
-        </span>
+        {#if change}
+          <b>{change.reference}</b>
+        {/if}
+        <strong {title}>{title}</strong>
+        {#if change?.author}
+          <span class="opened">by <span class="asker">{change.author.name}</span></span>
+        {/if}
         <Icon name="choose" />
       </button>
     </h1>
-    <!-- Beside the title, on two lines: a long branch never pushes the buttons -->
     {#if change}
       <div class="about">
         {#if change.branches}
@@ -97,6 +92,7 @@
         onclick={() => review.setLayout(layout)}
       >
         <Icon name={layout} />
+        <span>{label}</span>
       </button>
     {/each}
   </div>
@@ -128,6 +124,6 @@
     <Icon name="expand" />
   </button>
   {#if change && review.source.decision}
-    <DecisionButtons {change} {isReady} decision={review.source.decision} />
+    <DecisionButtons {review} {change} {isReady} decision={review.source.decision} />
   {/if}
 </header>

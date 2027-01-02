@@ -58,6 +58,19 @@ export const GITHUB_QUERIES = {
     }
   }
 }`,
+  readDecision: `query ($owner: String!, $name: String!, $number: Int!) {
+  repository(owner: $owner, name: $name) {
+    viewerPermission
+    pullRequest(number: $number) {
+      state
+      headRefOid
+      viewerDidAuthor
+      latestOpinionatedReviews(first: 100) {
+        nodes { databaseId state viewerDidAuthor }
+      }
+    }
+  }
+}`,
   findPeople: `query ($owner: String!, $name: String!, $search: String!, $count: Int!) {
   repository(owner: $owner, name: $name) {
     mentionableUsers(first: $count, query: $search) {

@@ -60,9 +60,11 @@ kbd {
 }
 /* One background for what is around, and the code on a sheet of its own */
 .screen {
+  /* A list made wide on a large screen leaves room for the code on a small one */
+  --list-width: min(var(--files-width), max(240px, 100vw - 560px));
   display: grid;
   grid-template:
-    var(--difflight-top) minmax(0, 1fr) / min(var(--files-width), 60vw) minmax(0, 1fr)
+    var(--difflight-top) minmax(0, 1fr) / var(--list-width) minmax(0, 1fr)
     auto;
   height: 100%;
   background: var(--difflight-color-background-side);
@@ -82,19 +84,24 @@ kbd {
   display: grid;
   flex: none;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: var(--difflight-control);
   padding: 0;
-  border-radius: var(--difflight-popup-corner);
-  background: var(--difflight-color-background-hover);
+}
+/* One line of small frames, all as high */
+.bar :is(.leave, .switch, .full-screen),
+.branch,
+.zoom {
+  border-radius: var(--difflight-corner);
+  background: var(--difflight-color-background);
+  box-shadow: 0 0 0 1px var(--difflight-color-border);
 }
 .bar .leave:hover {
   background: var(--difflight-color-background-selected);
   color: var(--difflight-color-primary);
 }
 .quit-icon {
-  width: 20px;
-  height: 20px;
+  width: 17px;
+  height: 17px;
   fill: none;
   stroke: currentcolor;
   stroke-width: 1.7;
@@ -112,23 +119,22 @@ kbd {
   display: flex;
   flex: 1;
   align-items: center;
-  gap: 20px;
+  gap: 12px;
   min-width: 0;
-  margin-right: 16px;
+  /* Or the frames inside are cut */
+  padding: 1px;
 }
 .request h1 {
-  flex: 0 1 420px;
+  flex: 0 1 360px;
   min-width: 200px;
 }
-/* One large button: a click anywhere on it opens the list */
+/* One button: a click anywhere on it opens the list */
 .bar .switch {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
-  height: 50px;
-  padding: 0 12px 0 10px;
-  border-radius: var(--difflight-popup-corner);
+  padding: 0 8px 0 5px;
   text-align: left;
 }
 .bar .switch[aria-expanded='true'] {
@@ -136,69 +142,66 @@ kbd {
 }
 .switch .avatar {
   flex: none;
-  width: 32px;
-  height: 32px;
-  line-height: 32px;
-}
-.switch .what {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-}
-.switch strong,
-.switch .opened {
-  overflow: hidden;
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
   line-height: 20px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .switch strong {
-  font-size: 15px;
+  overflow: hidden;
   font-weight: 600;
+  text-overflow: ellipsis;
+}
+.switch :is(b, .opened) {
+  flex: none;
 }
 .switch .opened {
   color: var(--difflight-color-text-muted);
   font-size: var(--difflight-small);
 }
 .switch b {
-  font-weight: 400;
+  color: var(--difflight-color-primary);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .switch .line-icon {
   flex: none;
+  margin-left: auto;
   color: var(--difflight-color-text-muted);
   stroke-width: 1.6;
 }
 .about {
   display: flex;
-  flex: 1;
+  flex: 0 1 auto;
   align-items: center;
-  gap: 24px;
+  gap: 12px;
   min-width: 0;
+  padding: 1px;
   color: var(--difflight-color-text-muted);
   font-size: var(--difflight-small);
   white-space: nowrap;
 }
 .states {
-  display: grid;
+  display: flex;
   flex: none;
-  justify-items: start;
-  gap: 2px;
+  gap: 8px;
 }
 .states:empty {
   display: none;
 }
 .branches {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 8px;
   min-width: 0;
 }
-/* The name, then its commit under it */
+/* The name and its commit, in one frame */
 .branch {
-  display: grid;
+  display: flex;
   min-width: 0;
-  font: var(--difflight-small) / 20px var(--difflight-code-font);
+  height: var(--difflight-control);
+  overflow: clip;
+  font: var(--difflight-small) / var(--difflight-control) var(--difflight-code-font);
 }
 /* The long name of the source gives way before the target */
 .branch:last-child {
@@ -209,6 +212,7 @@ kbd {
   display: flex;
   align-items: center;
   min-width: 0;
+  padding: 0 3px 0 8px;
 }
 .branch a {
   color: inherit;
@@ -232,29 +236,41 @@ kbd {
 .branch-name .line-icon {
   flex: none;
 }
-/* It starts under the name, after the icon */
-.branch .branch-commit {
-  justify-self: start;
-  padding-left: 20px;
-  color: var(--difflight-color-text-faint);
-  font-size: 11px;
-  line-height: 16px;
+.branch-name .line-icon {
+  color: var(--difflight-color-primary);
 }
-/* In a narrow window, the title and the branches share what is left */
+.branch .branch-commit {
+  padding: 0 8px;
+  border-left: 1px solid var(--difflight-color-border);
+  background: var(--difflight-color-background-side);
+  color: var(--difflight-color-text-muted);
+}
+/* What gives way first: the commits, then the author, and last the branches */
 @container (width < 840px) {
+  .branch .branch-commit {
+    display: none;
+  }
+}
+@container (width < 700px) {
+  .switch .opened {
+    display: none;
+  }
+}
+@container (width < 560px) {
   .request h1 {
     flex: 1 1 0;
     min-width: 0;
   }
   .about {
-    flex: 1.3 1 0;
-    gap: 12px;
-  }
-  .branches .branch:first-child {
-    min-width: 84px;
+    max-width: 62%;
   }
   .branches .branch:last-child {
     max-width: 50%;
+  }
+}
+@container (width < 300px) {
+  .branches {
+    display: none;
   }
 }
 .branch .copy {
@@ -369,8 +385,10 @@ kbd {
 }
 .group button,
 .bar .group button {
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   height: 24px;
   padding: 0 8px;
   color: var(--difflight-color-text-muted);
@@ -387,6 +405,12 @@ kbd {
 .zoom {
   display: flex;
   flex: none;
+}
+/* The icons are enough in a smaller window */
+@media (width < 1240px) {
+  .bar .group span {
+    display: none;
+  }
 }
 .bar :is(.zoom button, .full-screen) {
   display: grid;
@@ -425,6 +449,17 @@ kbd {
   color: var(--difflight-color-danger-text);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* Above the code, which can still be read while writing */
+.request-changes {
+  position: absolute;
+  top: 44px;
+  right: 12px;
+  z-index: 5;
+  width: min(480px, 100vw - 24px);
+  margin: 0;
+  background: var(--difflight-color-background);
+  box-shadow: var(--difflight-popup-shadow);
 }
 /* Quiet while there are files to read, then the answer is the next step */
 .decision .good {
@@ -472,7 +507,7 @@ kbd {
 }
 .resizer {
   position: fixed;
-  inset: var(--difflight-top) auto 8px calc(min(var(--files-width), 60vw) - 4px);
+  inset: var(--difflight-top) auto 8px calc(var(--list-width) - 4px);
   z-index: 1;
   width: 8px;
   outline: none;
@@ -593,9 +628,16 @@ kbd {
 .list {
   flex: 1;
   min-height: 0;
-  padding: 0 8px 8px;
+  padding: 1px 8px 8px;
   overflow: hidden auto;
   isolation: isolate;
+  container-type: inline-size;
+}
+/* The names come first when there is little room */
+@container (width < 290px) {
+  .row .line-counts {
+    display: none;
+  }
 }
 :is(.list, .diff, .requests) {
   scrollbar-color: var(--difflight-color-border) transparent;
@@ -614,10 +656,9 @@ ul ul > li::before {
   content: '';
   position: absolute;
   inset: 0 auto 0 -4px;
-  border-left: 1px solid
-    color-mix(in srgb, var(--section, var(--difflight-color-border-strong)) 35%, transparent);
+  border-left: 1px solid color-mix(in srgb, var(--difflight-color-border-strong) 35%, transparent);
 }
-/* A section gives its colour to its title, and to the line beside its files */
+/* A section gives its colour to its icon */
 li:has(> .section.is-blue) {
   --section: var(--difflight-color-section-blue);
 }
@@ -698,7 +739,7 @@ ul ul:has(> li > .row.current) > li::before {
   color: var(--difflight-color-text);
 }
 /* What is done steps back, and its green tick says why */
-.row.reviewed:not(.current, .section) :is(strong, .line-counts, .status, .icon, .file-count) {
+.row.reviewed:not(.current) :is(strong, .line-counts, .status, .icon, .file-count) {
   opacity: 0.65;
 }
 /* The number of files follows the name: the right side of a folder only has its checkbox */
@@ -735,8 +776,24 @@ ul ul:has(> li > .row.current) > li::before {
   transform: translateY(-1px) rotate(45deg);
 }
 
-li + li > .section {
+/* A section is a sheet, with its files inside */
+li:has(> .section) {
+  padding: 0 4px;
+  background: var(--difflight-color-background);
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--difflight-color-border);
+  /* Or the background of its rows goes under the sheet */
+  isolation: isolate;
+}
+/* The sheet already shows what is inside */
+li:has(> .section) > ul > li::before {
+  content: none;
+}
+li:has(> .section) + li {
   margin-top: 8px;
+}
+li:has(> .section [aria-expanded='true']) {
+  padding-bottom: 6px;
 }
 /* Stays in sight while its files go under it */
 .row.section {
@@ -745,58 +802,29 @@ li + li > .section {
   z-index: 1;
 }
 .row.section::before {
-  background: var(--difflight-color-background-side);
-  border-radius: 0;
+  background: var(--difflight-color-background);
+  border-radius: 10px;
+}
+.row.section:has([aria-expanded='true'])::before {
+  border-radius: 10px 10px 0 0;
 }
 .section .fold {
   gap: 8px;
-  height: 36px;
-}
-.row.section.is-focused::before {
-  background: color-mix(
-    in srgb,
-    var(--section, var(--difflight-color-text-muted)) 10%,
-    var(--difflight-color-background-side)
-  );
-  border-radius: var(--difflight-corner);
+  height: 38px;
 }
 .row.section strong,
 .row.section:hover strong {
   color: var(--difflight-color-text);
-  font-size: 14px;
   font-weight: 600;
 }
-/* How much of the section is reviewed */
-.row.section::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: 2px;
-  border-radius: 1px;
-  background: linear-gradient(
-      var(--section, var(--difflight-color-text-muted)),
-      var(--section, var(--difflight-color-text-muted))
-    )
-    0 0 / calc(100% * var(--reviewed)) 100% no-repeat var(--difflight-color-border);
+.row.section.is-focused strong {
+  color: var(--section, var(--difflight-color-text));
 }
 .row.section .icon {
-  width: 20px;
-  height: 20px;
-  padding: 3px;
-  background: var(--section, var(--difflight-color-text-muted));
-  color: var(--difflight-color-background);
-  border-radius: 6px;
+  color: var(--section, var(--difflight-color-text-muted));
 }
-/* It has its own colours: a strong one behind would hide some */
 .row.section .emoji {
-  padding: 0;
-  background: color-mix(
-    in srgb,
-    var(--section, var(--difflight-color-text-muted)) 18%,
-    var(--difflight-color-background)
-  );
-  font-size: 13px;
-  line-height: 20px;
+  font-size: 14px;
 }
 .section .line-icon {
   display: block;
@@ -1098,6 +1126,12 @@ li + li > .section {
     display: none;
   }
 }
+@container (width < 480px) {
+  .finish span,
+  .file-header :is(.copy, .folder, .line-counts) {
+    display: none;
+  }
+}
 .file-header {
   position: sticky;
   top: 0;
@@ -1118,10 +1152,13 @@ li + li > .section {
   color: var(--difflight-color-text);
 }
 .file-header h2 b {
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-weight: 600;
 }
 /* The folder gives way, the name stays */
 .file-header .folder {
+  flex-shrink: 1000;
   overflow: hidden;
   color: var(--difflight-color-text-muted);
   text-overflow: ellipsis;
@@ -1175,6 +1212,7 @@ li + li > .section {
   color: var(--difflight-color-success-text);
 }
 .fact {
+  flex: none;
   overflow: hidden;
   padding: 0 8px;
   border-radius: 9px;
@@ -1479,6 +1517,7 @@ td {
   background: var(--removed-line);
 }
 .empty:is(.code, .number) {
+  padding: 0;
   background: var(--difflight-color-background-side);
 }
 .split td:nth-child(3) {
@@ -1982,8 +2021,8 @@ mark[class] {
 .request-panel {
   display: flex;
   position: absolute;
-  top: 60px;
-  left: 56px;
+  top: 44px;
+  left: 48px;
   z-index: 5;
   flex-direction: column;
   width: min(520px, 100vw - 72px);

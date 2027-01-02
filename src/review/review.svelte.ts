@@ -57,6 +57,7 @@ const SECTIONS_STORAGE_KEY = 'difflight-sections';
 const isBoolean = (value: unknown): value is boolean => typeof value === 'boolean';
 
 const FOUND_PLACE = 'found';
+export const REQUEST_PLACE = 'request-changes';
 const DRAWING_DELAY_MS = 50;
 export const threadPlaceOf = ({ id }: Thread) => `thread:${id}`;
 export const replyPlaceOf = ({ id }: Thread) => `reply:${id}`;
@@ -495,6 +496,15 @@ export class Review {
       showsComment(await discussion.reply(thread, text)),
     );
 
+  /** Says if it was sent. */
+  requestChanges = (text: string) =>
+    this.#sendDraft(REQUEST_PLACE, async () => {
+      if (this.change) {
+        await this.source.decision?.requestChanges(this.change, text);
+      }
+      return () => true;
+    });
+
   findPeople = async (search: string) => (await this.source.discussion?.findPeople(search)) ?? [];
 
   editComment = (thread: Thread, comment: Comment, text: string) =>
@@ -551,6 +561,7 @@ export class Review {
     if (isSent) {
       this.drafts.delete(place);
     }
+    return isSent;
   }
 
   async #send(place: string, action: (discussion: Discussion) => Promise<IsShown>) {

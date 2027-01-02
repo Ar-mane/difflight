@@ -26,8 +26,8 @@
     <li>Web pages and other extensions cannot read it, and it is never shown again.</li>
     <li>
       Difflight only uses it to read your user name, the people you can mention, pull requests,
-      their pipelines, commits and files, and for the comments, replies, reactions and resolved
-      threads you ask for. It cannot merge, push or delete code.
+      their pipelines, commits and files, and for the comments, replies, reactions, resolved
+      threads, approvals and requests for changes you ask for. It cannot merge, push or delete code.
     </li>
     <li>Remove the token or its GitHub here: it is erased at once.</li>
     <li>

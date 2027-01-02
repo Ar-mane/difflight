@@ -39,7 +39,8 @@ test('shows the same screen for GitHub', async () => {
   expect(readCurrentFile(review)).toBe('src/cart.js');
   expect(review.readTexts('td.code').length).toBe(4);
   expect(review.readText('.read-only')).toBe('Read only');
-  expect(review.findAll('.add, .decision button').length).toBe(0);
+  expect(review.has('.add')).toBe(false);
+  expect(review.findAll('.decision button:disabled').length).toBe(2);
 });
 
 test('says who asks for the review', async () => {

@@ -3,9 +3,9 @@ import type { Comment, Reaction, Thread, ThreadList } from '../hosts/types';
 import { applyReaction, hasMyReaction, type ExpectedReaction } from './reactions';
 
 // Just after a change, a site can still answer with what it knew before: ask again, a bit later
-const REFRESH_DELAYS_MS = [0, 400, 1000, 2500];
+export const REFRESH_DELAYS_MS = [0, 400, 1000, 2500];
 
-const wait = (delay: number) =>
+export const wait = (delay: number) =>
   delay > 0 ? new Promise((resolve) => setTimeout(resolve, delay)) : undefined;
 
 export const reactPlaceOf = ({ id }: Comment, name = '') => `react:${id}:${name}`;

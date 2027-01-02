@@ -2,7 +2,15 @@
 
 Difflight is a Chrome extension written in TypeScript. [WXT](https://wxt.dev) builds it, [Svelte](https://svelte.dev) draws its screens and [Vitest](https://vitest.dev) runs its tests.
 
-[JOURNAL.md](JOURNAL.md) tells what was done, what was decided and what comes next.
+The end of this page tells [what was decided](#decisions-to-keep), [what the sites do not say](#good-to-know) and [what comes next](#what-comes-next). `git log` has the rest.
+
+## One way to review, on every platform
+
+Difflight is one view to review code, with one experience and one look, whatever the site. It works on GitLab and GitHub today. Bitbucket comes next, then others such as Azure DevOps.
+
+- What every platform can do must work on every one. For now, build it for GitLab and GitHub in the same piece of work.
+- What a platform cannot do is not built, or the table of the [README](README.md) says clearly where it works.
+- A button that cannot be used stays in its place, grey, and says why.
 
 ## Commands
 
@@ -137,3 +145,55 @@ Chrome closes the pop-up when it loses focus, which its own windows can cause. S
 
 - save the site before asking for its permission;
 - do not use `confirm()`, nor file or colour inputs: colours have their own editor.
+
+## Decisions to keep
+
+- **Review mode never restyles a page**: it draws its own screen above it. Restyling GitLab was tried first, and each update could break it.
+- **Outside review mode, only the code diff changes**, plus the button that opens the review, which an option hides.
+- **GitLab uses the session, GitHub uses a token.** GitHub's API does not accept the session. The token stays in the background, out of reach of the pages.
+- **What sends something uses the official API**, never a click on the page.
+- **One set of colours and options for all sites.** Profiles existed, and nobody used them.
+- **Three keys only**: `N`, `B` and `X`.
+- **TypeScript stays on version 6** until typescript-eslint accepts 7.
+- **The rules of `.difflight.yml` are never turned into a RegExp**, and a drawn icon is only a path, read letter by letter: the file can come from a project that the user does not know. It is read on the target branch, so that a change cannot hide its own files.
+
+Tried and refused, so not to propose again:
+
+- a focus view that folds the list or fades the lines that did not change;
+- grouping the files with the same change;
+- reviewed files that move in the list: they keep their place;
+- an entry of the list without its numbers, or grey until the mouse is over it;
+- the list of requests in the place of the files, or as a sliding panel;
+- filled icons, coloured bands and progress lines on the sections;
+- flat comments, without an edge;
+- one commit at a time.
+
+## Good to know
+
+What the documentation of the sites does not say, or what only a real browser shows:
+
+- **GitLab gives the comments through GraphQL**, but the suggestions and the first line of a thread only through its older API, which refuses people who are not signed in. So these details are optional.
+- **GitLab adds its own note to a thread** when a commit touches its line. A thread with only such notes is hidden.
+- **GitLab takes no message with Request changes**: Difflight sends it as a comment.
+- **GitHub accepts an approval for old commits**: Difflight checks the last commit first.
+- **GitHub wants Contents: Read and write** to resolve a thread, and has no request to apply a suggestion.
+- **GitHub can give an old commit for the target branch**: ask for the branch by its name.
+- **A fine-grained token cannot read the checks of GitHub**, only the runs of GitHub Actions.
+- **Just after a change, a site can still answer with what it knew before**: read again, a bit later.
+- **jsdom does not draw**: no test sees a button in the wrong place. Look at the screen.
+- **A hunk has no real height before it is on the screen**, so going to a line scrolls twice.
+- **The store pictures of review mode come from `pnpm preview`**, with an invented merge request, so that no real person is in them.
+
+## What comes next
+
+1. Pending reviews: write several comments, then send them together.
+2. The general comments of a request and its description, which are not on a line.
+3. Only what changed since the last review.
+4. Bitbucket, then Azure DevOps.
+
+Never tried for real:
+
+- approving, or requesting changes, on the request of someone else;
+- GitHub Enterprise;
+- review mode on a self-hosted GitLab, or on one installed in a folder of its site;
+- a change so large that GitLab does not send it.
