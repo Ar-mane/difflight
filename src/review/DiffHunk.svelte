@@ -101,9 +101,11 @@
   </td>
 {/snippet}
 
+<!-- Without its <br>, a blank line is left out of a copy -->
 {#snippet codeCell(line: Line)}
   <td class="code {line.kind}">
-    {#each markSegments(coloured.get(line) ?? [], changes.get(line)) as segment, index (index)}{#if segment.isChanged}<mark
+    {#if !line.text}<br
+      />{/if}{#each markSegments(coloured.get(line) ?? [], changes.get(line)) as segment, index (index)}{#if segment.isChanged}<mark
           class={segment.className}
         >
           {segment.text}

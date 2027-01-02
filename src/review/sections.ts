@@ -1,5 +1,6 @@
 import { JSON_SCHEMA, loadAll, YAMLException } from 'js-yaml';
 import type { ChangedFile } from '../hosts/types';
+import { isDrawing, looksLikeDrawing } from './drawing';
 import type { IconName } from './Icon.svelte';
 import { readPathRules } from './path-rules';
 import { CHANGE_RULES } from './quick-look';
@@ -42,6 +43,8 @@ export interface Section {
   icon: IconName;
   /** In place of the icon, when the project prefers one. */
   emoji: string;
+  /** The path of an SVG, in place of the icon too. */
+  drawing: string;
   color: (typeof COLORS)[number] | null;
   /** What matters most. */
   isFocused: boolean;
@@ -123,6 +126,21 @@ class ProjectFile {
     return choice;
   }
 
+  #readIcon(value: unknown, place: string): Pick<Section, 'icon' | 'emoji' | 'drawing'> {
+    const noIcon = { icon: 'folder', emoji: '', drawing: '' } as const;
+    if (isEmoji(value)) {
+      return { ...noIcon, emoji: value };
+    }
+    if (typeof value === 'string' && looksLikeDrawing(value)) {
+      if (isDrawing(value)) {
+        return { ...noIcon, drawing: value };
+      }
+      this.mistakes.push(`${place}: this drawing is not the path of an SVG`);
+      return noIcon;
+    }
+    return { ...noIcon, icon: this.#readChoice(value, ICONS, place) ?? 'folder' };
+  }
+
   #readSection = (fields: unknown, index: number): Section[] => {
     if (!isFields(fields) || fields.name === undefined) {
       this.mistakes.push(`sections: number ${index + 1} needs a name`);
@@ -130,14 +148,12 @@ class ProjectFile {
     }
     const name = String(fields.name);
     this.#checkNames(fields, SECTION_FIELDS, name);
-    const emoji = isEmoji(fields.icon) ? fields.icon : '';
     return [
       {
         // Not a possible path, so that it never meets a real folder
         path: `//section/${index}/`,
         name,
-        icon: this.#readChoice(emoji ? undefined : fields.icon, ICONS, `${name}, icon`) ?? 'folder',
-        emoji,
+        ...this.#readIcon(fields.icon, `${name}, icon`),
         color: this.#readChoice(fields.color, COLORS, `${name}, color`) ?? null,
         isFocused: fields.focus === true,
         isFolded: false,
@@ -152,6 +168,7 @@ class ProjectFile {
     name: 'Hidden',
     icon: 'hidden',
     emoji: '',
+    drawing: '',
     color: null,
     isFocused: false,
     isFolded: true,

@@ -103,10 +103,18 @@ sections:
 
 | Option | What it does |
 | --- | --- |
-| `icon` | `book`, `box`, `browser`, `card`, `code`, `database`, `flask`, `folder`, `globe`, `heart`, `hidden`, `lock`, `route`, `search`, `server`, `sliders` or `target`. Or any emoji, such as `🚀`: on Windows, `Win` + `.` opens the list. Without it, a folder |
+| `icon` | `book`, `box`, `browser`, `card`, `code`, `database`, `flask`, `folder`, `globe`, `heart`, `hidden`, `lock`, `route`, `search`, `server`, `sliders` or `target`. Or any emoji, such as `🚀`: on Windows, `Win` + `.` opens the list. Or [your own drawing](#your-own-icon). Without it, or when it is wrong, a folder |
 | `color` | `blue`, `green`, `orange`, `pink`, `purple`, `red` or `teal`. Without it, grey |
 | `focus: true` | Colours the background of the title, for what matters most |
 | `list: true` | Shows this section as a plain list, even when the others show their folders |
+
+<a id="your-own-icon"></a>**Your own icon.** `icon` can be a drawing: the `d` of a `<path>` in an SVG, on a grid of 24, as on [Lucide](https://lucide.dev) or [Tabler](https://tabler.io/icons). It is drawn with a line, in the colour of the section:
+
+```yaml
+icon: M4 6h16v12H4zM4 10h16
+```
+
+Only this text is accepted, not a whole SVG. When an icon has several paths, write them one after the other, each starting with a capital `M`.
 
 **Which files.** After the `|`, write one rule per line, as in [`.gitignore`](https://git-scm.com/docs/gitignore#_pattern_format). A list works too, `["*.pdf", "/assets/"]`, but YAML then wants quotes around what starts with `*` or `!`.
 

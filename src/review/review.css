@@ -803,6 +803,10 @@ li + li > .section {
   width: 100%;
   stroke-width: 1.5;
 }
+/* As thick on the screen, on a larger grid */
+.section .line-icon.drawn {
+  stroke-width: 2.25;
+}
 .quick-look {
   margin-top: 8px;
 }
@@ -1451,6 +1455,13 @@ td {
   width: calc(12px * var(--zoom));
   color: var(--difflight-color-text-muted);
   text-indent: 0;
+  user-select: none;
+}
+/* A selection stays on the side where it starts, and leaves the comments out */
+[data-selected-side='before'] .split td:nth-child(4),
+[data-selected-side='after'] .split td:nth-child(2),
+[data-selected-side]:not([data-selected-side='']) :is(.discussions, .hunk-bar),
+.code.empty {
   user-select: none;
 }
 .code.added::before {

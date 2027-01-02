@@ -1,3 +1,4 @@
+import { tick } from 'svelte';
 import { expect, test } from 'vitest';
 import { settle } from '../test/browser';
 import {
@@ -294,6 +295,19 @@ test('shows the whole file, then only its changes again', async () => {
   expect(review.has('.hidden-lines')).toBe(false);
   await review.click('.whole-file', 'Only changes');
   expect(review.readTexts('td.code')).toEqual(['old', 'new', 'é5']);
+});
+
+test('selects the code of one side only, where the selection starts', async () => {
+  const review = await openGitlab();
+  await review.click('[aria-label="Split"]');
+  const startOn = async (selector: string) => {
+    review.find(selector).dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    await tick();
+    return review.find('[data-selected-side]').dataset.selectedSide;
+  };
+  expect(await startOn('.split td:nth-child(2) span')).toBe('before');
+  expect(await startOn('.split td:nth-child(4) span')).toBe('after');
+  expect(await startOn('.file-header')).toBe('');
 });
 
 test('does not show the whole of a file that is not a text', async () => {

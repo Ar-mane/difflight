@@ -48,7 +48,7 @@
         {#if section?.emoji}
           {section.emoji}
         {:else}
-          <Icon name={section?.icon ?? 'folder'} />
+          <Icon name={section?.icon ?? 'folder'} drawing={section?.drawing} />
         {/if}
       </span>
     {:else}

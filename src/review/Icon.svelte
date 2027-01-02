@@ -51,7 +51,12 @@
 </script>
 
 <script lang="ts">
-  let { name }: { name: IconName } = $props();
+  /** A drawing of the project comes in place of ours. Its grid is 24, as on the sites of icons. */
+  let { name, drawing = '' }: { name: IconName; drawing?: string } = $props();
 </script>
 
-<svg class="line-icon" viewBox="0 0 16 16" aria-hidden="true"><path d={SHAPES[name]} /></svg>
+{#if drawing}
+  <svg class="line-icon drawn" viewBox="0 0 24 24" aria-hidden="true"><path d={drawing} /></svg>
+{:else}
+  <svg class="line-icon" viewBox="0 0 16 16" aria-hidden="true"><path d={SHAPES[name]} /></svg>
+{/if}

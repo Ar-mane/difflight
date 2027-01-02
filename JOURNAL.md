@@ -511,3 +511,14 @@ The first one was a plain list with three tabs, often at zero, and it went away 
 ### 62. Version 1.1.0
 
 - The new design, `.difflight.yml` and the whole file make a new version, so the release 1.0.2 stays.
+
+### 63. Selecting on one side
+
+- In two columns, selecting on the left also selected on the right: both are cells of the same table, which the browser selects row by row. The side where the selection starts is now the only one that can be selected, without the comments.
+- A copy kept no blank lines: an empty cell has nothing to copy. They are there now, in both layouts.
+
+### 64. Icons that a project draws
+
+- `icon` can be the path of an SVG, as the user proposed. Our 17 names stay: `icon: card` is easier to read than a path, and editors suggest it.
+- **The grid is 24**, when ours is 16: the sites of free icons use it, and most people will copy a path rather than draw one.
+- **Only a path is accepted, letter by letter**, never a whole SVG, which can hold scripts and links. A wrong one shows a folder, and the mistake above the list.

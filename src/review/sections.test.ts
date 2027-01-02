@@ -93,6 +93,42 @@ test.each(['rocket', '🚀🚀', '🚀 a', '"1"', 'é', '12'])('refuses %s as an
   expect(readIcon(icon)).toEqual(['folder', 1]);
 });
 
+test.each([
+  'M4 6h16v12H4z',
+  ' m4,6 l-2-3.5.5 1Z M 1 1',
+  'M12 3a2 2 0 012 2',
+  'M12 3a2 2 0 0 1 2 2 2 2 0 1 0-2-2',
+])('draws %s', (path) => {
+  const { sections, mistakes } = readProjectRules(
+    `sections: [{name: A, icon: "${path}", files: a}]`,
+  );
+  expect(sections[0]?.drawing).toBe(path);
+  expect(mistakes).toEqual([]);
+});
+
+test.each([
+  'M4',
+  'M4 6h',
+  'M4 6x3',
+  'M4 6h16"/><script>',
+  'M4 6 url(#a)',
+  `M1 1${'h1'.repeat(1000)}`,
+])('shows a folder rather than the drawing %s', (path) => {
+  const file = JSON.stringify({ sections: [{ name: 'A', icon: path, files: 'a' }] });
+  const { sections, mistakes } = readProjectRules(file);
+  expect(sections[0]).toMatchObject({ icon: 'folder', drawing: '' });
+  expect(mistakes).toEqual(['A, icon: this drawing is not the path of an SVG']);
+});
+
+test('shows the drawing of a section', async () => {
+  const review = await openGitlab({
+    'files/.difflight.yml/raw': {
+      body: 'sections:\n  - name: New\n    icon: M4 6h16v12H4z\n    files: new.js',
+    },
+  });
+  expect(review.find('.section .drawn path').getAttribute('d')).toBe('M4 6h16v12H4z');
+});
+
 test('tells the editors the same names as it reads', () => {
   const { rules, section } = schema.definitions;
   expect(Object.keys(schema.properties)).toEqual(FILE_FIELDS);

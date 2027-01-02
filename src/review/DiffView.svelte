@@ -85,6 +85,13 @@
     isReading = false;
   }
 
+  // In two columns, the browser selects whole rows, so both sides: only the one where it starts stays
+  let selectedSide = $state('');
+  function chooseSide({ target }: PointerEvent) {
+    const cell = (target as Element).closest<HTMLTableCellElement>('.split .code');
+    selectedSide = cell ? ['before', 'after'][cell.cellIndex >> 1]! : '';
+  }
+
   const shownPlaces = $derived(
     new Set(file.hunks.flatMap(({ lines }) => lines.map((line) => linePlaceOf(file, line)))),
   );
@@ -95,7 +102,7 @@
   );
 </script>
 
-<div class="file">
+<div class="file" data-selected-side={selectedSide} role="presentation" onpointerdown={chooseSide}>
   <header class="file-header" bind:this={header}>
     <TreeIcon kind="file" name={file.name} />
     <FileTitle {file} />

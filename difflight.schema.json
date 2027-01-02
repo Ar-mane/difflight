@@ -62,7 +62,7 @@
           "type": ["string", "number"]
         },
         "icon": {
-          "description": "One of these names, or any emoji",
+          "description": "One of these names, any emoji, or your own drawing: the path of an SVG, on a grid of 24, such as M4 6h16v12H4z",
           "anyOf": [
             {
               "enum": [
@@ -88,6 +88,10 @@
             {
               "type": "string",
               "pattern": "[^ -~]$"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*[Mm]\\s*[-+.\\d][-+.,\\s\\dMmLlHhVvCcSsQqTtAaZz]*$"
             }
           ]
         },
